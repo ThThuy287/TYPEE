@@ -86,6 +86,8 @@ function typee_url( $key ) {
 			'rma_new'      => home_url( '/rma/new-ticket/' ),
 			'warranty'     => home_url( '/chinh-sach-bao-hanh/' ),
 			'guides'       => home_url( '/modding-guides/' ),
+			'about'        => home_url( '/ve-chung-toi/' ),
+			'contact'      => home_url( '/lien-he/' ),
 			'search'       => home_url( '/search/' ),
 			'saved_builds' => function_exists( 'wc_get_account_endpoint_url' ) ? wc_get_account_endpoint_url( 'saved-builds' ) : '',
 			'rma_tickets'  => function_exists( 'wc_get_account_endpoint_url' ) ? wc_get_account_endpoint_url( 'rma-tickets' ) : '',

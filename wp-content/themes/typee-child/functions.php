@@ -25,6 +25,7 @@ require_once TYPEE_CHILD_DIR . '/inc/single-product.php';
 require_once TYPEE_CHILD_DIR . '/inc/search.php';
 require_once TYPEE_CHILD_DIR . '/inc/tracking-warranty.php';
 require_once TYPEE_CHILD_DIR . '/inc/account.php';
+require_once TYPEE_CHILD_DIR . '/inc/contact.php';
 
 /**
  * CSS & JS.
@@ -72,6 +73,30 @@ add_action( 'wp_enqueue_scripts', function () {
 	if ( in_array( typee_current_virtual(), array( 'tracking', 'rma_new' ), true ) || is_page_template( 'page-tracking-warranty.php' ) ) {
 		typee_style( 'typee-tracking-warranty', 'tracking-warranty.css' );
 		wp_enqueue_script( 'typee-tracking-warranty', TYPEE_CHILD_URI . '/assets/js/tracking-warranty.js', array( 'typee-main' ), typee_asset_ver( 'js/tracking-warranty.js' ), true );
+	}
+	if ( 'guides' === typee_current_virtual() || is_singular( 'post' ) ) {
+		typee_style( 'typee-guides', 'guides.css' );
+		wp_enqueue_script( 'typee-guides', TYPEE_CHILD_URI . '/assets/js/guides.js', array( 'typee-main' ), typee_asset_ver( 'js/guides.js' ), true );
+	}
+	if ( 'warranty' === typee_current_virtual() ) {
+		typee_style( 'typee-warranty', 'warranty.css' );
+		wp_enqueue_script( 'typee-warranty', TYPEE_CHILD_URI . '/assets/js/warranty.js', array( 'typee-main' ), typee_asset_ver( 'js/warranty.js' ), true );
+	}
+	if ( 'about' === typee_current_virtual() ) {
+		typee_style( 'typee-about', 'about.css' );
+		wp_enqueue_script( 'typee-about', TYPEE_CHILD_URI . '/assets/js/about.js', array( 'typee-main' ), typee_asset_ver( 'js/about.js' ), true );
+	}
+	if ( 'contact' === typee_current_virtual() ) {
+		typee_style( 'typee-contact', 'contact.css' );
+		wp_enqueue_script( 'typee-contact', TYPEE_CHILD_URI . '/assets/js/contact.js', array( 'typee-main' ), typee_asset_ver( 'js/contact.js' ), true );
+		wp_localize_script(
+			'typee-contact',
+			'TYPEE_CONTACT',
+			array(
+				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( 'typee_contact_nonce' ),
+			)
+		);
 	}
 	if ( function_exists( 'is_product' ) && is_product() ) {
 		typee_style( 'typee-single-product', 'single-product.css' );

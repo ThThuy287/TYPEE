@@ -36,6 +36,8 @@ function typee_virtual_pages() {
 			'rma_new'  => array( '^rma/new-ticket/?$', 'rma-new', 'Gửi yêu cầu bảo hành e-RMA' ),
 			'warranty' => array( '^chinh-sach-bao-hanh/?$', 'warranty', 'Chính sách bảo hành & đổi trả' ),
 			'guides'   => array( '^modding-guides/?$', 'guides', 'Cẩm nang Modding & Newbie' ),
+			'about'    => array( '^ve-chung-toi/?$', 'about', 'Giới thiệu về TYPEE Studio' ),
+			'contact'  => array( '^lien-he/?$', 'contact', 'Liên hệ & Hệ thống Showroom' ),
 			'search'   => array( '^search/?$', 'search', 'Kết quả tìm kiếm' ),
 		)
 	);
@@ -51,6 +53,7 @@ add_action( 'init', function () {
 	foreach ( typee_virtual_pages() as $key => $def ) {
 		add_rewrite_rule( $def[0], 'index.php?typee_page=' . $key, 'top' );
 	}
+	add_rewrite_rule( '^gioi-thieu/?$', 'index.php?typee_page=about', 'top' );
 	add_rewrite_rule( '^modding-guides/page/([0-9]+)/?$', 'index.php?typee_page=guides&typee_paged=$matches[1]', 'top' );
 	add_rewrite_rule( '^modding-guides/([^/]+)/?$', 'index.php?name=$matches[1]', 'top' );
 	add_rewrite_rule( '^catalog/?$', 'index.php?post_type=product', 'top' );
@@ -67,7 +70,7 @@ add_action( 'init', function () {
  */
 function typee_maybe_flush_routes() {
 	$rules = get_option( 'rewrite_rules' );
-	if ( ! is_array( $rules ) || ! isset( $rules['^builder/?$'] ) || ! isset( $rules['^modding-guides/([^/]+)/?$'] ) || ! isset( $rules['wishlist(/(.*))?/?$'] ) ) {
+	if ( ! is_array( $rules ) || ! isset( $rules['^builder/?$'] ) || ! isset( $rules['^modding-guides/([^/]+)/?$'] ) || ! isset( $rules['^ve-chung-toi/?$'] ) || ! isset( $rules['^gioi-thieu/?$'] ) || ! isset( $rules['^lien-he/?$'] ) || ! isset( $rules['wishlist(/(.*))?/?$'] ) ) {
 		flush_rewrite_rules( false );
 	}
 }

@@ -1,0 +1,1145 @@
+/* ==========================================================================
+ * TYPEE Child – Chính sách Bảo hành & Đổi trả Điện tử e-RMA (Figma 82:5019)
+ *
+ * Nguyên tắc:
+ * - 100% selector giới hạn nghiêm ngặt theo tiền tố `.typee-warranty-*`.
+ * - Dùng đúng hệ biến thiết kế từ `tokens.css`, `base.css`, `components.css`.
+ * - Không ghi đè style toàn cục hay làm ảnh hưởng các trang khác.
+ * ========================================================================== */
+
+.typee-warranty-page {
+	background: var(--ty-canvas);
+	color: var(--ty-ink);
+}
+
+/* ---------- 1. Breadcrumbs & Document Sub-header Bar (Figma 82:5022) ---------- */
+.typee-warranty-subbar {
+	background: #F5F2FB;
+	border-bottom: 1px solid #EAE5F5;
+	padding: 14px 0;
+}
+
+.typee-warranty-subbar__inner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+.typee-warranty-breadcrumb__list {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	font-size: 12.5px;
+	line-height: 18px;
+}
+
+.typee-warranty-breadcrumb__item {
+	margin: 0;
+	display: inline-flex;
+	align-items: center;
+}
+
+.typee-warranty-breadcrumb__link {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	color: var(--ty-muted);
+	text-decoration: none;
+	transition: color 0.15s ease;
+}
+
+.typee-warranty-breadcrumb__link:hover {
+	color: var(--ty-accent-text);
+}
+
+.typee-warranty-breadcrumb__muted {
+	color: var(--ty-muted);
+}
+
+.typee-warranty-breadcrumb__sep {
+	color: #C7B2AA;
+	display: inline-flex;
+	align-items: center;
+}
+
+.typee-warranty-breadcrumb__current {
+	color: var(--ty-ink);
+	font-weight: 600;
+}
+
+.typee-warranty-docref {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 10px;
+	border-radius: 4px;
+	background: #E4E1EA;
+	color: var(--ty-muted);
+	font-size: 12px;
+	line-height: 18px;
+	font-weight: 600;
+}
+
+.typee-warranty-docref__dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 999px;
+	background: var(--ty-accent);
+	flex-shrink: 0;
+}
+
+/* ---------- 2. Main Hero Context Banner (Figma 82:5040) ---------- */
+.typee-warranty-hero {
+	background: var(--ty-white);
+	border-bottom: 1px solid #EAE5F5;
+	padding: 36px 0;
+}
+
+.typee-warranty-hero__inner {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 28px;
+	flex-wrap: wrap;
+}
+
+.typee-warranty-hero__copy {
+	flex: 1 1 560px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.typee-warranty-hero__badges {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.typee-warranty-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 4px 10px;
+	border-radius: 4px;
+	font-size: 11px;
+	line-height: 15px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+}
+
+.typee-warranty-pill--accent {
+	background: var(--ty-accent);
+	color: var(--ty-white);
+	text-transform: uppercase;
+}
+
+.typee-warranty-pill--neutral {
+	background: #EAE7EF;
+	color: #5B4039;
+	font-weight: 600;
+}
+
+.typee-warranty-pill--success {
+	background: #ECFDF5;
+	color: #065F46;
+	font-weight: 600;
+}
+
+body.typee .typee-warranty-hero__title {
+	margin: 2px 0 0;
+	font-family: var(--ty-font-display);
+	font-size: 32px;
+	line-height: 40px;
+	font-weight: 800;
+	letter-spacing: -0.025em;
+	color: var(--ty-ink);
+}
+
+.typee-warranty-hero__desc {
+	margin: 0;
+	max-width: 720px;
+	font-size: 15.5px;
+	line-height: 25px;
+	color: var(--ty-muted);
+}
+
+.typee-warranty-hero__stats {
+	display: flex;
+	align-items: stretch;
+	gap: 10px;
+	flex-shrink: 0;
+}
+
+.typee-warranty-stat {
+	padding: 14px 16px;
+	border-radius: var(--ty-r-badge);
+	background: #F5F2FB;
+	border: 1px solid #EAE5F5;
+	box-shadow: var(--ty-shadow-xs);
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	max-width: 210px;
+}
+
+.typee-warranty-stat__top {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--ty-accent-text);
+	font-size: 14px;
+	line-height: 20px;
+}
+
+.typee-warranty-stat__top strong {
+	font-weight: 700;
+}
+
+.typee-warranty-stat span {
+	font-size: 11.5px;
+	line-height: 16px;
+	color: var(--ty-muted);
+}
+
+/* ---------- 3. Policy Body: 2-Column Sticky TOC Grid (Figma 82:5076) ---------- */
+.typee-warranty-body {
+	padding-top: 36px;
+	padding-bottom: 64px;
+}
+
+.typee-warranty-layout {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	gap: 24px;
+	align-items: start;
+}
+
+/* Left Sticky Sidebar (3 cols) */
+.typee-warranty-sidebar {
+	grid-column: span 3;
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	position: sticky;
+	top: 24px;
+}
+
+.typee-warranty-toc {
+	background: var(--ty-white);
+	border: 1px solid #EAE5F5;
+	border-radius: var(--ty-r-btn);
+	padding: 18px 16px;
+	box-shadow: var(--ty-shadow-xs);
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.typee-warranty-toc__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-bottom: 10px;
+	border-bottom: 1px solid #EFEAF7;
+	color: var(--ty-muted);
+}
+
+body.typee .typee-warranty-toc__head h2 {
+	margin: 0;
+	font-size: 16px;
+	line-height: 22px;
+	font-weight: 700;
+	color: var(--ty-ink);
+}
+
+.typee-warranty-toc__nav {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.typee-warranty-toc__link {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 9px 10px;
+	border-radius: 6px;
+	font-size: 12.5px;
+	line-height: 17px;
+	font-weight: 600;
+	color: var(--ty-muted);
+	text-decoration: none;
+	border-left: 3px solid transparent;
+	transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.typee-warranty-toc__link:hover {
+	background: #F5F2FB;
+	color: var(--ty-ink);
+}
+
+.typee-warranty-toc__link.is-active {
+	background: #FFF3E0;
+	border-left-color: var(--ty-accent);
+	color: var(--ty-accent-text);
+	font-weight: 700;
+}
+
+.typee-warranty-toc__arrow {
+	color: #C7B2AA;
+	flex-shrink: 0;
+}
+
+.typee-warranty-toc__link.is-active .typee-warranty-toc__arrow {
+	color: var(--ty-accent-text);
+}
+
+/* Quick Helpdesk Hotline Box (Figma 82:5506) */
+.typee-warranty-helpdesk {
+	background: #E4E1EA;
+	border-radius: var(--ty-r-btn);
+	padding: 20px;
+	box-shadow: var(--ty-shadow-xs);
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.typee-warranty-helpdesk__head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--ty-accent-text);
+}
+
+body.typee .typee-warranty-helpdesk__head h3 {
+	margin: 0;
+	font-size: 16px;
+	line-height: 22px;
+	font-weight: 700;
+	color: var(--ty-accent-text);
+}
+
+.typee-warranty-helpdesk__desc {
+	margin: 0;
+	font-size: 12.5px;
+	line-height: 19px;
+	color: var(--ty-muted);
+}
+
+.typee-warranty-helpdesk__box {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 10px 12px;
+	border-radius: 6px;
+	background: var(--ty-white);
+}
+
+.typee-warranty-helpdesk__label {
+	display: block;
+	font-size: 10px;
+	line-height: 14px;
+	font-weight: 600;
+	letter-spacing: 0.05em;
+	color: var(--ty-muted);
+	text-transform: uppercase;
+}
+
+.typee-warranty-helpdesk__num {
+	display: block;
+	font-size: 18px;
+	line-height: 24px;
+	font-weight: 800;
+	color: var(--ty-accent-text);
+}
+
+.typee-warranty-helpdesk__call {
+	width: 36px;
+	height: 36px;
+	border-radius: 6px;
+	background: var(--ty-accent);
+	color: var(--ty-white);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	text-decoration: none;
+	flex-shrink: 0;
+	transition: background-color 0.15s ease;
+}
+
+.typee-warranty-helpdesk__call:hover {
+	background: var(--ty-accent-hover);
+	color: var(--ty-white);
+}
+
+.typee-warranty-helpdesk__hours {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 11.5px;
+	line-height: 16px;
+	font-weight: 600;
+	color: var(--ty-muted);
+}
+
+.typee-warranty-helpdesk__dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 999px;
+	background: var(--ty-success);
+	flex-shrink: 0;
+}
+
+/* ---------- 4. Right Policy Sections (9 cols) ---------- */
+.typee-warranty-content {
+	grid-column: span 9;
+	display: flex;
+	flex-direction: column;
+	gap: 28px;
+	min-width: 0;
+}
+
+.typee-warranty-section {
+	background: var(--ty-white);
+	border: 1px solid #EAE5F5;
+	border-radius: var(--ty-r-card);
+	padding: 36px;
+	box-shadow: var(--ty-shadow-xs);
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	scroll-margin-top: 24px;
+}
+
+.typee-warranty-section__head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.typee-warranty-section__tag {
+	padding: 3px 10px;
+	border-radius: 4px;
+	background: var(--ty-peach);
+	color: var(--ty-accent-text);
+	font-size: 12px;
+	line-height: 18px;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+	flex-shrink: 0;
+}
+
+body.typee .typee-warranty-section__title {
+	margin: 0;
+	font-family: var(--ty-font-display);
+	font-size: 23px;
+	line-height: 31px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	color: var(--ty-ink);
+}
+
+.typee-warranty-section__lead {
+	margin: 0;
+	font-size: 14.5px;
+	line-height: 23px;
+	color: var(--ty-muted);
+}
+
+.typee-warranty-section__lead strong {
+	color: var(--ty-ink);
+}
+
+.typee-warranty-accent-text {
+	color: var(--ty-accent-text) !important;
+}
+
+.typee-warranty-section__footnote {
+	margin: 0;
+	font-size: 13px;
+	line-height: 20px;
+	color: var(--ty-muted);
+}
+
+.typee-warranty-section__footnote strong {
+	color: var(--ty-ink);
+}
+
+/* Section 1: 3 Pillars */
+.typee-warranty-pillars {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.typee-warranty-pillar {
+	padding: 18px;
+	border-radius: var(--ty-r-badge);
+	background: #F5F2FB;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.typee-warranty-pillar__head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--ty-accent-text);
+}
+
+body.typee .typee-warranty-pillar__head h3 {
+	margin: 0;
+	font-size: 14.5px;
+	line-height: 20px;
+	font-weight: 700;
+	color: var(--ty-accent-text);
+}
+
+.typee-warranty-pillar p {
+	margin: 0;
+	font-size: 12.5px;
+	line-height: 19px;
+	color: var(--ty-muted);
+}
+
+/* Section 2: Warranty Duration by Category (2x2 Grid) */
+.typee-warranty-cat-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.typee-warranty-cat-card {
+	padding: 22px;
+	border-radius: var(--ty-r-btn);
+	background: #F5F2FB;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.typee-warranty-cat-card__top {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+body.typee .typee-warranty-cat-card__top h3 {
+	margin: 0;
+	font-size: 17px;
+	line-height: 24px;
+	font-weight: 700;
+	color: var(--ty-ink);
+}
+
+.typee-warranty-dur {
+	padding: 4px 10px;
+	border-radius: 4px;
+	background: #E4E1EA;
+	color: var(--ty-ink);
+	font-size: 11px;
+	line-height: 15px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	white-space: nowrap;
+	flex-shrink: 0;
+}
+
+.typee-warranty-dur--strong {
+	background: var(--ty-accent-text);
+	color: var(--ty-white);
+}
+
+.typee-warranty-dur--peach {
+	background: var(--ty-peach);
+	color: #3B0900;
+}
+
+.typee-warranty-cat-card__desc {
+	margin: 0;
+	font-size: 12.5px;
+	line-height: 19px;
+	color: var(--ty-muted);
+}
+
+.typee-warranty-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.typee-warranty-list li {
+	margin: 0;
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	font-size: 12.5px;
+	line-height: 19px;
+	color: var(--ty-ink);
+}
+
+.typee-warranty-list li svg {
+	color: var(--ty-accent-text);
+	margin-top: 2px;
+	flex-shrink: 0;
+}
+
+.typee-warranty-list li.is-danger {
+	color: var(--ty-muted);
+}
+
+.typee-warranty-list li.is-danger svg {
+	color: #BA1A1A;
+}
+
+.typee-warranty-cat-card__note {
+	margin: auto 0 0;
+	padding: 9px 11px;
+	border-radius: 6px;
+	background: #E4E1EA;
+	font-size: 11.5px;
+	line-height: 17px;
+	color: var(--ty-muted);
+}
+
+/* Section 3: 1-to-1 Replacement Box */
+.typee-warranty-swap-box {
+	padding: 18px 20px;
+	border-radius: var(--ty-r-btn);
+	background: #F5F2FB;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+.typee-warranty-swap-box__left {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	flex: 1 1 360px;
+}
+
+.typee-warranty-swap-box__icon {
+	width: 48px;
+	height: 48px;
+	border-radius: var(--ty-r-badge);
+	background: var(--ty-accent);
+	color: var(--ty-white);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+body.typee .typee-warranty-swap-box__left h3 {
+	margin: 0 0 4px;
+	font-size: 17px;
+	line-height: 23px;
+	font-weight: 700;
+	color: var(--ty-ink);
+}
+
+.typee-warranty-swap-box__left p {
+	margin: 0;
+	font-size: 12.5px;
+	line-height: 19px;
+	color: var(--ty-muted);
+}
+
+.typee-warranty-swap-box__badge {
+	padding: 7px 14px;
+	border-radius: 6px;
+	background: #E4E1EA;
+	color: var(--ty-accent-text);
+	font-size: 12.5px;
+	line-height: 18px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+/* Section 4 & 5: Comparison Matrix */
+.typee-warranty-matrix {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 20px;
+}
+
+.typee-warranty-matrix__col {
+	padding: 22px;
+	border-radius: var(--ty-r-btn);
+	background: #F5F2FB;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	scroll-margin-top: 24px;
+}
+
+.typee-warranty-matrix__head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.typee-warranty-matrix__col--ok .typee-warranty-matrix__head {
+	color: #065F46;
+}
+
+.typee-warranty-matrix__col--no .typee-warranty-matrix__head {
+	color: #BA1A1A;
+}
+
+body.typee .typee-warranty-matrix__head h3 {
+	margin: 0;
+	font-size: 17px;
+	line-height: 24px;
+	font-weight: 700;
+	color: var(--ty-ink);
+}
+
+.typee-warranty-matrix__list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 11px;
+}
+
+.typee-warranty-matrix__list li {
+	margin: 0;
+	display: flex;
+	align-items: flex-start;
+	gap: 9px;
+	font-size: 13px;
+	line-height: 19.5px;
+	color: var(--ty-muted);
+}
+
+.typee-warranty-matrix__col--ok .typee-warranty-matrix__list svg {
+	color: #065F46;
+	margin-top: 2px;
+	flex-shrink: 0;
+}
+
+.typee-warranty-matrix__col--no .typee-warranty-matrix__list svg {
+	color: #BA1A1A;
+	margin-top: 2px;
+	flex-shrink: 0;
+}
+
+.typee-warranty-danger-text {
+	color: #BA1A1A;
+}
+
+.typee-warranty-paid-note {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 14px 16px;
+	border-radius: var(--ty-r-badge);
+	background: #E4E1EA;
+	color: #5B4039;
+}
+
+.typee-warranty-paid-note svg {
+	color: var(--ty-accent-text);
+	margin-top: 2px;
+	flex-shrink: 0;
+}
+
+.typee-warranty-paid-note p {
+	margin: 0;
+	font-size: 13px;
+	line-height: 20px;
+}
+
+/* Section 6: 4-Step e-RMA Workflow */
+.typee-warranty-steps {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 14px;
+}
+
+.typee-warranty-step {
+	position: relative;
+	padding: 18px 16px;
+	border-radius: var(--ty-r-btn);
+	background: #F5F2FB;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	overflow: hidden;
+}
+
+.typee-warranty-step__num {
+	position: absolute;
+	top: 10px;
+	right: 12px;
+	font-size: 32px;
+	line-height: 36px;
+	font-weight: 800;
+	color: #E4E1EA;
+	pointer-events: none;
+}
+
+.typee-warranty-step__icon {
+	width: 40px;
+	height: 40px;
+	border-radius: var(--ty-r-badge);
+	background: var(--ty-accent);
+	color: var(--ty-white);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	position: relative;
+	z-index: 1;
+}
+
+body.typee .typee-warranty-step h3 {
+	margin: 2px 0 0;
+	font-size: 14.5px;
+	line-height: 20px;
+	font-weight: 700;
+	color: var(--ty-ink);
+	position: relative;
+	z-index: 1;
+}
+
+.typee-warranty-step p {
+	margin: 0;
+	font-size: 12.5px;
+	line-height: 19px;
+	color: var(--ty-muted);
+	flex: 1;
+}
+
+.typee-warranty-step__meta {
+	font-size: 11.5px;
+	line-height: 16px;
+	font-weight: 700;
+	color: var(--ty-accent-text);
+}
+
+/* Section 7: Drop-off Hubs */
+.typee-warranty-hubs {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.typee-warranty-hub {
+	padding: 22px;
+	border-radius: var(--ty-r-btn);
+	background: #F5F2FB;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.typee-warranty-hub__top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.typee-warranty-hub__title {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--ty-accent-text);
+}
+
+body.typee .typee-warranty-hub__title h3 {
+	margin: 0;
+	font-size: 17px;
+	line-height: 24px;
+	font-weight: 700;
+	color: var(--ty-ink);
+}
+
+.typee-warranty-hub__badge {
+	padding: 3px 9px;
+	border-radius: 4px;
+	background: #E4E1EA;
+	color: var(--ty-muted);
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.typee-warranty-hub__info {
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+	font-size: 12.5px;
+	line-height: 19px;
+}
+
+.typee-warranty-hub__info > div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.typee-warranty-hub__info dt {
+	font-weight: 700;
+	color: var(--ty-ink);
+	margin: 0;
+}
+
+.typee-warranty-hub__info dd {
+	margin: 0;
+	color: var(--ty-muted);
+}
+
+/* Section 8: FAQ Accordion */
+.typee-warranty-faq {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.typee-warranty-faq__item {
+	border: 1px solid #EAE5F5;
+	border-radius: var(--ty-r-btn);
+	background: #FBF9FE;
+	overflow: hidden;
+	transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.typee-warranty-faq__item.is-open {
+	border-color: rgba(255, 87, 34, 0.35);
+	background: var(--ty-white);
+}
+
+.typee-warranty-faq__trigger {
+	width: 100%;
+	padding: 16px 18px;
+	border: 0;
+	background: transparent;
+	color: var(--ty-ink);
+	font-size: 14.5px;
+	line-height: 21px;
+	font-weight: 700;
+	text-align: left;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	cursor: pointer;
+}
+
+.typee-warranty-faq__trigger:hover {
+	color: var(--ty-accent-text);
+}
+
+.typee-warranty-faq__caret {
+	color: var(--ty-muted);
+	flex-shrink: 0;
+	transition: transform 0.2s ease, color 0.15s ease;
+}
+
+.typee-warranty-faq__item.is-open .typee-warranty-faq__caret {
+	transform: rotate(180deg);
+	color: var(--ty-accent-text);
+}
+
+.typee-warranty-faq__panel {
+	padding: 0 18px 16px;
+}
+
+.typee-warranty-faq__panel p {
+	margin: 0;
+	padding-top: 10px;
+	border-top: 1px solid #F2EFF8;
+	font-size: 13.5px;
+	line-height: 22px;
+	color: var(--ty-muted);
+}
+
+/* Bottom Fast-Track CTA Box (Figma 82:5437) */
+.typee-warranty-cta {
+	position: relative;
+	padding: 40px;
+	border-radius: var(--ty-r-card);
+	background: #E4E1EA;
+	box-shadow: var(--ty-shadow-md);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 28px;
+	flex-wrap: wrap;
+	overflow: hidden;
+}
+
+.typee-warranty-cta__flare {
+	position: absolute;
+	right: -40px;
+	bottom: -60px;
+	width: 240px;
+	height: 240px;
+	border-radius: 50%;
+	background: rgba(255, 87, 34, 0.12);
+	filter: blur(48px);
+	pointer-events: none;
+}
+
+.typee-warranty-cta__copy {
+	flex: 1 1 340px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	position: relative;
+	z-index: 1;
+}
+
+.typee-warranty-cta__eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	line-height: 18px;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	color: var(--ty-accent-text);
+	text-transform: uppercase;
+}
+
+body.typee .typee-warranty-cta__title {
+	margin: 0;
+	font-family: var(--ty-font-display);
+	font-size: 28px;
+	line-height: 36px;
+	font-weight: 800;
+	color: var(--ty-ink);
+}
+
+.typee-warranty-cta__desc {
+	margin: 0;
+	font-size: 14px;
+	line-height: 22px;
+	color: var(--ty-muted);
+}
+
+.typee-warranty-cta__actions {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	flex: 0 1 280px;
+	position: relative;
+	z-index: 1;
+}
+
+.typee-warranty-cta__btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 13px 20px;
+	border-radius: var(--ty-r-badge);
+	font-size: 13.5px;
+	line-height: 20px;
+	font-weight: 700;
+	text-decoration: none;
+	box-shadow: var(--ty-shadow-xs);
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.typee-warranty-cta__btn--primary {
+	background: var(--ty-accent);
+	color: var(--ty-white);
+}
+
+.typee-warranty-cta__btn--primary:hover {
+	background: var(--ty-accent-hover);
+	color: var(--ty-white);
+}
+
+.typee-warranty-cta__btn--secondary {
+	background: var(--ty-white);
+	color: var(--ty-ink);
+}
+
+.typee-warranty-cta__btn--secondary:hover {
+	background: #FBF9FE;
+	color: var(--ty-accent-text);
+}
+
+/* ---------- 5. Responsive ---------- */
+@media (max-width: 1120px) {
+	.typee-warranty-steps {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 1023px) {
+	.typee-warranty-sidebar,
+	.typee-warranty-content {
+		grid-column: span 12;
+	}
+
+	.typee-warranty-sidebar {
+		position: static;
+	}
+
+	.typee-warranty-toc__nav {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 6px;
+	}
+}
+
+@media (max-width: 767px) {
+	body.typee .typee-warranty-hero__title {
+		font-size: 24px;
+		line-height: 32px;
+	}
+
+	.typee-warranty-hero__stats,
+	.typee-warranty-pillars,
+	.typee-warranty-cat-grid,
+	.typee-warranty-matrix,
+	.typee-warranty-steps,
+	.typee-warranty-hubs,
+	.typee-warranty-toc__nav {
+		grid-template-columns: 1fr;
+		flex-direction: column;
+	}
+
+	.typee-warranty-stat {
+		max-width: none;
+	}
+
+	.typee-warranty-section {
+		padding: 24px 18px;
+	}
+
+	.typee-warranty-cta {
+		padding: 26px 20px;
+	}
+
+	.typee-warranty-cta__actions {
+		flex: 1 1 100%;
+	}
+}

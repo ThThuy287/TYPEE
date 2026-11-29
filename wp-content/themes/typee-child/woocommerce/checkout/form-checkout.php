@@ -201,7 +201,7 @@ $terms_url    = typee_url( 'terms' ) ? typee_url( 'terms' ) : $warranty_url;
 						<h2 class="ty-co-summary__title" id="order_review_heading">Đơn hàng của bạn</h2>
 						<span class="ty-co-summary__count"><?php echo esc_html( $cart_count . ' sản phẩm' ); ?></span>
 					</div>
-					<a class="ty-co-summary__edit" href="<?php echo esc_url( typee_url( 'cart' ) ); ?>">SỬa giỏ hàng</a>
+					<a class="ty-co-summary__edit" href="<?php echo esc_url( typee_url( 'cart' ) ); ?>">Sửa giỏ hàng</a>
 				</header>
 
 				<?php do_action( 'woocommerce_checkout_before_order_review' ); ?>

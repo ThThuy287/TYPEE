@@ -121,7 +121,15 @@ function typee_money( $amount ) {
 	if ( ! function_exists( 'wc_price' ) ) {
 		return number_format_i18n( (float) $amount );
 	}
-	return wp_strip_all_tags( wc_price( (float) $amount ) );
+	return typee_plain_price( wc_price( (float) $amount ) );
+}
+
+/**
+ * Chuyển HTML giá của WooCommerce (có &nbsp;, &#8363;) thành văn bản thuần "10.293.848 ₫".
+ * Cần giải mã thực thể, nếu không phần JS/JSON dùng textContent sẽ hiện nguyên chữ "&nbsp;&#8363;".
+ */
+function typee_plain_price( $html ) {
+	return html_entity_decode( wp_strip_all_tags( (string) $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 }
 
 /**

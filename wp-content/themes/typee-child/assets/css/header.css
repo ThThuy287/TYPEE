@@ -102,11 +102,13 @@ body.typee .ty-search__btn:hover { background: var(--ty-accent-hover); }
 /* Navbar */
 .ty-navbar { background: var(--ty-carbon); border-top: 1px solid var(--ty-line-dark); }
 .ty-navbar__inner { height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.ty-nav { min-width: 0; }
-.ty-nav__list { display: flex; align-items: center; gap: 8px; list-style: none; margin: 0; padding: 0; }
+/* Menu chiếm phần còn lại của thanh; nếu không đủ chỗ thì cuộn ngang thay vì đè lên khối Showroom. */
+.ty-nav { flex: 1 1 0; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.ty-nav::-webkit-scrollbar { display: none; }
+.ty-nav__list { display: flex; align-items: center; gap: 2px; list-style: none; margin: 0; padding: 0; width: max-content; }
 .ty-nav__list li { margin: 0; }
 .ty-nav__link, .ty-nav__list a {
-	display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: var(--ty-r-badge);
+	display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: var(--ty-r-badge);
 	font-weight: 600; font-size: 12px; line-height: 16px; letter-spacing: 0.48px; color: var(--ty-on-dark-90); white-space: nowrap;
 }
 a.ty-nav__link:hover, .ty-nav__list a:hover,
@@ -115,17 +117,16 @@ a.ty-nav__link:hover, .ty-nav__list a:hover,
 	background: var(--ty-accent); color: #fff; border-radius: var(--ty-r-lg); padding: 0 6px;
 	font-weight: 700; font-size: 9px; line-height: 16px; letter-spacing: 0.45px; text-transform: uppercase;
 }
-.ty-navbar__status { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 13px; line-height: 18px; letter-spacing: 0.26px; color: var(--ty-on-dark-60); white-space: nowrap; }
-.ty-navbar__dot { width: 8px; height: 8px; border-radius: var(--ty-r-lg); background: var(--ty-online); }
+.ty-navbar__status { flex-shrink: 0; display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 13px; line-height: 18px; letter-spacing: 0.26px; color: var(--ty-on-dark-60); white-space: nowrap; }
+.ty-navbar__status-extra { display: none; } /* bỏ chữ "mở cửa" để vừa khung 1280px; bỏ dòng này nếu muốn hiện lại */
+.ty-navbar__dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: var(--ty-r-lg); background: var(--ty-online); }
 
 /* Responsive */
 @media (max-width: 1439px) {
 	.ty-navbar__status { display: none; }
 }
 @media (max-width: 1279px) {
-	.ty-nav { min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); mask-image: linear-gradient(90deg, #000 92%, transparent); }
-	.ty-nav::-webkit-scrollbar { display: none; }
-	.ty-nav__link, .ty-nav__list a { padding: 6px 10px; }
+	.ty-nav { -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); mask-image: linear-gradient(90deg, #000 92%, transparent); }
 }
 @media (max-width: 1200px) {
 	.ty-topbar__links .ty-topbar__link { display: none; }

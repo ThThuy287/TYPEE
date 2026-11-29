@@ -171,7 +171,8 @@ do_action( 'woocommerce_before_main_content' );
 					while ( have_posts() ) {
 						the_post();
 						do_action( 'woocommerce_shop_loop' );
-						wc_get_template_part( 'content', 'product' );
+						// Gọi thẳng thẻ TYPEE (giống bản AJAX trong inc/catalog.php) để lần tải đầu và sau khi lọc luôn cùng một giao diện.
+						get_template_part( 'template-parts/product/card', null, array( 'product' => get_the_ID() ) );
 					}
 					?>
 				</div>

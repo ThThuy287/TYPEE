@@ -22,6 +22,8 @@ require_once TYPEE_CHILD_DIR . '/inc/builder-data.php';
 require_once TYPEE_CHILD_DIR . '/inc/compare-data.php';
 require_once TYPEE_CHILD_DIR . '/inc/catalog.php';
 require_once TYPEE_CHILD_DIR . '/inc/single-product.php';
+require_once TYPEE_CHILD_DIR . '/inc/quick-add.php';
+require_once TYPEE_CHILD_DIR . '/inc/cart-ui.php';
 require_once TYPEE_CHILD_DIR . '/inc/search.php';
 require_once TYPEE_CHILD_DIR . '/inc/tracking-warranty.php';
 require_once TYPEE_CHILD_DIR . '/inc/account.php';
@@ -107,12 +109,18 @@ add_action( 'wp_enqueue_scripts', function () {
 		typee_style( 'typee-checkout', 'checkout.css' );
 		wp_enqueue_script( 'typee-checkout', TYPEE_CHILD_URI . '/assets/js/checkout.js', array( 'jquery', 'typee-main' ), typee_asset_ver( 'js/checkout.js' ), true );
 	}
+	if ( function_exists( 'is_cart' ) && is_cart() ) {
+		// Dùng lại ribbon/stepper và biến màu của trang Thanh toán để hai trang đồng nhất.
+		typee_style( 'typee-checkout', 'checkout.css' );
+		typee_style( 'typee-cart', 'cart.css', array( 'typee-base', 'typee-checkout' ) );
+	}
 	if ( function_exists( 'is_account_page' ) && is_account_page() ) {
 		typee_style( 'typee-account', 'account.css', array( 'typee-base', 'typee-components' ) );
 		wp_enqueue_script( 'typee-account', TYPEE_CHILD_URI . '/assets/js/account.js', array( 'typee-main' ), typee_asset_ver( 'js/account.js' ), true );
 	}
 
 	wp_enqueue_script( 'typee-main', TYPEE_CHILD_URI . '/assets/js/main.js', array( 'jquery' ), typee_asset_ver( 'js/main.js' ), true );
+	wp_enqueue_script( 'typee-quick-add', TYPEE_CHILD_URI . '/assets/js/quick-add.js', array( 'typee-main' ), typee_asset_ver( 'js/quick-add.js' ), true );
 	wp_enqueue_script( 'typee-search', TYPEE_CHILD_URI . '/assets/js/search.js', array( 'typee-main' ), typee_asset_ver( 'js/search.js' ), true );
 	wp_localize_script(
 		'typee-main',

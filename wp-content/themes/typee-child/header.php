@@ -192,7 +192,7 @@ $nav = array(
 				</nav>
 				<div class="ty-navbar__status">
 					<span class="ty-navbar__dot" aria-hidden="true"></span>
-					<span><?php echo esc_html( typee_copy( 'showroom' ) ); ?></span>
+					<span><?php echo str_replace( ' mở cửa', '<span class="ty-navbar__status-extra"> mở cửa</span>', esc_html( typee_copy( 'showroom' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- đã esc_html, chỉ chèn span cố định. ?></span>
 				</div>
 			</div>
 		</div>

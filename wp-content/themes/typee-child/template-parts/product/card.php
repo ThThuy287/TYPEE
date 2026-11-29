@@ -80,10 +80,18 @@ if ( $is_out ) {
 	$btn_text = 'Hết hàng';
 } elseif ( 'backorder' === $stock['state'] ) {
 	$btn_text = 'Đặt trước ngay';
-} elseif ( $product->is_type( 'simple' ) && $product->is_purchasable() && $product->is_in_stock() ) {
+} elseif ( $product->is_type( array( 'simple', 'variable' ) ) && $product->is_purchasable() && $product->is_in_stock() ) {
+	// Mọi thẻ cùng một nhãn: sản phẩm có phiên bản mở khung chọn nhanh (quick-add.js) rồi mới thêm giỏ.
 	$btn_text = 'Thêm vào giỏ';
 } else {
 	$btn_text = $product->add_to_cart_text();
+}
+
+// Sản phẩm có biến thể: nút mở khung chọn phiên bản (không có JS thì vẫn dẫn tới trang chi tiết).
+$quick_add = ! $is_out && $product->is_type( 'variable' ) && $product->is_purchasable();
+if ( $quick_add ) {
+	$btn_classes   = array_diff( $btn_classes, array( 'add_to_cart_button', 'ajax_add_to_cart' ) );
+	$btn_classes[] = 'ty-card__cart--options';
 }
 ?>
 <article class="ty-card<?php echo $hover_id ? ' has-hover-img' : ''; ?><?php echo $is_out ? ' is-outofstock' : ''; ?>" data-product-id="<?php echo esc_attr( $prod_id ); ?>">
@@ -177,12 +185,18 @@ if ( $is_out ) {
 				<span><?php echo esc_html( $btn_text ); ?></span>
 			</a>
 		<?php else : ?>
-			<a href="<?php echo esc_url( $product->add_to_cart_url() ); ?>"
+			<a href="<?php echo esc_url( $quick_add ? $link : $product->add_to_cart_url() ); ?>"
 				class="<?php echo esc_attr( implode( ' ', $btn_classes ) ); ?>"
 				data-quantity="1"
 				data-product_id="<?php echo esc_attr( $prod_id ); ?>"
 				data-product_sku="<?php echo esc_attr( $sku ); ?>"
-				aria-label="<?php echo esc_attr( $product->add_to_cart_description() ); ?>"
+				<?php if ( $quick_add ) : ?>
+					data-typee-quick-add="<?php echo esc_attr( $prod_id ); ?>"
+					aria-haspopup="dialog"
+					aria-label="<?php echo esc_attr( sprintf( 'Chọn phiên bản và thêm “%s” vào giỏ hàng', $product->get_name() ) ); ?>"
+				<?php else : ?>
+					aria-label="<?php echo esc_attr( $product->add_to_cart_description() ); ?>"
+				<?php endif; ?>
 				rel="nofollow">
 				<?php typee_the_icon( 'add_shopping_cart', 16 ); ?>
 				<span><?php echo esc_html( $btn_text ); ?></span>

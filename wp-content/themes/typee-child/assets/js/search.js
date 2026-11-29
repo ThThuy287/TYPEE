@@ -162,35 +162,28 @@
 		});
 	}
 
-	/* ---------- 2. SEARCH RESULTS PAGE CONTROLS ---------- */
+	/* ---------- 2. SEARCH RESULTS PAGE CONTROLS (Figma 32:6866) ---------- */
 	var page = document.querySelector('[data-typee-search-page]');
 	if (!page) { return; }
 
+	// Đổi danh mục hoặc sắp xếp thì gửi form ngay (giữ nguyên từ khóa, tab và bộ lọc).
 	page.querySelectorAll('[data-typee-search-autosubmit]').forEach(function (sel) {
 		sel.addEventListener('change', function () {
 			if (sel.form) { sel.form.submit(); }
 		});
 	});
 
-	var grid = page.querySelector('[data-typee-search-grid]');
-	var viewBtns = page.querySelectorAll('[data-search-view]');
-	if (grid && viewBtns.length) {
-		var savedView = 'grid';
-		try { savedView = window.localStorage.getItem('typee_search_view') || 'grid'; } catch (e) {}
-
-		function setView(mode) {
-			var isList = mode === 'list';
-			grid.classList.toggle('is-list', isList);
-			try { window.localStorage.setItem('typee_search_view', isList ? 'list' : 'grid'); } catch (e) {}
-			viewBtns.forEach(function (b) {
-				var on = b.getAttribute('data-search-view') === (isList ? 'list' : 'grid');
-				b.classList.toggle('is-active', on);
-				b.setAttribute('aria-pressed', on ? 'true' : 'false');
-			});
-		}
-		viewBtns.forEach(function (b) {
-			b.addEventListener('click', function () { setView(b.getAttribute('data-search-view')); });
+	// Nút xóa từ khóa trong ô tìm kiếm của trang kết quả.
+	var pageInput = document.getElementById('typee-search-page-input');
+	var clearBtn  = page.querySelector('[data-typee-search-clear]');
+	if (pageInput && clearBtn) {
+		pageInput.addEventListener('input', function () {
+			clearBtn.hidden = pageInput.value.trim() === '';
 		});
-		setView(savedView);
+		clearBtn.addEventListener('click', function () {
+			pageInput.value = '';
+			clearBtn.hidden = true;
+			pageInput.focus();
+		});
 	}
 })();

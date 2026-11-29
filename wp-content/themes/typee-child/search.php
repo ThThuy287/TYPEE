@@ -1,7 +1,7 @@
 <?php
 /**
  * Template chuẩn WordPress/WooCommerce cho `/?s=<keyword>&post_type=product`.
- * Dùng chung giao diện Kết quả tìm kiếm chuẩn Figma 82:1823.
+ * Dùng chung giao diện Kết quả tìm kiếm chuẩn Figma 32:6866.
  *
  * @package typee-child
  */

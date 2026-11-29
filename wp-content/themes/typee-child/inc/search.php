@@ -1,10 +1,12 @@
 <?php
 /**
- * Tìm Kiếm Sản Phẩm & Gợi Ý Live Search – Figma 82:1823.
+ * Tìm kiếm sản phẩm, cẩm nang & gợi ý Live Search – Figma 32:6866 (Trang kết quả tìm kiếm).
  *
- * - Hỗ trợ tìm kiếm sản phẩm WooCommerce thật theo: Tên, Mô tả/Tóm tắt, Mã SKU (`_sku`), Tag & Danh mục.
+ * - Tìm sản phẩm WooCommerce theo: Tên, Mã SKU (`_sku`), Tag & Danh mục (không quét mô tả để tránh khớp nhầm).
+ * - Tìm cẩm nang (bài viết) theo tiêu đề, tóm tắt và nội dung cho tab "Cẩm nang Modding".
+ * - Lọc phụ: danh mục, khoảng giá, còn hàng, hỗ trợ VIA/QMK, sắp xếp, phân trang.
  * - Tách biệt luồng `is_search()` để không ảnh hưởng trang Danh mục (`archive-product.php`) hay Header/Footer.
- * - Endpoint AJAX `typee_live_search` có xác thực Nonce (`typee_search_nonce`) cho Live Search Dropdown.
+ * - Endpoint AJAX `typee_live_search` có xác thực Nonce (`typee_search_nonce`) cho Live Search Dropdown ở Header.
  *
  * @package typee-child
  */
@@ -25,7 +27,7 @@ function typee_search_get_keyword() {
 }
 
 /**
- * Tìm danh sách ID sản phẩm khớp với từ khóa (Tên, Mô tả, Tóm tắt, Mã SKU `_sku`, Tag, Danh mục).
+ * Tìm danh sách ID sản phẩm khớp với từ khóa (Tên, Mã SKU `_sku`, Tag, Danh mục).
  * Trả về mảng ID sắp xếp ưu tiên: khớp chính xác SKU / tiêu đề lên trước.
  *
  * @param string $keyword Từ khóa đã sanitize.
@@ -59,16 +61,12 @@ function typee_search_find_product_ids( $keyword ) {
 				AND p.post_status = 'publish'
 				AND (
 					p.post_title LIKE %s
-					OR p.post_excerpt LIKE %s
-					OR p.post_content LIKE %s
 					OR sku.meta_value LIKE %s
 					OR t.name LIKE %s
 				)
 			ORDER BY relevance ASC, p.post_date DESC
 			LIMIT 500",
 			$keyword,
-			$like,
-			$like,
 			$like,
 			$like,
 			$like,
@@ -85,10 +83,49 @@ function typee_search_find_product_ids( $keyword ) {
 }
 
 /**
- * Truy vấn WP_Query cho trang kết quả tìm kiếm kèm lọc phụ (danh mục, khoảng giá, còn hàng, sắp xếp, phân trang).
+ * Giữ lại các ID sản phẩm có chứa một trong các thuật ngữ (ví dụ VIA, QMK) trong tiêu đề, tóm tắt hoặc mô tả.
+ * Giữ nguyên thứ tự liên quan của danh sách đầu vào.
+ *
+ * @param int[]    $ids   Danh sách ID đầu vào.
+ * @param string[] $terms Các thuật ngữ cần khớp (không phân biệt hoa thường).
+ * @return int[]
+ */
+function typee_search_filter_ids_by_terms( $ids, $terms ) {
+	$ids   = array_map( 'intval', (array) $ids );
+	$terms = array_filter( array_map( 'trim', (array) $terms ) );
+	if ( empty( $ids ) || empty( $terms ) ) {
+		return $ids;
+	}
+
+	global $wpdb;
+	$ids_sql = implode( ',', $ids );
+	$conds   = array();
+	$args    = array();
+	foreach ( $terms as $term ) {
+		$like    = '%' . $wpdb->esc_like( $term ) . '%';
+		$conds[] = '(p.post_title LIKE %s OR p.post_excerpt LIKE %s OR p.post_content LIKE %s)';
+		$args[]  = $like;
+		$args[]  = $like;
+		$args[]  = $like;
+	}
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL
+	$rows = $wpdb->get_col(
+		$wpdb->prepare(
+			"SELECT p.ID FROM {$wpdb->posts} p WHERE p.ID IN ({$ids_sql}) AND (" . implode( ' OR ', $conds ) . ')',
+			$args
+		)
+	);
+
+	return array_values( array_intersect( $ids, array_map( 'intval', (array) $rows ) ) );
+}
+
+/**
+ * Truy vấn WP_Query cho trang kết quả tìm kiếm kèm lọc phụ (danh mục, khoảng giá, còn hàng, VIA/QMK, sắp xếp, phân trang).
+ * Số đếm theo danh mục và số sản phẩm còn hàng được tính trên toàn bộ kết quả của từ khóa (chưa qua lọc phụ).
  *
  * @param string $keyword Từ khóa tìm kiếm.
- * @param array  $opts    Tuỳ chọn lọc { cat, price_range, instock, orderby, paged, per_page }.
+ * @param array  $opts    Tuỳ chọn lọc { cat, price_range, instock, via, orderby, paged, per_page }.
  * @return array{query:WP_Query,all_ids:int[],cat_counts:array<string,array{name:string,count:int}>,instock_count:int}
  */
 function typee_search_run_query( $keyword, $opts = array() ) {
@@ -96,6 +133,7 @@ function typee_search_run_query( $keyword, $opts = array() ) {
 	$cat      = isset( $opts['cat'] ) ? sanitize_title( $opts['cat'] ) : '';
 	$prange   = isset( $opts['price_range'] ) ? sanitize_text_field( $opts['price_range'] ) : '';
 	$instock  = ! empty( $opts['instock'] );
+	$via      = ! empty( $opts['via'] );
 	$orderby  = isset( $opts['orderby'] ) ? sanitize_text_field( $opts['orderby'] ) : 'relevance';
 	$paged    = isset( $opts['paged'] ) ? max( 1, absint( $opts['paged'] ) ) : 1;
 	$per_page = isset( $opts['per_page'] ) ? max( 1, absint( $opts['per_page'] ) ) : 12;
@@ -133,10 +171,13 @@ function typee_search_run_query( $keyword, $opts = array() ) {
 		);
 	}
 
+	// Chip "Hỗ trợ VIA/QMK": lọc theo nội dung sản phẩm, giữ thứ tự liên quan.
+	$matched_ids = $via ? typee_search_filter_ids_by_terms( $all_ids, array( 'VIA', 'QMK' ) ) : $all_ids;
+
 	$args = array(
 		'post_type'      => 'product',
 		'post_status'    => 'publish',
-		'post__in'       => ! empty( $all_ids ) ? $all_ids : array( 0 ),
+		'post__in'       => ! empty( $matched_ids ) ? $matched_ids : array( 0 ),
 		'posts_per_page' => $per_page,
 		'paged'          => $paged,
 		'meta_query'     => array(), // phpcs:ignore WordPress.DB.SlowDBQuery
@@ -166,6 +207,7 @@ function typee_search_run_query( $keyword, $opts = array() ) {
 	}
 
 	$price_map = array(
+		'under-2m5'  => array( 0, 2500000 ),
 		'under-500k' => array( 0, 500000 ),
 		'500k-1m5'   => array( 500000, 1500000 ),
 		'1m5-3m'     => array( 1500000, 3000000 ),
@@ -214,6 +256,53 @@ function typee_search_run_query( $keyword, $opts = array() ) {
 }
 
 /**
+ * Truy vấn cẩm nang (bài viết) khớp từ khóa cho tab "Cẩm nang Modding" và khối "Cẩm nang liên quan".
+ *
+ * @param string $keyword  Từ khóa tìm kiếm.
+ * @param int    $paged    Trang hiện tại.
+ * @param int    $per_page Số bài mỗi trang.
+ * @return WP_Query|null  Null khi không có từ khóa.
+ */
+function typee_search_run_guides( $keyword, $paged = 1, $per_page = 6 ) {
+	$keyword = trim( (string) $keyword );
+	if ( '' === $keyword ) {
+		return null;
+	}
+
+	return new WP_Query(
+		array(
+			'post_type'      => 'post',
+			'post_status'    => 'publish',
+			's'              => $keyword,
+			'posts_per_page' => max( 1, absint( $per_page ) ),
+			'paged'          => max( 1, absint( $paged ) ),
+			'orderby'        => 'relevance',
+			'ignore_sticky_posts' => true,
+		)
+	);
+}
+
+/**
+ * Gợi ý "Gợi ý tìm kiếm": tên ngắn của các sản phẩm khớp nhất (lấy từ kết quả, không dùng dữ liệu cứng).
+ *
+ * @param int[] $ids   Danh sách ID sản phẩm đã sắp xếp theo độ liên quan.
+ * @param int   $limit Số gợi ý tối đa.
+ * @return string[]
+ */
+function typee_search_suggestions( $ids, $limit = 5 ) {
+	$out = array();
+	foreach ( array_slice( (array) $ids, 0, 12 ) as $pid ) {
+		$title = get_the_title( (int) $pid );
+		if ( '' === $title ) {
+			continue;
+		}
+		$out[] = wp_trim_words( $title, 4, '' );
+	}
+	$out = array_values( array_unique( array_filter( $out ) ) );
+	return apply_filters( 'typee_search_suggestions', array_slice( $out, 0, (int) $limit ), $ids );
+}
+
+/**
  * Từ khóa phổ biến để hiển thị gợi ý khi tìm kiếm hoặc khi không có kết quả.
  *
  * @return string[]
@@ -226,7 +315,32 @@ function typee_search_popular_keywords() {
 }
 
 /**
- * AJAX: Gợi ý tìm kiếm nhanh (Live Search Dropdown – Figma 82:2423).
+ * Các từ khóa "Xu hướng tìm kiếm" dưới trang kết quả.
+ *
+ * @return string[]
+ */
+function typee_search_trending_keywords() {
+	return apply_filters(
+		'typee_search_trending_keywords',
+		array( 'Rainy75 Pro', 'QK75N', 'Switch Linear', 'Krytox 205g0', 'Keycap PBT', 'Cân wire stab', 'Custom Builder' )
+	);
+}
+
+/**
+ * Chuỗi HTML của một icon theme (để truyền vào tham số text của paginate_links).
+ *
+ * @param string $name Tên icon trong assets/icons.
+ * @param int    $size Kích thước px.
+ * @return string
+ */
+function typee_search_icon( $name, $size = 16 ) {
+	ob_start();
+	typee_the_icon( $name, $size );
+	return (string) ob_get_clean();
+}
+
+/**
+ * AJAX: Gợi ý tìm kiếm nhanh (Live Search Dropdown ở Header – Figma 82:2423).
  * Giới hạn tối đa 5 sản phẩm phù hợp nhất + tổng số kết quả.
  */
 function typee_ajax_live_search() {
@@ -270,20 +384,21 @@ function typee_ajax_live_search() {
 		}
 
 		$items[] = array(
-			'id'            => $pid,
-			'name'          => $product->get_name(),
-			'url'           => $product->get_permalink(),
-			'thumb'         => $thumb,
-			'sku'           => $product->get_sku(),
-			'category'      => $cat_lbl,
-			'stockText'     => $stock['text'],
-			'stockState'    => $stock['state'],
-			'priceText'     => $now > 0 ? typee_money( $now ) : 'Liên hệ',
-			'regularText'   => ( $reg > $now ) ? typee_money( $reg ) : '',
+			'id'          => $pid,
+			'name'        => $product->get_name(),
+			'url'         => $product->get_permalink(),
+			'thumb'       => $thumb,
+			'sku'         => $product->get_sku(),
+			'category'    => $cat_lbl,
+			'stockText'   => $stock['text'],
+			'stockState'  => $stock['state'],
+			'priceText'   => $now > 0 ? typee_money( $now ) : 'Liên hệ',
+			'regularText' => ( $reg > $now ) ? typee_money( $reg ) : '',
 		);
 	}
 
-	$all_url = add_query_arg( 'q', rawurlencode( $keyword ), typee_url( 'search' ) );
+	// add_query_arg tự mã hóa giá trị: truyền chuỗi thô để tránh mã hóa kép.
+	$all_url = add_query_arg( 'q', $keyword, typee_url( 'search' ) );
 
 	wp_send_json_success(
 		array(

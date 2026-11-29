@@ -88,8 +88,8 @@ if ( $cart ) {
 					<?php endif; ?>
 					<?php if ( 'kit' === $group_slug || 'pre-built' === $group_slug ) : ?>
 						<div class="ty-co-item__tags">
-							<span class="ty-co-item__tag ty-co-item__tag--accent">Bảo hành e-RMA 12T</span>
-							<span class="ty-co-item__tag">KCS tiêu chuẩn Lab</span>
+							<span class="ty-co-item__tag ty-co-item__tag--accent">Bảo hành điện tử e-RMA 12T</span>
+							<span class="ty-co-item__tag">Đã test KCS & cân Stab</span>
 						</div>
 					<?php endif; ?>
 				</div>
@@ -188,7 +188,7 @@ if ( $cart ) {
 			<div class="ty-co-grand__right">
 				<div class="ty-co-grand__amount"><?php wc_cart_totals_order_total_html(); ?></div>
 				<?php if ( $total_saved > 0 ) : ?>
-					<span class="ty-co-grand__saved">Tiết kiệm <?php echo esc_html( typee_money( $total_saved ) ); ?> cho đơn này</span>
+					<span class="ty-co-grand__saved">Bạn tiết kiệm được<?php echo esc_html( typee_money( $total_saved ) ); ?> cho đơn này</span>
 				<?php endif; ?>
 			</div>
 		</div>

@@ -50,7 +50,7 @@ try {
 
 	if ($Export) {
 		Write-Host '[2/4] Đang xuất database từ typee-mysql ra database_init.sql...' -ForegroundColor Cyan
-		docker exec typee-mysql sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --quick --default-character-set=utf8mb4 --no-tablespaces "$MYSQL_DATABASE" > /tmp/typee_export.sql'
+		docker exec typee-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump -uroot --single-transaction --quick --default-character-set=utf8mb4 --no-tablespaces "$MYSQL_DATABASE" > /tmp/typee_export.sql'
 		if ($LASTEXITCODE -ne 0) { throw 'Lỗi mysqldump trong container typee-mysql.' }
 
 		$destSql = Join-Path $RootDir 'database_init.sql'
@@ -74,7 +74,7 @@ try {
 		$bakFile = Join-Path $RootDir ('backup-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.sql')
 		Write-Host "[2/4] Sao lưu nhanh DB local trước khi ghi đè -> $(Split-Path -Leaf $bakFile)..." -ForegroundColor Yellow
 		try {
-			docker exec typee-mysql sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --quick --default-character-set=utf8mb4 --no-tablespaces "$MYSQL_DATABASE" > /tmp/typee_bak.sql'
+			docker exec typee-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump -uroot --single-transaction --quick --default-character-set=utf8mb4 --no-tablespaces "$MYSQL_DATABASE" > /tmp/typee_bak.sql'
 			if ($LASTEXITCODE -eq 0) {
 				docker cp typee-mysql:/tmp/typee_bak.sql $bakFile
 				docker exec typee-mysql rm -f /tmp/typee_bak.sql | Out-Null
@@ -88,7 +88,7 @@ try {
 
 	Write-Host '[3/4] Đang reset và import database_init.sql vào MySQL...' -ForegroundColor Cyan
 	docker cp $sqlFile typee-mysql:/tmp/typee_import.sql
-	docker exec typee-mysql sh -c 'printf "DROP DATABASE IF EXISTS %s; CREATE DATABASE %s CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;\n" "$MYSQL_DATABASE" "$MYSQL_DATABASE" | mysql -uroot -p"$MYSQL_ROOT_PASSWORD" && mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 "$MYSQL_DATABASE" < /tmp/typee_import.sql'
+	docker exec typee-mysql sh -c 'printf "DROP DATABASE IF EXISTS %s; CREATE DATABASE %s CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;\n" "$MYSQL_DATABASE" "$MYSQL_DATABASE" | MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot && MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot --default-character-set=utf8mb4 "$MYSQL_DATABASE" < /tmp/typee_import.sql'
 	$importExit = $LASTEXITCODE
 	docker exec typee-mysql rm -f /tmp/typee_import.sql | Out-Null
 	if ($importExit -ne 0) { throw 'Import database_init.sql thất bại.' }
@@ -123,6 +123,14 @@ if ( get_option( 'woocommerce_coming_soon' ) !== 'no' ) {
 }
 if ( function_exists( 'wc_clear_template_cache' ) ) {
 	wc_clear_template_cache();
+}
+if ( function_exists( 'wc_delete_product_transients' ) ) {
+	wc_delete_product_transients();
+}
+delete_transient( 'wc_products_onsale' );
+delete_transient( 'wc_featured_products' );
+if ( function_exists( 'typee_bump_cache_ver' ) ) {
+	typee_bump_cache_ver();
 }
 flush_rewrite_rules( true );
 wp_cache_flush();

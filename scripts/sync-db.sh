@@ -36,7 +36,7 @@ done
 
 if [ "$MODE" = "export" ]; then
   echo "[2/4] Đang xuất database ra database_init.sql..."
-  docker exec typee-mysql sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --quick --default-character-set=utf8mb4 --no-tablespaces "$MYSQL_DATABASE"' > database_init.sql
+  docker exec typee-mysql sh -c 'exec env MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump -uroot --single-transaction --quick --default-character-set=utf8mb4 --no-tablespaces "$MYSQL_DATABASE"' > database_init.sql
   echo "Hoàn tất! Đã cập nhật database_init.sql."
   exit 0
 fi
@@ -48,11 +48,11 @@ fi
 
 BAK="backup-$(date +%Y%m%d-%H%M%S).sql"
 echo "[2/4] Sao lưu nhanh DB local -> $BAK..."
-docker exec typee-mysql sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --quick --default-character-set=utf8mb4 --no-tablespaces "$MYSQL_DATABASE"' > "$BAK" || true
+docker exec typee-mysql sh -c 'exec env MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump -uroot --single-transaction --quick --default-character-set=utf8mb4 --no-tablespaces "$MYSQL_DATABASE"' > "$BAK" || true
 
 echo "[3/4] Đang reset và import database_init.sql..."
-docker exec typee-mysql sh -c 'printf "DROP DATABASE IF EXISTS %s; CREATE DATABASE %s CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;\n" "$MYSQL_DATABASE" "$MYSQL_DATABASE" | mysql -uroot -p"$MYSQL_ROOT_PASSWORD"'
-docker exec -i typee-mysql sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 "$MYSQL_DATABASE"' < database_init.sql
+docker exec typee-mysql sh -c 'printf "DROP DATABASE IF EXISTS %s; CREATE DATABASE %s CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;\n" "$MYSQL_DATABASE" "$MYSQL_DATABASE" | MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot'
+docker exec -i typee-mysql sh -c 'exec env MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot --default-character-set=utf8mb4 "$MYSQL_DATABASE"' < database_init.sql
 
 if [ "$APPLY_CLEAN" -eq 1 ] && [ -f "products_clean_content.json" ] && [ -f "scripts/update-products-clean.php" ]; then
   echo "       Đang áp dụng lại dữ liệu từ products_clean_content.json..."
@@ -84,6 +84,14 @@ if ( get_option( 'woocommerce_coming_soon' ) !== 'no' ) {
 }
 if ( function_exists( 'wc_clear_template_cache' ) ) {
 	wc_clear_template_cache();
+}
+if ( function_exists( 'wc_delete_product_transients' ) ) {
+	wc_delete_product_transients();
+}
+delete_transient( 'wc_products_onsale' );
+delete_transient( 'wc_featured_products' );
+if ( function_exists( 'typee_bump_cache_ver' ) ) {
+	typee_bump_cache_ver();
 }
 flush_rewrite_rules( true );
 wp_cache_flush();

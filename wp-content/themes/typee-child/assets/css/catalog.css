@@ -224,3 +224,64 @@ body.ty-is-loading::before {
 body.ty-is-loading .ty-catalog__results { opacity: .45; pointer-events: none; transition: opacity .15s; }
 @keyframes ty-progress { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
 @media (prefers-reduced-motion: reduce) { body.ty-is-loading::before { animation: none; width: 100%; } }
+
+/* ==========================================================================
+   Bổ sung module Danh mục: badge & banner theo từng danh mục.
+   Toàn bộ class mới dùng tiền tố .typee-catalog-* (không ảnh hưởng Header/Footer/trang khác).
+   ========================================================================== */
+.typee-catalog-badge {
+	display: inline-flex; align-items: center; margin-bottom: 8px; padding: 2px 10px; border-radius: 4px;
+	background: rgba(255, 87, 34, 0.1); color: #b02f00; font-size: 11px; line-height: 18px; font-weight: 700;
+	letter-spacing: 0.6px; text-transform: uppercase;
+}
+.typee-catalog-hero--banner {
+	background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 255, 255, 0.9) 55%, rgba(255, 255, 255, 0.6) 100%), var(--typee-catalog-banner);
+	background-size: cover; background-position: center right; background-repeat: no-repeat;
+}
+.typee-catalog [data-catalog-quick-wrap]:empty { display: none; }
+
+/* ==========================================================================
+   Căn chỉnh theo Figma 46:1482 (phân trang 46:1995, cam kết 46:2015, bo góc 2px).
+   --typee-catalog-radius đặt cục bộ trong .typee-catalog: đổi một dòng nếu cần trở về bo góc PRD.
+   ========================================================================== */
+.typee-catalog { --typee-catalog-radius: 2px; --typee-catalog-surface: #efecf5; --typee-catalog-text-2: #5f5e63; }
+
+/* Bo góc theo Figma cho các thành phần của module Danh mục */
+.typee-catalog .ty-cathero__count, .typee-catalog .ty-cathero__ready, .typee-catalog .typee-catalog-badge,
+.typee-catalog .ty-chip, .typee-catalog .ty-catsort__select, .typee-catalog .ty-viewswitch,
+.typee-catalog .ty-promise, .typee-catalog .ty-promise__ic,
+.typee-catalog .ty-sk-card, .typee-catalog .ty-sk-media, .typee-catalog .ty-sk-line, .typee-catalog .ty-sk-btn,
+.typee-catalog .ty-cattools__filter { border-radius: var(--typee-catalog-radius); }
+body.typee .typee-catalog .ty-cattools__filter, body.typee .typee-catalog .ty-catsort__select,
+body.typee .typee-catalog .ty-chip { border-radius: var(--typee-catalog-radius); }
+.ty-filter .ty-fstock, .ty-filter .ty-fprice__box, .ty-filter .ty-fopt, .ty-filter .ty-filter__close { border-radius: var(--typee-catalog-radius, 2px); }
+
+/* Phân trang (Figma 46:1995) */
+.typee-catalog-pagin { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; }
+.typee-catalog-pagin__info { margin: 0; font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: 0.26px; color: var(--typee-catalog-text-2); }
+.typee-catalog-pagin__info strong { font-weight: 700; color: var(--ty-ink); }
+body.typee .typee-catalog .typee-catalog-pagin .woocommerce-pagination { display: block; margin: 0; }
+body.typee .typee-catalog .typee-catalog-pagin__list { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; list-style: none; margin: 0; padding: 0; }
+body.typee .typee-catalog .typee-catalog-pagin__list li { margin: 0; padding: 0; border: 0; list-style: none; }
+body.typee .typee-catalog .typee-catalog-pagin .page-numbers {
+	display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 36px; height: 36px; padding: 0 6px; box-sizing: border-box;
+	border: 0; border-radius: var(--typee-catalog-radius); background: var(--typee-catalog-surface); color: var(--ty-ink);
+	font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: 0.26px; text-decoration: none; transition: background-color .15s, color .15s;
+}
+body.typee .typee-catalog .typee-catalog-pagin a.page-numbers:hover { background: var(--ty-accent-soft-2); color: var(--ty-accent-text); }
+body.typee .typee-catalog .typee-catalog-pagin .page-numbers.current { background: var(--ty-accent); color: #fff; font-weight: 700; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05); }
+body.typee .typee-catalog .typee-catalog-pagin .page-numbers.dots { background: transparent; min-width: 0; padding: 0 8px; color: var(--typee-catalog-text-2); font-size: 16px; font-weight: 400; }
+body.typee .typee-catalog .typee-catalog-pagin .page-numbers.next { padding: 0 12px; }
+body.typee .typee-catalog .typee-catalog-pagin .page-numbers.is-disabled { opacity: .5; cursor: default; pointer-events: none; }
+
+/* Cam kết dịch vụ (Figma 46:2015) */
+.typee-catalog .ty-promises { margin-top: 40px; align-items: stretch; }
+.typee-catalog .ty-promise { padding: 24px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05); border-color: transparent; }
+body.typee .typee-catalog .ty-promise h3 { margin: 4px 0 0; font-size: 16px; line-height: 24px; }
+.typee-catalog .ty-promise p { font-size: 12px; line-height: 19.5px; color: var(--typee-catalog-text-2); }
+
+@media (max-width: 767px) {
+	.typee-catalog-pagin { flex-direction: column; align-items: stretch; gap: 12px; }
+	body.typee .typee-catalog .typee-catalog-pagin__list { justify-content: center; }
+	.typee-catalog-pagin__info { text-align: center; }
+}

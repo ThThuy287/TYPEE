@@ -3,7 +3,11 @@
  * - Dual-thumb price range slider đồng bộ ô nhập tối thiểu/tối đa
  * - Đếm nhanh số sản phẩm ngay trong Off-Canvas Filter Drawer
  * - Lọc, sắp xếp & phân trang AJAX không reload trang + history.pushState()
+ * - Nonce hết hạn → tự nhận nonce mới và gửi lại (không tải lại trang)
  * - Chuyển chế độ xem Grid / List lưu localStorage
+ *
+ * Chỉ các liên kết `data-catalog-link` và phân trang chạy AJAX trong cùng một term; liên kết sang danh mục khác
+ * là điều hướng thường để trang luôn nạp đúng dữ liệu của danh mục đó.
  */
 (function () {
 	'use strict';
@@ -17,6 +21,7 @@
 	var chipsBox   = root.querySelector('[data-catalog-chips]');
 	var countBox   = root.querySelector('[data-catalog-count]');
 	var heroCount  = root.querySelector('[data-catalog-hero-count]');
+	var quickWrap  = root.querySelector('[data-catalog-quick-wrap]');
 	var activeBadge = root.querySelector('[data-catalog-active-count]');
 	var resultsBox = root.querySelector('[data-catalog-results]');
 	var paginBox   = root.querySelector('[data-catalog-pagination]');
@@ -27,6 +32,9 @@
 
 	var currentView = 'grid';
 	try { currentView = window.localStorage.getItem('typee_catalog_view') || 'grid'; } catch (e) {}
+
+	function urlKey(u) { return u.pathname + u.search; }
+	var lastLoaded = urlKey(new URL(location.href));
 
 	/* ---------- Grid / List Switcher ---------- */
 	function applyViewMode(mode) {
@@ -170,6 +178,7 @@
 
 	/* ---------- AJAX Load Catalog ---------- */
 	var loadCtrl = null;
+	var reqSeq = 0;
 
 	function parsePagedFromUrl(u) {
 		var m = u.pathname.match(/\/page\/(\d+)\/?/);
@@ -177,11 +186,19 @@
 		return parseInt(u.searchParams.get('paged') || '1', 10) || 1;
 	}
 
-	function loadCatalogUrl(targetUrl, pushState) {
+	function finishLoading(seq) {
+		if (seq !== reqSeq) { return; }
+		document.body.classList.remove('ty-is-loading');
+		if (skelBox) { skelBox.hidden = true; }
+		if (resultsBox) { resultsBox.hidden = false; }
+	}
+
+	function loadCatalogUrl(targetUrl, pushState, retried) {
 		if (!window.TYPEE || !window.TYPEE.catalogNonce) {
 			location.href = targetUrl;
 			return;
 		}
+		var seq = ++reqSeq;
 		var u = new URL(targetUrl, location.origin);
 		var p = new URLSearchParams(u.search);
 		p.set('action', 'typee_filter_catalog');
@@ -199,6 +216,12 @@
 		fetch(window.TYPEE.ajaxUrl + '?' + p.toString(), { credentials: 'same-origin', signal: loadCtrl ? loadCtrl.signal : undefined })
 			.then(function (r) { return r.json(); })
 			.then(function (res) {
+				if (seq !== reqSeq) { return; }
+				if (res && !res.success && res.data && res.data.code === 'bad_nonce' && res.data.nonce && !retried) {
+					window.TYPEE.catalogNonce = res.data.nonce;
+					loadCatalogUrl(targetUrl, pushState, true);
+					return;
+				}
 				if (!res || !res.success) { location.href = targetUrl; return; }
 				var d = res.data;
 				if (resultsBox) { resultsBox.innerHTML = d.gridHtml; resultsBox.hidden = false; }
@@ -206,6 +229,7 @@
 				if (paginBox) { paginBox.innerHTML = d.paginationHtml || ''; }
 				if (chipsBox) { chipsBox.innerHTML = d.chipsHtml || ''; }
 				if (countBox) { countBox.innerHTML = d.countHtml || ''; }
+				if (quickWrap && typeof d.quickHtml === 'string') { quickWrap.innerHTML = d.quickHtml; }
 				if (heroCount) { heroCount.textContent = d.total + ' sản phẩm'; }
 				if (activeBadge) {
 					activeBadge.textContent = d.activeCount;
@@ -218,10 +242,14 @@
 				}
 				applyViewMode(currentView);
 				syncFormFromUrl(u.href);
+				lastLoaded = urlKey(u);
 				if (pushState && window.history && window.history.pushState) {
 					window.history.pushState({ catalogUrl: u.href }, '', u.href);
 				}
-				if (window.jQuery) { window.jQuery(document).trigger('typee:cards-updated'); }
+				if (window.jQuery) {
+					window.jQuery(document).trigger('typee:cards-updated');
+					window.jQuery(document.body).trigger('typee:catalog-updated');
+				}
 				var tools = root.querySelector('.ty-cattools');
 				if (tools && tools.getBoundingClientRect().top < 0) {
 					tools.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -229,12 +257,10 @@
 			})
 			.catch(function (err) {
 				if (err && err.name === 'AbortError') { return; }
-				location.href = targetUrl;
+				if (seq === reqSeq) { location.href = targetUrl; }
 			})
 			.finally(function () {
-				document.body.classList.remove('ty-is-loading');
-				if (skelBox) { skelBox.hidden = true; }
-				if (resultsBox) { resultsBox.hidden = false; }
+				finishLoading(seq);
 			});
 	}
 
@@ -261,7 +287,7 @@
 			e.preventDefault();
 			var p = formParams();
 			var qs = p.toString();
-			var target = qs ? (baseUrl + '?' + qs) : baseUrl;
+			var target = qs ? (baseUrl + (baseUrl.indexOf('?') > -1 ? '&' : '?') + qs) : baseUrl;
 			if (window.TYPEE_UI) { window.TYPEE_UI.close(); }
 			loadCatalogUrl(target, true);
 		});
@@ -286,6 +312,8 @@
 	});
 
 	window.addEventListener('popstate', function () {
+		// Bỏ qua popstate do đổi hash (#...) – chỉ nạp lại khi đường dẫn/tham số lọc thật sự đổi.
+		if (urlKey(new URL(location.href)) === lastLoaded) { return; }
 		loadCatalogUrl(location.href, false);
 	});
 })();

@@ -3,6 +3,9 @@
  * Màn 02–03: Trang Danh Mục Sản Phẩm / Cửa Hàng + Bộ lọc Off-Canvas (Figma 46:1482).
  * Giữ nguyên các hook chuẩn của WooCommerce (before/after main content, before/after shop loop).
  *
+ * Mọi dữ liệu phụ thuộc term (tên, mô tả, badge, banner, breadcrumb, danh mục con, bộ lọc, khoảng giá)
+ * lấy từ `typee_catalog_context()` / `typee_facet_counts()` theo đúng term đang xem.
+ *
  * @package typee-child
  */
 
@@ -10,9 +13,10 @@ defined( 'ABSPATH' ) || exit;
 
 get_header( 'shop' );
 
-$term     = get_queried_object();
-$is_cat   = $term instanceof WP_Term && 'product_cat' === $term->taxonomy;
-$tt       = typee_current_cat_ttid();
+$ctx      = typee_catalog_context();
+$term     = $ctx['term'];
+$tt       = (int) $ctx['tt'];
+$is_cat   = 'cat' === $ctx['kind'];
 $facets   = typee_facet_counts( $tt );
 $groups   = typee_filter_groups();
 $active   = typee_active_filters();
@@ -24,22 +28,24 @@ global $wp_query;
 if ( function_exists( 'wc_setup_loop' ) ) {
 	wc_setup_loop();
 }
-$total    = (int) $wp_query->found_posts;
-$paged    = max( 1, (int) get_query_var( 'paged' ) );
-$per_page = (int) apply_filters( 'loop_shop_per_page', 16 );
-$title    = $is_cat ? single_term_title( '', false ) : ( is_search() ? 'Kết quả tìm kiếm' : 'Tất cả sản phẩm' );
-$desc     = $is_cat && $term->description ? wp_strip_all_tags( $term->description ) : 'Tuyển chọn các mẫu Kit phím cơ nhôm CNC 6063 nguyên khối, bàn phím cơ nguyên chiếc, switch và keycap chính hãng. Lọc trực tiếp theo thông số kỹ thuật thật từ kho hàng TYPEE.';
-$bounds   = typee_price_bounds( $tt );
-$min_p    = isset( $_GET['min_price'] ) && '' !== $_GET['min_price'] ? (float) $_GET['min_price'] : ''; // phpcs:ignore WordPress.Security.NonceVerification
-$max_p    = isset( $_GET['max_price'] ) && '' !== $_GET['max_price'] ? (float) $_GET['max_price'] : ''; // phpcs:ignore WordPress.Security.NonceVerification
-$orderby  = isset( $_GET['orderby'] ) ? sanitize_text_field( wp_unslash( $_GET['orderby'] ) ) : 'date'; // phpcs:ignore WordPress.Security.NonceVerification
+$total     = (int) $wp_query->found_posts;
+$paged     = max( 1, (int) get_query_var( 'paged' ) );
+$per_page  = (int) apply_filters( 'loop_shop_per_page', 16 );
+$title     = $ctx['title'];
+$desc      = $ctx['desc'];
+$all_total = (int) wp_count_posts( 'product' )->publish;
+$bounds    = typee_price_bounds( $tt );
+$min_p     = isset( $_GET['min_price'] ) && '' !== $_GET['min_price'] ? (float) $_GET['min_price'] : ''; // phpcs:ignore WordPress.Security.NonceVerification
+$max_p     = isset( $_GET['max_price'] ) && '' !== $_GET['max_price'] ? (float) $_GET['max_price'] : ''; // phpcs:ignore WordPress.Security.NonceVerification
+$orderby   = isset( $_GET['orderby'] ) ? sanitize_text_field( wp_unslash( $_GET['orderby'] ) ) : 'date'; // phpcs:ignore WordPress.Security.NonceVerification
 
 $chips_data = typee_render_active_chips( $_GET, $base_url ); // phpcs:ignore WordPress.Security.NonceVerification
 $n_act      = (int) $chips_data['count'];
 
-// Quick Tag Pills: nếu danh mục có Layout thì ưu tiên Layout, nếu ở Shop tổng thì hiển thị nhanh theo Danh mục.
-$quick_layouts = ! empty( $facets['layout'] ) ? array_slice( $facets['layout'], 0, 6, true ) : array();
-$sort_options  = apply_filters(
+// Giữ từ khóa tìm kiếm khi lọc / sắp xếp trên trang kết quả tìm kiếm sản phẩm.
+$keep_search = '' !== $ctx['search'];
+
+$sort_options = apply_filters(
 	'woocommerce_catalog_orderby',
 	array(
 		'date'       => 'Sắp xếp: Mới nhất',
@@ -49,28 +55,36 @@ $sort_options  = apply_filters(
 		'menu_order' => 'Sắp xếp: Mặc định',
 	)
 );
+if ( ! isset( $sort_options[ $orderby ] ) ) {
+	$orderby = 'date';
+}
+
+$hero_class = 'ty-cathero';
+$hero_style = '';
+if ( $ctx['banner'] ) {
+	$hero_class .= ' typee-catalog-hero--banner';
+	$hero_style  = sprintf( ' style="--typee-catalog-banner:url(\'%s\')"', esc_url( $ctx['banner'] ) );
+}
 
 do_action( 'woocommerce_before_main_content' );
 ?>
 <div
-	class="ty-catalog"
+	class="ty-catalog typee-catalog"
 	data-catalog-root
 	data-node="46:1482"
+	data-kind="<?php echo esc_attr( $ctx['kind'] ); ?>"
 	data-tt="<?php echo (int) $tt; ?>"
 	data-base-url="<?php echo esc_url( $base_url ); ?>"
 >
 	<!-- 1. BREADCRUMB & ARCHIVE HERO SECTION (Figma 46:1485) -->
-	<section class="ty-cathero">
+	<section class="<?php echo esc_attr( $hero_class ); ?>"<?php echo $hero_style; // phpcs:ignore WordPress.Security.EscapeOutput ?>>
 		<div class="ty-container">
-			<?php
-			$crumbs = array( array( 'Cửa hàng', typee_url( 'catalog' ) ) );
-			if ( $is_cat ) {
-				$crumbs[] = array( $title, '' );
-			}
-			typee_breadcrumb( $crumbs );
-			?>
+			<?php typee_breadcrumb( $ctx['crumbs'] ); ?>
 			<div class="ty-cathero__row">
 				<div class="ty-cathero__head">
+					<?php if ( $ctx['badge'] ) : ?>
+						<span class="typee-catalog-badge"><?php echo esc_html( $ctx['badge'] ); ?></span>
+					<?php endif; ?>
 					<h1 class="ty-cathero__title">
 						<span><?php echo esc_html( $title ); ?></span>
 						<span class="ty-cathero__count" data-catalog-hero-count><?php echo esc_html( sprintf( '%d sản phẩm', $total ) ); ?></span>
@@ -79,35 +93,13 @@ do_action( 'woocommerce_before_main_content' );
 				</div>
 				<span class="ty-cathero__ready">
 					<span class="ty-dot" aria-hidden="true"></span>
-					<span>Kho Hà Nội &amp; TP.HCM sẵn sàng giao 2H</span>
+					<span><?php echo esc_html( $ctx['ready'] ); ?></span>
 				</span>
 			</div>
 
-			<?php if ( ! $is_cat && $all_cats ) : ?>
-				<div class="ty-pills ty-cathero__quick" aria-label="Lọc nhanh theo danh mục">
-					<a class="ty-pill<?php echo empty( $sel_cats ) ? ' is-active' : ''; ?>" href="<?php echo esc_url( typee_filter_url( array( 'cat' => null ) ) ); ?>" data-catalog-link>
-						Tất cả <small>(<?php echo (int) $total; ?>)</small>
-					</a>
-					<?php foreach ( array_slice( $all_cats, 0, 6 ) as $cat_term ) : ?>
-						<?php $on = array( $cat_term->slug ) === $sel_cats; ?>
-						<a class="ty-pill<?php echo $on ? ' is-active' : ''; ?>" href="<?php echo esc_url( typee_filter_url( array( 'cat' => $on ? null : array( $cat_term->slug ) ) ) ); ?>" data-catalog-link>
-							<?php echo esc_html( $cat_term->name ); ?> <small>(<?php echo (int) $cat_term->count; ?>)</small>
-						</a>
-					<?php endforeach; ?>
-				</div>
-			<?php elseif ( $quick_layouts ) : ?>
-				<div class="ty-pills ty-cathero__quick" aria-label="Lọc nhanh theo layout">
-					<a class="ty-pill<?php echo empty( $active['layout'] ) ? ' is-active' : ''; ?>" href="<?php echo esc_url( typee_filter_url( array( 'layout' => null ) ) ); ?>" data-catalog-link>
-						Tất cả
-					</a>
-					<?php foreach ( $quick_layouts as $val => $info ) : ?>
-						<?php $on = ! empty( $active['layout'] ) && array( (string) $val ) === $active['layout']; ?>
-						<a class="ty-pill<?php echo $on ? ' is-active' : ''; ?>" href="<?php echo esc_url( typee_filter_url( array( 'layout' => $on ? null : array( $val ) ) ) ); ?>" data-catalog-link>
-							Layout <?php echo esc_html( $info['label'] ); ?> <small>(<?php echo (int) $info['count']; ?>)</small>
-						</a>
-					<?php endforeach; ?>
-				</div>
-			<?php endif; ?>
+			<div data-catalog-quick-wrap>
+				<?php echo typee_render_quick_pills( $ctx, $_GET, $facets, $all_total ); // phpcs:ignore WordPress.Security.EscapeOutput,WordPress.Security.NonceVerification ?>
+			</div>
 		</div>
 	</section>
 
@@ -131,6 +123,10 @@ do_action( 'woocommerce_before_main_content' );
 				</p>
 
 				<form class="ty-catsort" method="get" action="<?php echo esc_url( $base_url ); ?>">
+					<?php if ( $keep_search ) : ?>
+						<input type="hidden" name="s" value="<?php echo esc_attr( $ctx['search'] ); ?>" />
+						<input type="hidden" name="post_type" value="product" />
+					<?php endif; ?>
 					<label class="ty-sr" for="ty-catalog-sort">Sắp xếp sản phẩm</label>
 					<span class="ty-catsort__ic" aria-hidden="true"><?php typee_the_icon( 'sort', 15 ); ?></span>
 					<select id="ty-catalog-sort" name="orderby" class="ty-catsort__select" data-catalog-sort>
@@ -168,7 +164,7 @@ do_action( 'woocommerce_before_main_content' );
 		</div>
 
 		<div class="ty-catalog__results" data-catalog-results>
-			<?php if ( woocommerce_product_loop() ) : ?>
+			<?php if ( have_posts() ) : ?>
 				<?php do_action( 'woocommerce_before_shop_loop' ); ?>
 				<div class="ty-grid-4 ty-catalog__grid" data-catalog-grid>
 					<?php
@@ -181,24 +177,7 @@ do_action( 'woocommerce_before_main_content' );
 				</div>
 				<?php do_action( 'woocommerce_after_shop_loop' ); ?>
 			<?php else : ?>
-				<div class="ty-panel ty-empty">
-					<img
-						class="ty-empty__mascot"
-						src="<?php echo esc_url( TYPEE_CHILD_URI . '/assets/images/logo-mascot.png' ); ?>"
-						alt="TYPEE Mascot"
-						width="84"
-						height="96"
-						loading="lazy"
-						decoding="async"
-					/>
-					<h2 class="ty-empty__title">Không tìm thấy sản phẩm phù hợp bộ lọc</h2>
-					<p class="ty-empty__desc">Thử bỏ bớt điều kiện lọc, nới rộng khoảng giá hoặc xem toàn bộ cửa hàng.</p>
-					<div class="ty-empty__actions">
-						<a class="ty-btn ty-btn--primary" href="<?php echo esc_url( $base_url ); ?>" data-catalog-link>Xóa tất cả bộ lọc</a>
-						<a class="ty-btn ty-btn--soft" href="<?php echo esc_url( typee_url( 'builder' ) ); ?>">Mở Custom Builder</a>
-					</div>
-				</div>
-				<?php do_action( 'woocommerce_no_products_found' ); ?>
+				<?php echo typee_render_empty_state( $base_url ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<?php endif; ?>
 		</div>
 
@@ -211,10 +190,10 @@ do_action( 'woocommerce_before_main_content' );
 	<section class="ty-container ty-promises" aria-label="Cam kết dịch vụ TYPEE">
 		<?php
 		$promises = array(
-			array( 'handyman', 'Dịch vụ Modding & Lube Studio', 'Hỗ trợ cân wire stab, lube switch, tape mod chuyên nghiệp tại phòng kỹ thuật TYPEE.' ),
-			array( 'verified_user', 'Bảo hành chính hãng 12 tháng', 'Cam kết bảo hành 12 tháng với Kit CNC & mạch PCB; đổi mới trong 7 ngày nếu có lỗi từ nhà sản xuất.' ),
-			array( 'bolt', 'Giao hỏa tốc 2H nội thành', 'Kho hàng trực tiếp tại Hà Nội & TP.HCM, đóng gói chống sốc bóng khí 3 lớp.' ),
-			array( 'tune', 'Custom Builder trực quan', 'Tự do phối ghép Kit, Switch, Plate, Foam và Keycap với kiểm tra tương thích tức thì.' ),
+			array( 'handyman', 'Dịch Vụ Modding & Lube Studio', 'Hỗ trợ cân wire stab Holee mod, lube switch Krytox 205g0 + GPL 105, dán tape mod chuyên nghiệp tại phòng thu TYPEE.' ),
+			array( 'verified_user', 'Bảo Hành Chính Hãng 12T', 'Cam kết bảo hành 12 tháng đối với vỏ Kit CNC & mạch PCB Hotswap. Đổi mới lập tức trong 7 ngày nếu có lỗi từ nhà sản xuất.' ),
+			array( 'bolt', 'Giao Hỏa Tốc 2H Nội Thành', 'Kho hàng trực tiếp tại 42 Triều Khúc (Hà Nội) & 188 Nam Kỳ Khởi Nghĩa (TP.HCM). Đóng gói chống sốc bóng khí 3 lớp.' ),
+			array( 'tune', 'Custom Builder 3D Trực Quan', 'Tự do phối ghép Kit, Switch, Plate, Foam và Keycap theo sở thích âm thanh với công cụ giả lập thời gian thực.' ),
 		);
 		foreach ( $promises as $p ) :
 			?>
@@ -230,6 +209,10 @@ do_action( 'woocommerce_before_main_content' );
 	<aside class="ty-drawer ty-drawer--left ty-filter" id="ty-filter-drawer" role="dialog" aria-modal="true" aria-labelledby="ty-filter-title" aria-hidden="true" data-tt="<?php echo (int) $tt; ?>">
 		<form class="ty-filter__form" method="get" action="<?php echo esc_url( $base_url ); ?>" data-typee-filter>
 			<input type="hidden" name="orderby" value="<?php echo esc_attr( $orderby ); ?>" data-filter-orderby />
+			<?php if ( $keep_search ) : ?>
+				<input type="hidden" name="s" value="<?php echo esc_attr( $ctx['search'] ); ?>" />
+				<input type="hidden" name="post_type" value="product" />
+			<?php endif; ?>
 
 			<div class="ty-drawer__head ty-filter__head">
 				<div class="ty-filter__head-title">
@@ -283,12 +266,23 @@ do_action( 'woocommerce_before_main_content' );
 					</div>
 				</fieldset>
 
-				<!-- Group 3: Danh mục sản phẩm (chỉ hiện ở trang Cửa hàng tổng) -->
-				<?php if ( ! $is_cat && $all_cats ) : ?>
+				<!-- Group 3: Danh mục (cửa hàng tổng / tìm kiếm) hoặc Danh mục con (khi đang ở danh mục cha) -->
+				<?php
+				$cat_group_title = '';
+				$cat_group_terms = array();
+				if ( ! $term && $all_cats ) {
+					$cat_group_title = 'DANH MỤC SẢN PHẨM';
+					$cat_group_terms = $all_cats;
+				} elseif ( $is_cat && ! empty( $ctx['children'] ) ) {
+					$cat_group_title = 'DANH MỤC CON';
+					$cat_group_terms = $ctx['children'];
+				}
+				?>
+				<?php if ( $cat_group_terms ) : ?>
 					<fieldset class="ty-fgroup">
-						<legend>DANH MỤC SẢN PHẨM</legend>
+						<legend><?php echo esc_html( $cat_group_title ); ?></legend>
 						<div class="ty-flist">
-							<?php foreach ( $all_cats as $cat_term ) : ?>
+							<?php foreach ( $cat_group_terms as $cat_term ) : ?>
 								<?php $checked = in_array( $cat_term->slug, $sel_cats, true ); ?>
 								<label class="ty-check ty-fopt<?php echo $checked ? ' is-checked' : ''; ?>">
 									<input type="checkbox" name="cat[]" value="<?php echo esc_attr( $cat_term->slug ); ?>" <?php checked( $checked ); ?> />
@@ -300,7 +294,7 @@ do_action( 'woocommerce_before_main_content' );
 					</fieldset>
 				<?php endif; ?>
 
-				<!-- Group 4+: Thuộc tính kỹ thuật EAV & WooCommerce Attributes (pa_*) -->
+				<!-- Group 4+: Thuộc tính kỹ thuật EAV & WooCommerce Attributes (pa_*) – chỉ những nhóm có dữ liệu trong term đang xem -->
 				<?php foreach ( $groups as $key => $g ) : ?>
 					<?php if ( empty( $facets[ $key ] ) ) : ?>
 						<?php continue; ?>

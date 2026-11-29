@@ -106,7 +106,7 @@ get_header();
 
 				<h1 class="typee-warranty-hero__title">Chính Sách Bảo Hành &amp; Đổi Trả Điện Tử e-RMA</h1>
 				<p class="typee-warranty-hero__desc">
-					Hệ sinh thái dịch vụ kỹ thuật tiêu chuẩn phòng lab dành cho cộng đồng phím cơ Custom. Toàn bộ tiến trình bảo hành, sửa chữa, thay thế linh kiện và cân chỉnh stab đều được theo dõi trực tuyến tự động qua Serial Number và số điện thoại.
+					TYPEE cung cấp chính sách bảo hành và đổi trả nhằm đảm bảo quyền lợi khách hàng trong quá trình mua sắm, sử dụng bàn phím cơ và linh kiện. Thông tin về điều kiện bảo hành, thời hạn hỗ trợ và quy trình xử lý được trình bày dưới đây để khách hàng thuận tiện tra cứu và thực hiện yêu cầu khi cần thiết.
 				</p>
 			</div>
 
@@ -185,33 +185,33 @@ get_header();
 				<article id="muc-1" class="typee-warranty-section" data-typee-warranty-section="muc-1">
 					<div class="typee-warranty-section__head">
 						<span class="typee-warranty-section__tag">MỤC 01</span>
-						<h2 class="typee-warranty-section__title">Tổng quan &amp; Cam kết chất lượng điện tử e-RMA</h2>
+						<h2 class="typee-warranty-section__title">Tổng quan chính sách bảo hành</h2>
 					</div>
 					<p class="typee-warranty-section__lead">
-						TYPEE Mechanical Keyboard Studio áp dụng hệ thống quản lý bảo hành điện tử thông minh <strong>e-RMA (Electronic Return Merchandise Authorization)</strong> trên toàn bộ linh kiện kit nhôm, bàn phím hoàn thiện và phụ kiện modding. Tất cả dữ liệu giao dịch, xuất kho và lịch sử can thiệp kỹ thuật được mã hóa trực tiếp thông qua <strong class="typee-warranty-accent-text">Số Serial Number (SN)</strong> dập laser trên đáy case phím hoặc số điện thoại định danh khách hàng khi mua hàng.
+						TYPEE tiếp nhận yêu cầu bảo hành đối với các sản phẩm được phân phối qua hệ thống, bao gồm bàn phím cơ hoàn thiện, bộ kit lắp ráp và linh kiện liên quan. Việc xác minh thông tin được thực hiện dựa trên mã đơn hàng, thông tin mua hàng và mã nhận diện sản phẩm (nếu có). <strong>e-RMA (Electronic Return Merchandise Authorization)</strong> trên toàn bộ linh kiện kit nhôm, bàn phím hoàn thiện và phụ kiện modding. Tất cả dữ liệu giao dịch, xuất kho và lịch sử can thiệp kỹ thuật được mã hóa trực tiếp thông qua <strong class="typee-warranty-accent-text">Số Serial Number (SN)</strong> dập laser trên đáy case phím hoặc số điện thoại định danh khách hàng khi mua hàng.
 					</p>
 
 					<div class="typee-warranty-pillars">
 						<div class="typee-warranty-pillar">
 							<div class="typee-warranty-pillar__head">
 								<?php typee_the_icon( 'qr_code', 18 ); ?>
-								<h3>Không hóa đơn giấy</h3>
+								<h3>Tra cứu thuận tiện</h3>
 							</div>
-							<p>Tra cứu thông tin chính xác qua số Serial Number hoặc số điện thoại đặt hàng, không lo thất lạc giấy tờ.</p>
+							<p>Khách hàng có thể cung cấp mã đơn hàng hoặc thông tin mua hàng để kiểm tra điều kiện bảo hành mà không cần tìm lại toàn bộ chứng từ giấy.</p>
 						</div>
 						<div class="typee-warranty-pillar">
 							<div class="typee-warranty-pillar__head">
 								<?php typee_the_icon( 'memory', 18 ); ?>
-								<h3>Linh kiện chuẩn gốc</h3>
+								<h3>Linh kiện thay thế phù hợp</h3>
 							</div>
-							<p>TYPEE nhập khẩu trực tiếp mạch PCB, chip Bluetooth/2.4G và daughterboard từ hãng đối tác (QK, Neo, Zoom, Keychron).</p>
+							<p>Linh kiện sử dụng trong quá trình bảo hành được lựa chọn theo thông số kỹ thuật và khả năng tương thích với sản phẩm.</p>
 						</div>
 						<div class="typee-warranty-pillar">
 							<div class="typee-warranty-pillar__head">
 								<?php typee_the_icon( 'shield', 18 ); ?>
-								<h3>Bảo lưu thời hạn</h3>
+								<h3>Theo dõi tình trạng xử lý</h3>
 							</div>
-							<p>Linh kiện thay thế mới (mạch, daughterboard) được kế thừa thời hạn bảo hành còn lại của sản phẩm chính hoặc tối thiểu 3 tháng.</p>
+							<p>Khách hàng được cập nhật thông tin tiếp nhận, kết quả kiểm tra và phương án xử lý theo từng yêu cầu bảo hành.</p>
 						</div>
 					</div>
 				</article>
@@ -220,10 +220,10 @@ get_header();
 				<article id="muc-2" class="typee-warranty-section" data-typee-warranty-section="muc-2">
 					<div class="typee-warranty-section__head">
 						<span class="typee-warranty-section__tag">MỤC 02</span>
-						<h2 class="typee-warranty-section__title">Thời hạn bảo hành theo nhóm linh kiện</h2>
+						<h2 class="typee-warranty-section__title">Thời hạn bảo hành theo nhóm sản phẩm</h2>
 					</div>
 					<p class="typee-warranty-section__lead">
-						Do đặc thù kỹ thuật cơ khí và điện tử riêng biệt, từng danh mục linh kiện bàn phím cơ tại TYPEE được quy định khung thời gian tiếp nhận dịch vụ cụ thể:
+						Thời hạn bảo hành được xác định theo từng nhóm sản phẩm và điều kiện áp dụng tại thời điểm mua hàng.
 					</p>
 
 					<div class="typee-warranty-cat-grid">
@@ -423,12 +423,12 @@ get_header();
 							<div class="typee-warranty-hub__top">
 								<div class="typee-warranty-hub__title">
 									<?php typee_the_icon( 'location_on', 18 ); ?>
-									<h3>TYPEE Studio Hà Nội</h3>
+									<h3>TYPEE Studio Thủ Đức</h3>
 								</div>
 								<span class="typee-warranty-hub__badge">Lab &amp; Hub Miền Bắc</span>
 							</div>
 							<dl class="typee-warranty-hub__info">
-								<div><dt>Địa chỉ tiếp nhận:</dt><dd>Số 42 Triều Khúc, Phường Thanh Xuân Nam, Quận Thanh Xuân, Hà Nội</dd></div>
+								<div><dt>Địa chỉ tiếp nhận:</dt><dd>Khu phố 34, Phường Linh Xuân, TP.HCM</dd></div>
 								<div><dt>Người nhận:</dt><dd>Bộ phận Kỹ thuật e-RMA TYPEE</dd></div>
 								<div><dt>Điện thoại nội bộ:</dt><dd class="ty-mono"><strong>024 7799 8899</strong> (Ext: 102)</dd></div>
 								<div><dt>Giờ làm việc:</dt><dd>09:00 - 21:00 (Thứ 2 đến Chủ Nhật)</dd></div>
@@ -439,12 +439,12 @@ get_header();
 							<div class="typee-warranty-hub__top">
 								<div class="typee-warranty-hub__title">
 									<?php typee_the_icon( 'location_on', 18 ); ?>
-									<h3>TYPEE Studio TP.HCM</h3>
+									<h3>TYPEE Studio Đồng Nai</h3>
 								</div>
 								<span class="typee-warranty-hub__badge">Lab &amp; Hub Miền Nam</span>
 							</div>
 							<dl class="typee-warranty-hub__info">
-								<div><dt>Địa chỉ tiếp nhận:</dt><dd>Số 188 Nam Kỳ Khởi Nghĩa, Phường Võ Thị Sáu, Quận 3, TP. Hồ Chí Minh</dd></div>
+								<div><dt>Địa chỉ tiếp nhận:</dt><dd>113 Nguyễn Huệ, Khu phố Phú Trung, Bình Long, Đồng Nai</dd></div>
 								<div><dt>Người nhận:</dt><dd>Trung tâm Dịch vụ Kỹ thuật TYPEE Lab</dd></div>
 								<div><dt>Điện thoại nội bộ:</dt><dd class="ty-mono"><strong>028 7799 8899</strong> (Ext: 201)</dd></div>
 								<div><dt>Giờ làm việc:</dt><dd>09:00 - 21:00 (Thứ 2 đến Chủ Nhật)</dd></div>

@@ -1,9 +1,9 @@
 /**
- * TYPEE Custom Builder (PRD FR-04/05/06; Figma 1:852 & 32:2321).
+ * TYPEE Custom Builder – 3 Bước Tinh Gọn + Studio 3D Exploded Preview (tĩnh, tách lớp).
+ * Bước: 01 Khung Kit → 02 Switch cơ học → 03 Keycap Profile (tổng kết & đặt hàng ở cột phải).
  * - Dữ liệu linh kiện: JSON do PHP sinh từ WooCommerce (#typee-builder-data)
  * - Tương thích: kiểm tra tức thì phía client + xác nhận bằng API typee-core /typee/v1/validate
- * - Bản build: lưu localStorage (typee_builds), bản nháp (typee_builder_draft), link chia sẻ ?b=
- * - Đặt hàng: thêm từng linh kiện qua ?wc-ajax=add_to_cart kèm tham số is_typee_builder để typee-core kiểm tra
+ * - Preview 3D tách lớp tĩnh: tự cập nhật tên linh kiện & màu sắc mỗi khi khách tích chọn Kit / Switch / Keycap.
  */
 (function ($) {
 	'use strict';
@@ -17,15 +17,12 @@
 
 	var STEPS = [
 		{ key: 'kit', title: 'Chọn Khung Kit', desc: 'Khung Kit quyết định layout, mạch PCB và kiểu mount. Các bước sau sẽ được kiểm tra tương thích theo Kit bạn chọn.' },
-		{ key: 'plate', title: 'Plate định vị', desc: 'Plate giữ switch và ảnh hưởng độ nảy khi gõ. Plate đi theo phiên bản Kit trong kho hiện tại.' },
 		{ key: 'switch', title: 'Chọn Switch cơ học', desc: 'Switch không khớp chân với mạch của Kit sẽ bị khóa. Số gói được tự tính theo layout.' },
-		{ key: 'keycap', title: 'Chọn bộ Keycap', desc: 'Hệ thống cảnh báo nếu bộ keycap có thể thiếu phím cho layout của Kit.' },
-		{ key: 'mod', title: 'Dịch vụ Mod & Lube', desc: 'Gói cân wire stab, lube switch, tape mod.' },
-		{ key: 'summary', title: 'Tổng kết & Đặt hàng', desc: 'Kiểm tra lại cấu hình, lưu bản build hoặc đặt trọn bộ combo.' }
+		{ key: 'keycap', title: 'Chọn bộ Keycap', desc: 'Hệ thống cảnh báo nếu bộ keycap có thể thiếu phím cho layout của Kit.' }
 	];
 
 	var state = { step: 1, kit: null, kitVar: null, sw: null, swVar: null, packs: 0, keycap: null, keycapVar: null, buildId: '' };
-	var ui = { filter: {}, search: '', shown: PAGE, loaded: null };
+	var ui = { filter: {}, search: '', shown: PAGE, loaded: null, view: 'exploded', photoFocus: 'kit' };
 	var validation = { status: 'idle', errors: [], warnings: [], details: null };
 
 	/* ---------- Tiện ích ---------- */
@@ -41,6 +38,7 @@
 	function minSwitches() { var l = kitLayout(); return l ? (CFG.minSwitches[l] || CFG.minSwitches._default) : 0; }
 	function packSize() { var v = varOf(swItem(), state.swVar); return v && v.pack ? v.pack : 35; }
 	function has(str, needle) { return String(str || '').toLowerCase().indexOf(needle) > -1; }
+	function matchAny(str, words) { var s = String(str || '').toLowerCase(); for (var i = 0; i < words.length; i++) { if (s.indexOf(words[i]) > -1) { return true; } } return false; }
 	function newId() { return 'TYP-' + Date.now().toString(36).toUpperCase().slice(-5) + Math.random().toString(36).slice(2, 4).toUpperCase(); }
 
 	/* ---------- Tương thích phía client (đồng bộ với TYPEE_Rule_Engine) ---------- */
@@ -57,6 +55,154 @@
 		var hard = ['65%', '75%', '96%', '98%'], sl = kc.specs.supported_layout || '';
 		if (hard.indexOf(l) > -1 && has(sl, '104') && !has(sl, '130') && !has(sl, 'full')) { return 'Có thể thiếu Shift 1.75u / Alt-Fn 1u cho layout ' + l; }
 		return '';
+	}
+
+	/* ---------- Nhận diện tông màu 3D theo tên & biến thể sản phẩm ---------- */
+	function detectCaseTheme(k, kv) {
+		var txt = (k ? k.name + ' ' + (k.specs.color || '') : '') + ' ' + (kv ? kv.label : '');
+		if (matchAny(txt, ['1989', 'retro', 'beige', 'cream', 'kem', 'sand', 'ivory', 'linen'])) {
+			return { top: '#e7dfd0', topHi: '#f4eee2', side: '#bfb49f', border: 'rgba(255,255,255,.55)', text: '#4a4337', pcb: '#23201b', glow: 'rgba(245,158,11,.55)' };
+		}
+		if (matchAny(txt, ['white', 'trắng', 'e-white', 'milk', 'snow', 'pearl', 'bạch'])) {
+			return { top: '#ebedf2', topHi: '#ffffff', side: '#c5cbd6', border: 'rgba(255,255,255,.75)', text: '#334155', pcb: '#181c26', glow: 'rgba(56,189,248,.55)' };
+		}
+		if (matchAny(txt, ['silver', 'bạc', 'raw', 'titanium', 'gray', 'grey', 'xám', 'gunmetal'])) {
+			return { top: '#94a3b8', topHi: '#cbd5e1', side: '#64748b', border: 'rgba(255,255,255,.45)', text: '#0f172a', pcb: '#121620', glow: 'rgba(148,163,184,.55)' };
+		}
+		if (matchAny(txt, ['navy', 'blue', 'xanh dương', 'cobalt', 'ocean', 'ice', 'sky'])) {
+			return { top: '#1e3a5f', topHi: '#2c5282', side: '#10233d', border: 'rgba(147,197,253,.32)', text: '#dbeafe', pcb: '#0b1526', glow: 'rgba(56,189,248,.7)' };
+		}
+		if (matchAny(txt, ['green', 'xanh lá', 'olive', 'forest', 'pine', 'matcha', 'emerald'])) {
+			return { top: '#244034', topHi: '#325a49', side: '#15271f', border: 'rgba(167,243,208,.28)', text: '#d1fae5', pcb: '#0e1915', glow: 'rgba(16,185,129,.65)' };
+		}
+		if (matchAny(txt, ['red', 'đỏ', 'burgundy', 'crimson', 'wine', 'maroon'])) {
+			return { top: '#6e1d26', topHi: '#932633', side: '#441016', border: 'rgba(254,202,202,.28)', text: '#fee2e2', pcb: '#190b0e', glow: 'rgba(239,68,68,.7)' };
+		}
+		if (matchAny(txt, ['pink', 'hồng', 'rose', 'sakura', 'blush', 'peach'])) {
+			return { top: '#eab5c5', topHi: '#f8d0dc', side: '#c5899b', border: 'rgba(255,255,255,.55)', text: '#5c2638', pcb: '#241820', glow: 'rgba(244,114,182,.65)' };
+		}
+		if (matchAny(txt, ['purple', 'tím', 'lavender', 'lilac', 'violet', 'nebula'])) {
+			return { top: '#433063', topHi: '#5b4185', side: '#291c3e', border: 'rgba(221,214,254,.3)', text: '#ede9fe', pcb: '#130e1f', glow: 'rgba(168,85,247,.7)' };
+		}
+		if (matchAny(txt, ['cu', 'copper', 'gold', 'brass', 'đồng', 'vàng'])) {
+			return { top: '#8c6239', topHi: '#b88450', side: '#593c21', border: 'rgba(254,243,199,.38)', text: '#fef3c7', pcb: '#1c150f', glow: 'rgba(245,158,11,.7)' };
+		}
+		if (matchAny(txt, ['acrylic', 'clear', 'polycarbonate', 'frosted', 'trong'])) {
+			return { top: 'rgba(226,232,240,.52)', topHi: 'rgba(255,255,255,.72)', side: 'rgba(148,163,184,.58)', border: 'rgba(255,255,255,.65)', text: '#f8fafc', pcb: '#121826', glow: 'rgba(99,102,241,.75)' };
+		}
+		return { top: '#252a38', topHi: '#343b4e', side: '#12151e', border: 'rgba(255,255,255,.16)', text: 'rgba(241,245,249,.75)', pcb: '#0e121a', glow: 'rgba(255,87,34,.68)' };
+	}
+
+	function detectSwitchTheme(sw) {
+		if (!sw) { return { housing: 'rgba(255,255,255,.86)', stem: '#ff5722' }; }
+		var txt = sw.name + ' ' + (sw.specs.switch_type || '');
+		var stem = '#ff5722', housing = 'rgba(255,255,255,.9)';
+		if (matchAny(txt, ['strawberry', 'rose', 'pink', 'sakura', 'hồng', 'peach', 'coral'])) { stem = '#fb7185'; housing = 'rgba(255,241,242,.92)'; }
+		else if (matchAny(txt, ['red', 'đỏ', 'crimson', 'ruby', 'wine'])) { stem = '#ef4444'; }
+		else if (matchAny(txt, ['yellow', 'vàng', 'banana', 'lemon', 'gold', 'honey', 'butter', 'cream'])) { stem = '#facc15'; housing = 'rgba(254,252,232,.92)'; }
+		else if (matchAny(txt, ['green', 'matcha', 'mint', 'jade', 'emerald', 'xanh lá', 'kiwi', 'lime'])) { stem = '#22c55e'; housing = 'rgba(240,253,244,.9)'; }
+		else if (matchAny(txt, ['blue', 'aqua', 'ice', 'sky', 'cyan', 'xanh dương', 'ocean', 'glacier'])) { stem = '#38bdf8'; housing = 'rgba(240,249,255,.9)'; }
+		else if (matchAny(txt, ['purple', 'tím', 'grape', 'lavender', 'taro', 'violet', 'wisteria'])) { stem = '#a855f7'; housing = 'rgba(250,245,255,.9)'; }
+		else if (matchAny(txt, ['brown', 'nâu', 'coffee', 'mocha', 'cocoa', 'panda'])) { stem = '#b45309'; housing = 'rgba(255,251,235,.92)'; }
+		else if (matchAny(txt, ['black', 'ink', 'obsidian', 'dark', 'smoke', 'đen', 'oil'])) { stem = '#334155'; housing = 'rgba(71,85,105,.82)'; }
+		else if (matchAny(txt, ['white', 'ivory', 'milk', 'snow', 'trắng'])) { stem = '#e2e8f0'; }
+		else if (has(txt, 'tactile')) { stem = '#a855f7'; }
+		else if (has(txt, 'clicky')) { stem = '#38bdf8'; }
+		return { housing: housing, stem: stem };
+	}
+
+	function detectKeycapTheme(kc, kcv) {
+		var txt = (kc ? kc.name + ' ' + (kc.specs.color || '') : '') + ' ' + (kcv ? kcv.label : '');
+		if (matchAny(txt, ['retro', '1989', '9009', 'beige', 'classic', 'mac', 'apple', 'vintage'])) {
+			return { alpha: '#ede7da', alphaSide: '#c6bdae', alphaText: '#33302b', mod: '#c8c1b4', modSide: '#9d9688', modText: '#2c2924', accent: '#d9532f', accentSide: '#9c3418', accentText: '#fff', space: '#ede7da', spaceSide: '#c6bdae' };
+		}
+		if (matchAny(txt, ['botanical', 'matcha', 'green', 'forest', 'olive', 'xanh lá', 'camping'])) {
+			return { alpha: '#eef2eb', alphaSide: '#c5d0be', alphaText: '#23362a', mod: '#3b5b49', modSide: '#243a2e', modText: '#e6f4ea', accent: '#76a68a', accentSide: '#4d775f', accentText: '#0f1f16', space: '#3b5b49', spaceSide: '#243a2e' };
+		}
+		if (matchAny(txt, ['pink', 'sakura', 'peach', 'hồng', 'strawberry', 'rose', 'cute'])) {
+			return { alpha: '#fff5f7', alphaSide: '#e4c2cb', alphaText: '#6b2c40', mod: '#f3b7c8', modSide: '#c78398', modText: '#581c30', accent: '#ec4899', accentSide: '#be185d', accentText: '#fff', space: '#f3b7c8', spaceSide: '#c78398' };
+		}
+		if (matchAny(txt, ['blue', 'ocean', 'striker', 'navy', 'ice', 'sky', 'xanh', 'sea', 'wave'])) {
+			return { alpha: '#eff6ff', alphaSide: '#bfdbfe', alphaText: '#1e3a8a', mod: '#1d4ed8', modSide: '#1e3a8a', modText: '#eff6ff', accent: '#38bdf8', accentSide: '#0284c7', accentText: '#082f49', space: '#1d4ed8', spaceSide: '#1e3a8a' };
+		}
+		if (matchAny(txt, ['purple', 'tím', 'eva', 'mecha', 'taro', 'lavender', 'vapor', 'cyber'])) {
+			return { alpha: '#f5f3ff', alphaSide: '#d6ccfa', alphaText: '#3b1d70', mod: '#4c1d95', modSide: '#2e1065', modText: '#ede9fe', accent: '#22c55e', accentSide: '#15803d', accentText: '#052e16', space: '#6d28d9', spaceSide: '#4c1d95' };
+		}
+		if (matchAny(txt, ['red', 'samurai', 'crimson', 'đỏ', 'darling', 'akko'])) {
+			return { alpha: '#27272e', alphaSide: '#141418', alphaText: '#f5f5f7', mod: '#7f1d1d', modSide: '#450a0a', modText: '#fef2f2', accent: '#ef4444', accentSide: '#b91c1c', accentText: '#fff', space: '#7f1d1d', spaceSide: '#450a0a' };
+		}
+		if (matchAny(txt, ['white', 'bow', 'trắng', 'milk', 'minimal', 'snow', 'wooting'])) {
+			return { alpha: '#f8fafc', alphaSide: '#cbd5e1', alphaText: '#1e293b', mod: '#e2e8f0', modSide: '#94a3b8', modText: '#334155', accent: '#ff5722', accentSide: '#c23a10', accentText: '#fff', space: '#f8fafc', spaceSide: '#cbd5e1' };
+		}
+		if (matchAny(txt, ['yellow', 'vàng', 'bee', 'honey', 'gold', 'bumble'])) {
+			return { alpha: '#fefce8', alphaSide: '#dfd69c', alphaText: '#3f3406', mod: '#27272a', modSide: '#111114', modText: '#fef08a', accent: '#eab308', accentSide: '#a16207', accentText: '#18181b', space: '#eab308', spaceSide: '#a16207' };
+		}
+		return { alpha: '#2c3140', alphaSide: '#161923', alphaText: '#edf2f7', mod: '#1c202c', modSide: '#0e1118', modText: '#cbd5e1', accent: '#ff5722', accentSide: '#b83209', accentText: '#ffffff', space: '#2c3140', spaceSide: '#161923' };
+	}
+
+	/* ---------- Sơ đồ hàng phím chuẩn cho từng Layout ---------- */
+	function rowsForLayout(layout) {
+		var rNum = [
+			{ l: 'ESC', t: 'accent' }, { l: '1' }, { l: '2' }, { l: '3' }, { l: '4' }, { l: '5' }, { l: '6' }, { l: '7' }, { l: '8' }, { l: '9' }, { l: '0' }, { l: '-' }, { l: '=' }, { l: 'BKSP', u: 2, t: 'mod' }
+		];
+		var rQ = [
+			{ l: 'TAB', u: 1.5, t: 'mod' }, { l: 'Q' }, { l: 'W' }, { l: 'E' }, { l: 'R' }, { l: 'T' }, { l: 'Y' }, { l: 'U' }, { l: 'I' }, { l: 'O' }, { l: 'P' }, { l: '[' }, { l: ']' }, { l: '\\', u: 1.5, t: 'mod' }
+		];
+		var rA = [
+			{ l: 'CAPS', u: 1.75, t: 'mod' }, { l: 'A' }, { l: 'S' }, { l: 'D' }, { l: 'F' }, { l: 'G' }, { l: 'H' }, { l: 'J' }, { l: 'K' }, { l: 'L' }, { l: ';' }, { l: "'" }, { l: 'ENTER', u: 2.25, t: 'accent' }
+		];
+		var rZ = [
+			{ l: 'SHIFT', u: 2.25, t: 'mod' }, { l: 'Z' }, { l: 'X' }, { l: 'C' }, { l: 'V' }, { l: 'B' }, { l: 'N' }, { l: 'M' }, { l: ',' }, { l: '.' }, { l: '/' }, { l: 'SHIFT', u: 2.75, t: 'mod' }
+		];
+		var rBot = [
+			{ l: 'CTRL', u: 1.25, t: 'mod' }, { l: 'WIN', u: 1.25, t: 'mod' }, { l: 'ALT', u: 1.25, t: 'mod' }, { l: '', u: 6.25, t: 'space' }, { l: 'ALT', u: 1.25, t: 'mod' }, { l: 'FN', u: 1.25, t: 'mod' }, { l: 'CTRL', u: 1.25, t: 'mod' }
+		];
+		var rFn = [
+			{ l: 'ESC', t: 'accent' }, { l: 'F1', t: 'mod' }, { l: 'F2', t: 'mod' }, { l: 'F3', t: 'mod' }, { l: 'F4', t: 'mod' },
+			{ l: 'F5' }, { l: 'F6' }, { l: 'F7' }, { l: 'F8' },
+			{ l: 'F9', t: 'mod' }, { l: 'F10', t: 'mod' }, { l: 'F11', t: 'mod' }, { l: 'F12', t: 'mod' }, { l: 'DEL', t: 'mod' }
+		];
+
+		if (layout === '60%') {
+			return [rNum, rQ, rA, rZ, rBot];
+		}
+		if (layout === '65%') {
+			return [
+				rNum.concat([{ l: 'DEL', t: 'mod' }]),
+				rQ.concat([{ l: 'PGU', t: 'mod' }]),
+				rA.concat([{ l: 'PGD', t: 'mod' }]),
+				rZ.slice(0, -1).concat([{ l: 'SHFT', u: 1.75, t: 'mod' }, { l: '↑', t: 'accent' }, { l: 'END', t: 'mod' }]),
+				[{ l: 'CTRL', u: 1.25, t: 'mod' }, { l: 'WIN', u: 1.25, t: 'mod' }, { l: 'ALT', u: 1.25, t: 'mod' }, { l: '', u: 6.25, t: 'space' }, { l: 'FN', t: 'mod' }, { l: '←', t: 'mod' }, { l: '↓', t: 'mod' }, { l: '→', t: 'mod' }]
+			];
+		}
+		if (layout === 'TKL') {
+			return [
+				rFn.concat([{ l: 'PRT', t: 'mod' }, { l: 'SCR', t: 'mod' }, { l: 'PAU', t: 'mod' }]),
+				[{ l: '`', t: 'mod' }].concat(rNum.slice(1), [{ l: 'INS', t: 'mod' }, { l: 'HM', t: 'mod' }, { l: 'PU', t: 'mod' }]),
+				rQ.concat([{ l: 'DEL', t: 'mod' }, { l: 'END', t: 'mod' }, { l: 'PD', t: 'mod' }]),
+				rA.concat([{ l: '', u: 1, t: 'mod' }, { l: '', u: 1, t: 'mod' }, { l: '', u: 1, t: 'mod' }]),
+				rZ.concat([{ l: '', t: 'mod' }, { l: '↑', t: 'accent' }, { l: '', t: 'mod' }]),
+				rBot.concat([{ l: '←', t: 'mod' }, { l: '↓', t: 'mod' }, { l: '→', t: 'mod' }])
+			];
+		}
+		if (layout === '96%' || layout === '98%' || layout === 'Fullsize') {
+			return [
+				rFn.concat([{ l: 'HM', t: 'mod' }, { l: 'END', t: 'mod' }, { l: 'PU', t: 'mod' }, { l: 'PD', t: 'mod' }]),
+				[{ l: '`', t: 'mod' }].concat(rNum.slice(1), [{ l: 'NM', t: 'mod' }, { l: '/', t: 'mod' }, { l: '*', t: 'mod' }, { l: '-', t: 'mod' }]),
+				rQ.concat([{ l: '7' }, { l: '8' }, { l: '9' }, { l: '+', t: 'mod' }]),
+				rA.concat([{ l: '4' }, { l: '5' }, { l: '6' }, { l: '+', t: 'mod' }]),
+				rZ.slice(0, -1).concat([{ l: 'SHFT', u: 1.75, t: 'mod' }, { l: '↑', t: 'accent' }, { l: '1' }, { l: '2' }, { l: '3' }, { l: 'ENT', t: 'accent' }]),
+				[{ l: 'CTRL', u: 1.25, t: 'mod' }, { l: 'WIN', u: 1.25, t: 'mod' }, { l: 'ALT', u: 1.25, t: 'mod' }, { l: '', u: 6.25, t: 'space' }, { l: '←', t: 'mod' }, { l: '↓', t: 'mod' }, { l: '→', t: 'mod' }, { l: '0', u: 2 }, { l: '.' }]
+			];
+		}
+		return [
+			rFn,
+			[{ l: '`', t: 'mod' }].concat(rNum.slice(1), [{ l: 'HM', t: 'mod' }]),
+			rQ.concat([{ l: 'PGU', t: 'mod' }]),
+			rA.concat([{ l: 'PGD', t: 'mod' }]),
+			rZ.slice(0, -1).concat([{ l: 'SHFT', u: 1.75, t: 'mod' }, { l: '↑', t: 'accent' }, { l: 'END', t: 'mod' }]),
+			[{ l: 'CTRL', u: 1.25, t: 'mod' }, { l: 'WIN', u: 1.25, t: 'mod' }, { l: 'ALT', u: 1.25, t: 'mod' }, { l: '', u: 6.25, t: 'space' }, { l: 'FN', t: 'mod' }, { l: '←', t: 'mod' }, { l: '↓', t: 'mod' }, { l: '→', t: 'mod' }]
+		];
 	}
 
 	/* ---------- Danh sách theo bước ---------- */
@@ -110,7 +256,7 @@
 		return '<article class="ty-bitem' + (selected ? ' is-selected' : '') + (blocked ? ' is-blocked' : '') + '" data-id="' + it.id + '">' +
 			'<img class="ty-bitem__img" src="' + esc(it.img) + '" alt="" width="64" height="64" loading="lazy" decoding="async">' +
 			'<div class="ty-bitem__body">' +
-			'<div class="ty-bitem__meta"><span class="ty-mono">' + esc(it.sku) + '</span>' + (selected ? '<span class="ty-badge ty-badge--accent">' + '✓ ĐÃ CHỌN</span>' : '') + (blocked ? '<span class="ty-badge ty-badge--danger">Không tương thích</span>' : '') + (warn ? '<span class="ty-badge ty-badge--warning">Cảnh báo</span>' : '') + '</div>' +
+			'<div class="ty-bitem__meta"><span class="ty-mono">' + esc(it.sku) + '</span>' + (selected ? '<span class="ty-badge ty-badge--accent">✓ ĐÃ CHỌN</span>' : '') + (blocked ? '<span class="ty-badge ty-badge--danger">Không tương thích</span>' : '') + (warn ? '<span class="ty-badge ty-badge--warning">Cảnh báo</span>' : '') + '</div>' +
 			'<h3 class="ty-bitem__name"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.name) + '</a></h3>' +
 			'<div class="ty-bitem__price">' + price + '</div>' +
 			(chips ? '<ul class="ty-card__specs ty-bitem__specs">' + chips + '</ul>' : '') +
@@ -124,89 +270,177 @@
 
 	function renderList() {
 		var s = STEPS[state.step - 1], box = $q('[data-b-list]'), more = $q('[data-b-more]');
-		var searchEl = $q('[data-b-search]');
-		var listStep = ['kit', 'switch', 'keycap'].indexOf(s.key) > -1;
-		searchEl.hidden = !listStep;
-		$q('[data-b-filters]').hidden = !listStep;
-		more.hidden = true;
-		if (listStep) {
-			var items = listFor(s.key);
-			// Đưa linh kiện đang chọn lên đầu.
-			var selId = s.key === 'kit' ? state.kit : s.key === 'switch' ? state.sw : state.keycap;
-			items.sort(function (a, b) { return (b.id === selId) - (a.id === selId); });
-			$q('[data-b-count]').textContent = items.length + ' linh kiện';
-			box.innerHTML = items.length ? items.slice(0, ui.shown).map(function (it) { return itemCard(s.key, it); }).join('')
-				: '<div class="ty-empty"><strong>Không có linh kiện phù hợp bộ lọc.</strong><button type="button" class="ty-btn ty-btn--soft" data-clear>Xóa bộ lọc</button></div>';
-			more.hidden = items.length <= ui.shown;
-			return;
-		}
-		$q('[data-b-count]').textContent = '';
-		if (s.key === 'plate') {
-			var k = kitItem(), v = varOf(k, state.kitVar), label = v && v.label ? v.label : '';
-			var plate = (label.match(/[^·]*plate[^·]*/i) || [''])[0].trim();
-			box.innerHTML = k
-				? '<div class="ty-panel ty-binfo"><span class="ty-empty__ic">' + '▦' + '</span><h3>' + (plate ? esc(plate) : 'Plate đi kèm Kit') + '</h3><p>' +
-				(plate ? 'Plate được xác định theo phiên bản Kit bạn chọn ở Bước 1.' : esc(k.name) + ' đi kèm plate mặc định của nhà sản xuất. Kho TYPEE hiện chưa bán plate rời – bạn có thể đổi phiên bản Kit ở Bước 1 nếu Kit có tùy chọn plate.') +
-				'</p><button type="button" class="ty-btn ty-btn--soft" data-goto="1">Đổi phiên bản Kit</button></div>'
-				: '<div class="ty-empty"><strong>Hãy chọn Khung Kit trước.</strong><button type="button" class="ty-btn ty-btn--primary" data-goto="1">Về Bước 1</button></div>';
-		} else if (s.key === 'mod') {
-			box.innerHTML = '<div class="ty-panel ty-binfo"><h3>Gói Mod &amp; Lube sắp mở bán</h3><p>Dịch vụ cân wire stab, lube switch và tape mod chưa có trong kho sản phẩm. Bạn vẫn có thể hoàn tất cấu hình và đặt hàng linh kiện ngay; công lắp ráp &amp; cân chỉnh cơ bản được miễn phí.</p>' +
-				'<button type="button" class="ty-btn ty-btn--soft" data-goto="6">Bỏ qua, xem tổng kết</button></div>';
-		} else {
-			var missing = [];
-			if (!state.kit) { missing.push('<button type="button" class="ty-pill" data-goto="1">Kit</button>'); }
-			if (!state.sw) { missing.push('<button type="button" class="ty-pill" data-goto="3">Switch</button>'); }
-			if (!state.keycap) { missing.push('<button type="button" class="ty-pill" data-goto="4">Keycap</button>'); }
-			box.innerHTML = '<div class="ty-panel ty-binfo">' + (missing.length
-				? '<h3>Cấu hình chưa đủ</h3><p>Còn thiếu:</p><div class="ty-pills">' + missing.join('') + '</div>'
-				: '<h3>Cấu hình đã sẵn sàng</h3><p>Kiểm tra bảng tóm tắt bên phải rồi bấm <strong>Đặt hàng trọn bộ combo</strong>, hoặc lưu bản build để xin ý kiến bạn bè.</p>') + '</div>';
-		}
+		$q('[data-b-search]').hidden = false;
+		$q('[data-b-filters]').hidden = false;
+		var items = listFor(s.key);
+		var selId = s.key === 'kit' ? state.kit : s.key === 'switch' ? state.sw : state.keycap;
+		items.sort(function (a, b) { return (b.id === selId) - (a.id === selId); });
+		$q('[data-b-count]').textContent = items.length + ' linh kiện';
+		box.innerHTML = items.length ? items.slice(0, ui.shown).map(function (it) { return itemCard(s.key, it); }).join('')
+			: '<div class="ty-empty"><strong>Không có linh kiện phù hợp bộ lọc.</strong><button type="button" class="ty-btn ty-btn--soft" data-clear>Xóa bộ lọc</button></div>';
+		more.hidden = items.length <= ui.shown;
 	}
 
-	/* ---------- Stepper, preview, EAV, tóm tắt ---------- */
-	function stepDone(i) { var k = STEPS[i - 1].key; return k === 'kit' ? !!state.kit : k === 'plate' ? !!state.kit : k === 'switch' ? !!state.sw : k === 'keycap' ? !!state.keycap : k === 'mod' ? state.step > 5 : false; }
+	/* ---------- Tiêu đề bước hiện tại ---------- */
 	function renderStepper() {
-		root.querySelectorAll('.ty-stepper__item').forEach(function (b) {
-			var i = +b.getAttribute('data-step');
-			b.classList.toggle('is-active', i === state.step);
-			b.classList.toggle('is-done', i !== state.step && stepDone(i));
-			if (i === state.step) { b.setAttribute('aria-current', 'step'); } else { b.removeAttribute('aria-current'); }
-			b.querySelector('.ty-stepper__kicker').textContent = i === state.step ? 'ĐANG CHỌN' : 'BƯỚC ' + ('0' + i).slice(-2);
-		});
 		var s = STEPS[state.step - 1];
 		$q('[data-b-eyebrow]').textContent = 'CẤU HÌNH BƯỚC ' + ('0' + state.step).slice(-2);
 		$q('[data-b-title]').textContent = s.title;
 		$q('[data-b-desc]').textContent = s.desc;
 	}
 
-	var LAYOUT_ROWS = { '60%': [14, 14, 13, 12, 8], '65%': [15, 15, 14, 14, 9], '75%': [16, 15, 15, 14, 14, 10], 'TKL': [16, 17, 17, 13, 16, 11], '96%': [18, 18, 18, 17, 17, 13], '98%': [18, 18, 18, 17, 17, 13], 'Fullsize': [20, 21, 21, 17, 18, 13] };
-	function renderPreview() {
-		var k = kitItem(), img = $q('[data-b-preview-img]'), kb = $q('[data-b-kb]'), link = $q('[data-b-preview-link]');
-		var layout = kitLayout();
-		$q('[data-b-layout-chip]').textContent = 'Layout: ' + (layout || '—');
-		if (k) {
-			img.src = k.large; img.alt = k.name; img.hidden = false; kb.hidden = true;
-			img.onerror = function () { img.hidden = true; kb.hidden = false; };
-			link.href = k.url; link.hidden = false;
-			var v = varOf(k, state.kitVar);
-			$q('[data-b-preview-caption]').textContent = k.name + (v && v.label ? ' · ' + v.label : '');
-		} else {
-			img.hidden = true; kb.hidden = false; link.hidden = true;
-			$q('[data-b-preview-caption]').textContent = 'Chọn Kit để xem trước';
-		}
-		$q('[data-b-kb-name]').textContent = k ? k.name : 'Chưa chọn Kit';
-		var rows = LAYOUT_ROWS[layout] || LAYOUT_ROWS['75%'];
-		$q('[data-b-kb-keys]').innerHTML = rows.map(function (n, r) {
-			var keys = '';
-			for (var i = 0; i < n; i++) {
-				var cls = (r === 0 && i === 0) || (r === rows.length - 3 && i === n - 1) ? ' is-accent' : '';
-				if (r === rows.length - 1 && i === Math.floor(n / 2) - 1) { cls += ' is-space'; }
-				keys += '<span class="ty-kb__key' + cls + '"></span>';
-			}
-			return '<div class="ty-kb__row">' + keys + '</div>';
+	/* ---------- Studio 3D Exploded Preview (tĩnh, tách lớp, đổi tên động) ---------- */
+	var bannerTimer = null;
+	function showStageBanner(msg, tone) {
+		var el = $q('[data-b-stage-banner]');
+		if (!el) { return; }
+		el.textContent = msg;
+		el.setAttribute('data-tone', tone || 'ok');
+		el.hidden = false;
+		clearTimeout(bannerTimer);
+		bannerTimer = setTimeout(function () { el.hidden = true; }, 3200);
+	}
+
+	function triggerMountAnim(partKey) {
+		var kb3d = $q('[data-b-kb3d]');
+		if (!kb3d || !partKey) { return; }
+		var cls = partKey === 'kit' ? 'is-anim-kit' : partKey === 'switch' ? 'is-anim-sw' : 'is-anim-kc';
+		kb3d.classList.remove('is-anim-kit', 'is-anim-sw', 'is-anim-kc');
+		void kb3d.offsetWidth;
+		kb3d.classList.add(cls);
+		setTimeout(function () { kb3d.classList.remove(cls); }, 600);
+	}
+
+	var lastRenderedLayout = '';
+	function buildKb3dGeometry(layout) {
+		if (layout === lastRenderedLayout) { return; }
+		lastRenderedLayout = layout;
+		var rows = rowsForLayout(layout);
+		var pcbEl = $q('[data-b-pcb-grid]'), swEl = $q('[data-b-sw-grid]'), kcEl = $q('[data-b-kc-grid]');
+		var pcbHtml = '', swHtml = '', kcHtml = '';
+		rows.forEach(function (row) {
+			var pRow = '', sRow = '', kRow = '';
+			row.forEach(function (key) {
+				var u = key.u || 1;
+				var cls = key.t ? ' is-' + key.t : '';
+				pRow += '<span class="ty-kb3d__socket" style="--u:' + u + '"></span>';
+				sRow += '<span class="ty-kb3d__sw" style="--u:' + u + '"><span class="ty-kb3d__sw-body"><span class="ty-kb3d__sw-stem"></span></span></span>';
+				kRow += '<span class="ty-kb3d__cap' + cls + '" style="--u:' + u + '">' + esc(key.l || '') + '</span>';
+			});
+			pcbHtml += '<div class="ty-kb3d__row">' + pRow + '</div>';
+			swHtml += '<div class="ty-kb3d__row">' + sRow + '</div>';
+			kcHtml += '<div class="ty-kb3d__row">' + kRow + '</div>';
+		});
+		if (pcbEl) { pcbEl.innerHTML = pcbHtml; }
+		if (swEl) { swEl.innerHTML = swHtml; }
+		if (kcEl) { kcEl.innerHTML = kcHtml; }
+	}
+
+	function renderDock() {
+		var k = kitItem(), sw = swItem(), kc = kcItem();
+		var slots = [
+			{ step: 1, key: 'kit', num: '01', label: 'Khung Kit', item: k },
+			{ step: 2, key: 'switch', num: '02', label: 'Switch', item: sw },
+			{ step: 3, key: 'keycap', num: '03', label: 'Keycap', item: kc }
+		];
+		$q('[data-b-dock]').innerHTML = slots.map(function (s) {
+			var mounted = !!s.item;
+			var active = (ui.view === 'photo' ? ui.photoFocus === s.key : state.step === s.step);
+			var thumb = mounted
+				? '<img class="ty-dock-slot__thumb" src="' + esc(s.item.img) + '" alt="" width="34" height="34" loading="lazy">'
+				: '<span class="ty-dock-slot__thumb">' + s.num + '</span>';
+			return '<button type="button" class="ty-dock-slot' + (mounted ? ' is-mounted' : ' is-empty') + (active ? ' is-active' : '') + '" data-b-dock-slot="' + s.key + '" data-dock-step="' + s.step + '">' +
+				thumb +
+				'<span class="ty-dock-slot__info">' +
+				'<span class="ty-dock-slot__kicker">' + (mounted ? '✓ ' : '') + s.num + ' · ' + s.label + '</span>' +
+				'<span class="ty-dock-slot__name">' + (mounted ? esc(s.item.name) : 'Chưa lắp') + '</span>' +
+				'</span></button>';
 		}).join('');
 	}
 
+	function renderPreview() {
+		var k = kitItem(), sw = swItem(), kc = kcItem();
+		var kv = varOf(k, state.kitVar), kcv = varOf(kc, state.keycapVar);
+		var layout = kitLayout() || '75%';
+		var stage = $q('[data-b-stage]'), showcase = $q('[data-b-scene3d]'), photoView = $q('[data-b-photo-view]');
+		var kb3d = $q('[data-b-kb3d]');
+
+		$q('[data-b-layout-chip]').textContent = 'Layout: ' + (kitLayout() || '—');
+		stage.setAttribute('data-view', ui.view);
+
+		root.querySelectorAll('[data-b-view]').forEach(function (btn) {
+			var on = btn.getAttribute('data-b-view') === ui.view;
+			btn.classList.toggle('is-active', on);
+			btn.setAttribute('aria-selected', on ? 'true' : 'false');
+		});
+
+		showcase.hidden = ui.view === 'photo';
+		photoView.hidden = ui.view !== 'photo';
+
+		buildKb3dGeometry(layout);
+		kb3d.setAttribute('data-layout', layout);
+		kb3d.setAttribute('data-has-kit', k ? '1' : '0');
+		kb3d.setAttribute('data-has-sw', sw ? '1' : '0');
+		kb3d.setAttribute('data-has-kc', kc ? '1' : '0');
+
+		var ct = detectCaseTheme(k, kv);
+		var st = detectSwitchTheme(sw);
+		var kt = detectKeycapTheme(kc, kcv);
+
+		kb3d.style.setProperty('--case-top', ct.top);
+		kb3d.style.setProperty('--case-top-hi', ct.topHi);
+		kb3d.style.setProperty('--case-side', ct.side);
+		kb3d.style.setProperty('--case-border', ct.border);
+		kb3d.style.setProperty('--case-text', ct.text);
+		kb3d.style.setProperty('--pcb-bg', ct.pcb);
+		kb3d.style.setProperty('--rgb-glow', ct.glow);
+		kb3d.style.setProperty('--sw-housing', st.housing);
+		kb3d.style.setProperty('--sw-stem', st.stem);
+		kb3d.style.setProperty('--kc-alpha', kt.alpha);
+		kb3d.style.setProperty('--kc-alpha-side', kt.alphaSide);
+		kb3d.style.setProperty('--kc-alpha-text', kt.alphaText);
+		kb3d.style.setProperty('--kc-mod', kt.mod);
+		kb3d.style.setProperty('--kc-mod-side', kt.modSide);
+		kb3d.style.setProperty('--kc-mod-text', kt.modText);
+		kb3d.style.setProperty('--kc-accent', kt.accent);
+		kb3d.style.setProperty('--kc-accent-side', kt.accentSide);
+		kb3d.style.setProperty('--kc-accent-text', kt.accentText);
+		kb3d.style.setProperty('--kc-space', kt.space);
+		kb3d.style.setProperty('--kc-space-side', kt.spaceSide);
+
+		$q('[data-b-kb-name]').textContent = k ? k.name : 'Chưa chọn Khung Kit';
+
+		// Cập nhật 3 nhãn tên linh kiện tách lớp bên phải
+		var tagKit = $q('[data-b-tag-kit]'), tagSw = $q('[data-b-tag-sw]'), tagKc = $q('[data-b-tag-kc]');
+		tagKit.classList.toggle('is-mounted', !!k);
+		$q('[data-b-tag-kit-kicker]').textContent = k ? ('✓ 01 · KIT ' + (k.specs.layout || '').toUpperCase()).trim() : '01 · KHUNG KIT';
+		$q('[data-b-tag-kit-name]').textContent = k ? k.name : 'Chưa chọn Khung Kit';
+
+		tagSw.classList.toggle('is-mounted', !!sw);
+		$q('[data-b-tag-sw-kicker]').textContent = sw ? ('✓ 02 · ' + (sw.specs.switch_type || 'SWITCH').toUpperCase() + ' (' + (state.packs * packSize()) + ')') : '02 · SWITCH';
+		$q('[data-b-tag-sw-name]').textContent = sw ? sw.name : 'Chưa chọn Switch';
+
+		tagKc.classList.toggle('is-mounted', !!kc);
+		$q('[data-b-tag-kc-kicker]').textContent = kc ? ('✓ 03 · ' + (kc.specs.profile || 'KEYCAP').toUpperCase()) : '03 · KEYCAP';
+		$q('[data-b-tag-kc-name]').textContent = kc ? kc.name : 'Chưa chọn Keycap';
+
+		// Ảnh thật + Footer caption theo linh kiện đang focus
+		var focusItem = ui.photoFocus === 'switch' ? (sw || k || kc) : ui.photoFocus === 'keycap' ? (kc || k || sw) : (k || sw || kc);
+		var img = $q('[data-b-preview-img]'), emptyPhoto = $q('[data-b-photo-empty]'), link = $q('[data-b-preview-link]');
+		if (focusItem) {
+			img.src = focusItem.large; img.alt = focusItem.name; img.hidden = false; emptyPhoto.hidden = true;
+			link.href = focusItem.url; link.hidden = false;
+			var activeVar = focusItem === k ? kv : focusItem === kc ? kcv : varOf(sw, state.swVar);
+			$q('[data-b-preview-caption]').textContent = focusItem.name + (activeVar && activeVar.label ? ' · ' + activeVar.label : '');
+		} else {
+			img.hidden = true; emptyPhoto.hidden = false; link.hidden = true;
+			$q('[data-b-preview-caption]').textContent = 'Chọn Khung Kit để xem cấu hình tách lớp 3D';
+		}
+
+		renderDock();
+	}
+
+	/* ---------- EAV, Tóm tắt & Trạng thái tương thích ---------- */
 	function renderEav() {
 		var k = kitItem(), sw = swItem(), kc = kcItem(), need = minSwitches(), have = state.packs * packSize();
 		var rows = [
@@ -233,14 +467,11 @@
 
 	function renderSummary() {
 		var t = totals(), k = kitItem(), sw = swItem(), kc = kcItem();
-		var kv = varOf(k, state.kitVar), sv = varOf(sw, state.swVar);
-		var plateLabel = kv && /plate/i.test(kv.label) ? (kv.label.match(/[^·]*plate[^·]*/i) || [''])[0].trim() : (k ? 'Plate đi kèm Kit' : '');
+		var kv = varOf(k, state.kitVar);
 		var rows = [
 			[1, 'KHUNG KIT BAREBONE', k ? k.name : '', kv ? kv.label : (k ? k.sku : ''), k ? money(t.kit) : '--'],
-			[2, 'PLATE ĐỊNH VỊ', plateLabel, '', k ? 'Kèm Kit' : '--'],
-			[3, 'SWITCH', sw ? sw.name : '', sw ? state.packs + ' gói × ' + packSize() + ' = ' + state.packs * packSize() + ' switch' : '', sw ? money(t.sw) : '--'],
-			[4, 'BỘ KEYCAP', kc ? kc.name : '', kc ? (kc.specs.profile || kc.sku) : '', kc ? money(t.kc) : '--'],
-			[5, 'DỊCH VỤ MODDING', 'Lắp ráp & cân chỉnh cơ bản', '', '0₫']
+			[2, 'SWITCH CƠ HỌC', sw ? sw.name : '', sw ? state.packs + ' gói × ' + packSize() + ' = ' + state.packs * packSize() + ' switch' : '', sw ? money(t.sw) : '--'],
+			[3, 'BỘ KEYCAP', kc ? kc.name : '', kc ? (kc.specs.profile || kc.sku) : '', kc ? money(t.kc) : '--']
 		];
 		$q('[data-b-rows]').innerHTML = rows.map(function (r) {
 			var active = r[0] === state.step;
@@ -259,7 +490,7 @@
 		var last = state.step === STEPS.length;
 		var next = $q('[data-b-next]');
 		next.hidden = last;
-		if (!last) { next.innerHTML = 'Tiếp tục: Bước ' + (state.step + 1) + ' – ' + esc(STEPS[state.step].title.replace(/^Chọn /, '')) + ' →'; }
+		if (!last) { next.innerHTML = 'Tiếp tục: Bước ' + ('0' + (state.step + 1)).slice(-2) + ' – ' + esc(STEPS[state.step].title.replace(/^Chọn /, '')) + ' →'; }
 		var order = $q('[data-b-order]');
 		order.hidden = !(last || t.full);
 		order.disabled = !t.full || validation.status === 'bad' || validation.status === 'checking';
@@ -267,8 +498,10 @@
 
 	function renderCompat() {
 		var box = $q('[data-b-compat]'), title = $q('[data-b-compat-title]'), msg = $q('[data-b-compat-msg]');
+		var previewBox = $q('[data-b-preview-box]');
 		var st = validation.status;
 		box.setAttribute('data-state', st);
+		if (previewBox) { previewBox.setAttribute('data-compat-state', st); }
 		if (st === 'idle') { title.textContent = 'Chưa đủ linh kiện để kiểm tra'; msg.textContent = 'Chọn Kit và Switch – hệ thống sẽ kiểm tra chân pin, số switch và layout keycap.'; }
 		else if (st === 'checking') { title.textContent = 'Đang kiểm tra tương thích…'; msg.textContent = 'Đối chiếu thông số EAV với Rule Engine.'; }
 		else if (st === 'bad') { title.textContent = 'Cấu hình chưa tương thích'; msg.innerHTML = validation.errors.map(esc).join('<br>'); }
@@ -303,6 +536,11 @@
 					var errors = d.errors || [], warnings = d.warnings || [];
 					validation = { status: d.is_valid ? (warnings.length ? 'warn' : 'ok') : 'bad', errors: errors, warnings: warnings, details: d.details || null };
 					renderCompat(); renderSummary();
+					if (validation.status === 'bad' && errors.length) {
+						showStageBanner('⚠ ' + errors[0], 'bad');
+					} else if (validation.status === 'warn' && warnings.length) {
+						showStageBanner('ℹ ' + warnings[0], 'warn');
+					}
 				})
 				.catch(function () { if (seq === vSeq) { validation = { status: 'error', errors: [], warnings: [] }; renderCompat(); renderSummary(); } });
 		}, 350);
@@ -315,11 +553,16 @@
 		state.packs = need ? Math.max(1, Math.ceil(need / size)) : 1;
 	}
 	function pick(stepKey, id) {
-		if (stepKey === 'kit') { state.kit = id; state.kitVar = defaultVar(kitItem()); if (state.sw) { autoPacks(); } }
+		var picked = null;
+		if (stepKey === 'kit') {
+			state.kit = id; state.kitVar = defaultVar(kitItem());
+			if (state.sw) { autoPacks(); }
+			picked = kitItem();
+			ui.photoFocus = 'kit';
+		}
 		if (stepKey === 'switch') {
 			var it = byId(CAT.switch, id);
 			state.sw = id;
-			// Ưu tiên gói lớn nhất ≤ số switch cần để giảm số gói phải mua.
 			state.swVar = defaultVar(it);
 			if (it && it.vars.length && minSwitches()) {
 				var best = null;
@@ -327,9 +570,22 @@
 				if (best) { state.swVar = best.id; }
 			}
 			autoPacks();
+			picked = it;
+			ui.photoFocus = 'switch';
 		}
-		if (stepKey === 'keycap') { state.keycap = id; state.keycapVar = defaultVar(byId(CAT.keycap, id)); }
-		render(); validate();
+		if (stepKey === 'keycap') {
+			state.keycap = id; state.keycapVar = defaultVar(byId(CAT.keycap, id));
+			picked = kcItem();
+			ui.photoFocus = 'keycap';
+		}
+		render();
+		triggerMountAnim(stepKey);
+		if (picked) {
+			var tone = (stepKey === 'keycap' && keycapWarning(picked)) ? 'warn' : 'ok';
+			var prefix = stepKey === 'kit' ? 'Đã chọn Khung Kit: ' : stepKey === 'switch' ? 'Đã gắn Switch: ' : 'Đã gắn Keycap: ';
+			showStageBanner('✓ ' + prefix + picked.name, tone);
+		}
+		validate();
 	}
 	function unpick(stepKey) {
 		if (stepKey === 'kit') { state.kit = state.kitVar = null; }
@@ -339,6 +595,8 @@
 	}
 	function go(step) {
 		state.step = Math.max(1, Math.min(STEPS.length, step));
+		var k = STEPS[state.step - 1].key;
+		if (k === 'kit' || k === 'switch' || k === 'keycap') { ui.photoFocus = k; }
 		ui.search = ''; ui.shown = PAGE; $q('[data-b-search]').value = '';
 		render();
 		var top = root.querySelector('.ty-builder__grid').getBoundingClientRect().top + window.scrollY - 80;
@@ -407,7 +665,7 @@
 			.then(function () { btn.disabled = false; btn.classList.remove('is-loading'); });
 	}
 
-	/* ---------- Sự kiện ---------- */
+	/* ---------- Sự kiện chung ---------- */
 	root.addEventListener('click', function (e) {
 		var t = e.target.closest('button, a');
 		if (!t || !root.contains(t)) { return; }
@@ -415,6 +673,13 @@
 		else if (t.hasAttribute('data-goto')) { go(+t.getAttribute('data-goto')); }
 		else if (t.hasAttribute('data-pick')) { pick(STEPS[state.step - 1].key, +t.getAttribute('data-pick')); }
 		else if (t.hasAttribute('data-unpick')) { unpick(t.getAttribute('data-unpick')); }
+		else if (t.hasAttribute('data-b-view')) { ui.view = t.getAttribute('data-b-view'); renderPreview(); }
+		else if (t.hasAttribute('data-b-dock-slot')) {
+			var slotKey = t.getAttribute('data-b-dock-slot');
+			ui.photoFocus = slotKey;
+			if (ui.view === 'photo') { renderPreview(); }
+			else { go(+t.getAttribute('data-dock-step')); }
+		}
 		else if (t.hasAttribute('data-f')) { var k = STEPS[state.step - 1].key; ui.filter[k] = ui.filter[k] || {}; ui.filter[k][t.getAttribute('data-f')] = t.getAttribute('data-v'); ui.shown = PAGE; renderFilters(k); renderList(); }
 		else if (t.hasAttribute('data-clear')) { ui.filter[STEPS[state.step - 1].key] = {}; ui.search = ''; $q('[data-b-search]').value = ''; render(); }
 		else if (t.hasAttribute('data-pack')) { state.packs = Math.max(1, state.packs + +t.getAttribute('data-pack')); render(); validate(); }
@@ -435,7 +700,9 @@
 		if (k === 'kit') { state.kitVar = v; }
 		if (k === 'switch') { state.swVar = v; autoPacks(); }
 		if (k === 'keycap') { state.keycapVar = v; }
-		render(); validate();
+		render();
+		triggerMountAnim(k);
+		validate();
 	});
 	var sTimer;
 	$q('[data-b-search]').addEventListener('input', function () { var el = this; clearTimeout(sTimer); sTimer = setTimeout(function () { ui.search = el.value; ui.shown = PAGE; renderList(); }, 200); });
@@ -454,13 +721,21 @@
 	var bid = params.get('build_id'), shared = params.get('b');
 	if (bid) {
 		var found = builds().filter(function (b) { return b.id === bid; })[0];
-		if (found) { apply(found.state); state.buildId = found.id; ui.loaded = found; state.step = 6; }
+		if (found) { apply(found.state); state.buildId = found.id; ui.loaded = found; state.step = STEPS.length; }
 		else { setTimeout(function () { toast('Không tìm thấy bản build #' + bid + ' trên trình duyệt này.'); }, 300); }
 	} else if (shared) {
-		apply(decodeShare(shared)); state.step = 6;
+		apply(decodeShare(shared)); state.step = STEPS.length;
 		setTimeout(function () { toast('Đã nạp cấu hình từ link chia sẻ.'); }, 300);
 	} else {
-		try { var d = JSON.parse(localStorage.getItem('typee_builder_draft') || 'null'); if (d) { apply(d.s); state.step = d.step || 1; state.buildId = d.id || ''; if (state.buildId) { ui.loaded = builds().filter(function (b) { return b.id === state.buildId; })[0] || null; } } } catch (e) {}
+		try {
+			var d = JSON.parse(localStorage.getItem('typee_builder_draft') || 'null');
+			if (d) {
+				apply(d.s);
+				state.step = Math.max(1, Math.min(STEPS.length, d.step || 1));
+				state.buildId = d.id || '';
+				if (state.buildId) { ui.loaded = builds().filter(function (b) { return b.id === state.buildId; })[0] || null; }
+			}
+		} catch (e) {}
 	}
 	render(); showLoaded(); validate();
 })(jQuery);

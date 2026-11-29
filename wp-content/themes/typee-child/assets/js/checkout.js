@@ -87,6 +87,17 @@
 		});
 	});
 
+	$(document).on('click', '[data-ty-coupon-pick]', function () {
+		var code = this.getAttribute('data-ty-coupon-pick') || '';
+		var input = document.querySelector('[data-ty-coupon-input]');
+		var applyBtn = document.querySelector('[data-ty-coupon-apply]');
+		if (!code || !input || !applyBtn) {
+			return;
+		}
+		input.value = code;
+		applyBtn.click();
+	});
+
 	$(document).on('keydown', '[data-ty-coupon-input]', function (e) {
 		if (e.key === 'Enter') {
 			e.preventDefault();

@@ -36,6 +36,8 @@ function typee_virtual_pages() {
 			'rma_new'  => array( '^rma/new-ticket/?$', 'rma-new', 'Gửi yêu cầu bảo hành e-RMA' ),
 			'warranty' => array( '^chinh-sach-bao-hanh/?$', 'warranty', 'Chính sách bảo hành & đổi trả' ),
 			'guides'   => array( '^modding-guides/?$', 'guides', 'Cẩm nang Modding & Newbie' ),
+			'about'    => array( '^ve-chung-toi/?$', 'about', 'Giới thiệu về TYPEE Studio' ),
+			'contact'  => array( '^lien-he/?$', 'contact', 'Liên hệ & Hệ thống Showroom' ),
 			'search'   => array( '^search/?$', 'search', 'Kết quả tìm kiếm' ),
 		)
 	);
@@ -51,14 +53,16 @@ add_action( 'init', function () {
 	foreach ( typee_virtual_pages() as $key => $def ) {
 		add_rewrite_rule( $def[0], 'index.php?typee_page=' . $key, 'top' );
 	}
+	add_rewrite_rule( '^gioi-thieu/?$', 'index.php?typee_page=about', 'top' );
 	add_rewrite_rule( '^modding-guides/page/([0-9]+)/?$', 'index.php?typee_page=guides&typee_paged=$matches[1]', 'top' );
 	add_rewrite_rule( '^modding-guides/([^/]+)/?$', 'index.php?name=$matches[1]', 'top' );
 	add_rewrite_rule( '^catalog/?$', 'index.php?post_type=product', 'top' );
 	add_rewrite_rule( '^catalog/page/([0-9]+)/?$', 'index.php?post_type=product&paged=$matches[1]', 'top' );
 
-	// Màn 07: "Cấu hình đã lưu" và danh sách phiếu RMA trong Tài khoản.
+	// Màn 07: "Cấu hình đã lưu", danh sách phiếu RMA và sản phẩm yêu thích trong Tài khoản.
 	add_rewrite_endpoint( 'saved-builds', EP_ROOT | EP_PAGES );
 	add_rewrite_endpoint( 'rma-tickets', EP_ROOT | EP_PAGES );
+	add_rewrite_endpoint( 'wishlist', EP_ROOT | EP_PAGES );
 }, 20 );
 
 /**
@@ -66,7 +70,7 @@ add_action( 'init', function () {
  */
 function typee_maybe_flush_routes() {
 	$rules = get_option( 'rewrite_rules' );
-	if ( ! is_array( $rules ) || ! isset( $rules['^builder/?$'] ) || ! isset( $rules['^modding-guides/([^/]+)/?$'] ) ) {
+	if ( ! is_array( $rules ) || ! isset( $rules['^builder/?$'] ) || ! isset( $rules['^modding-guides/([^/]+)/?$'] ) || ! isset( $rules['^ve-chung-toi/?$'] ) || ! isset( $rules['^gioi-thieu/?$'] ) || ! isset( $rules['^lien-he/?$'] ) || ! isset( $rules['wishlist(/(.*))?/?$'] ) ) {
 		flush_rewrite_rules( false );
 	}
 }
@@ -143,8 +147,15 @@ add_action( 'template_redirect', function () {
 		$path = trim( substr( $path, strlen( $home ) ), '/' );
 	}
 	if ( 'checkout' === $path && function_exists( 'wc_get_checkout_url' ) ) {
-		wp_safe_redirect( wc_get_checkout_url(), 301 );
-		exit;
+		$target      = wc_get_checkout_url();
+		$target_path = trim( (string) wp_parse_url( $target, PHP_URL_PATH ), '/' );
+		if ( $home && 0 === strpos( $target_path, $home ) ) {
+			$target_path = trim( substr( $target_path, strlen( $home ) ), '/' );
+		}
+		if ( $target_path && 'checkout' !== $target_path ) {
+			wp_safe_redirect( $target, 301 );
+			exit;
+		}
 	}
 }, 1 );
 
@@ -154,6 +165,7 @@ add_action( 'template_redirect', function () {
 add_filter( 'woocommerce_get_query_vars', function ( $vars ) {
 	$vars['saved-builds'] = 'saved-builds';
 	$vars['rma-tickets']  = 'rma-tickets';
+	$vars['wishlist']     = 'wishlist';
 	return $vars;
 } );
 

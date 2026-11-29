@@ -121,6 +121,29 @@ if ( $cart ) {
 			</div>
 			<p class="ty-co-coupon__msg" data-ty-coupon-msg role="status" hidden></p>
 
+			<?php
+			$avail_coupons = class_exists( 'TYPEE_Checkout_Service' ) ? TYPEE_Checkout_Service::get_available_coupons_for_cart( $cart ) : array();
+			if ( ! empty( $avail_coupons ) ) :
+				?>
+				<div class="ty-co-coupon-list" aria-label="Mã giảm giá có thể áp dụng">
+					<span class="ty-co-coupon-list__title">Mã ưu đãi áp dụng được cho đơn này:</span>
+					<div class="ty-co-coupon-list__items">
+						<?php foreach ( $avail_coupons as $ac ) : ?>
+							<button
+								type="button"
+								class="ty-co-coupon-chip <?php echo $ac['applied'] ? 'is-applied' : ''; ?>"
+								data-ty-coupon-pick="<?php echo esc_attr( $ac['code'] ); ?>"
+								title="<?php echo esc_attr( $ac['desc'] ? $ac['desc'] : $ac['label'] ); ?>"
+								<?php echo $ac['applied'] ? 'disabled' : ''; ?>
+							>
+								<span class="ty-co-coupon-chip__code"><?php echo esc_html( $ac['code'] ); ?></span>
+								<span class="ty-co-coupon-chip__label"><?php echo esc_html( $ac['applied'] ? '✓ Đang dùng' : $ac['label'] ); ?></span>
+							</button>
+						<?php endforeach; ?>
+					</div>
+				</div>
+			<?php endif; ?>
+
 			<?php foreach ( $cart->get_coupons() as $code => $coupon ) : ?>
 				<div class="ty-co-voucher-tag">
 					<div class="ty-co-voucher-tag__left">

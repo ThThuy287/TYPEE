@@ -20,3 +20,19 @@ Không bấm "Cập nhật" plugin trong trang quản trị WordPress: bản c�
 
 ### Thêm một plugin/theme do nhóm tự viết
 Thêm một dòng nối thư mục đó trong `volumes` của dịch vụ `wordpress` (`docker-compose.yml`) và một dòng loại trừ trong `.dockerignore`, giống `typee-core`.
+
+## Đồng bộ Database & Sản phẩm trong 1 lệnh
+
+Sau khi `git pull`, chạy 1 lệnh dưới đây để tự động khởi động Docker, import `database_init.sql` mới nhất, bật theme `typee-child`, cấu hình Redis và xóa cache:
+
+- **Windows (PowerShell):**
+  ```powershell
+  .\scripts\sync-db.ps1
+  ```
+- **macOS / Linux:**
+  ```bash
+  chmod +x scripts/sync-db.sh && ./scripts/sync-db.sh
+  ```
+
+> **Lưu ý hình ảnh sản phẩm:** Thư mục `wp-content/uploads/` (~2 GB) không đẩy lên GitHub để tránh quá tải repo; thành viên mới tải gói ảnh `uploads` từ Google Drive và giải nén vào `wp-content/uploads/`.
+> Khi cần xuất lại `database_init.sql` mới nhất từ máy mình để push lên GitHub, chạy: `.\scripts\sync-db.ps1 -Export`.

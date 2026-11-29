@@ -1,33 +1,61 @@
-# 1. Các file cấu hình môi trường (Bảo mật tuyệt đối)
+# 1. Các file cấu hình môi trường & WordPress nội bộ (Bảo mật tuyệt đối)
 .env
 .env.local
 .env.*.local
 !.env.example
+wp-config.php
+wp-config-local.php
+.htaccess
 
 # 2. Dữ liệu cục bộ của Docker (nếu có ánh xạ volume ra ngoài)
 /db_data/
 /mysql_data/
 /wp_data/
 
-# 3. Các thư mục sinh ra trong quá trình chạy WordPress
+# 3. Các thư mục sinh ra trong quá trình chạy WordPress & Plugin
+# Ảnh media (~2+ GB) chia sẻ qua Google Drive theo quy ước nhóm, không đẩy trực tiếp lên GitHub
 wp-content/uploads/
 wp-content/upgrade/
 wp-content/cache/
+wp-content/et-cache/
 wp-content/backup-db/
+wp-content/ai1wm-backups/
+wp-content/updraft/
 wp-content/w3tc-config/
+wp-content/advanced-cache.php
 
-# Bỏ qua file debug log của WordPress
+# Bỏ qua file debug log & file tạm của WordPress
 debug.log
+error_log
 wp-config.php.swp
+*.log
 
-# 4. Các thư viện Frontend (nếu dự án có biên dịch giao diện riêng)
+# 4. File nén & bản dump DB tạm cá nhân (chỉ giữ database_init.sql chuẩn của nhóm)
+*.sql.gz
+*.sql.bz2
+*.zip
+*.tar.gz
+*.rar
+*.7z
+backup-*.sql
+*-backup.sql
+dump-*.sql
+!database_init.sql
+
+# 5. Các thư viện Frontend (nếu dự án có biên dịch giao diện riêng)
 node_modules/
 .npm/
 npm-debug.log
 yarn-error.log
 
-# 5. File sinh ra từ Hệ điều hành & IDE
+# 6. File sinh ra từ Hệ điều hành & IDE
 .vscode/
+.idea/
+.cursor/
+*.iml
+*.swp
+*.swo
+*~
 .DS_Store
 Thumbs.db
 ehthumbs.db

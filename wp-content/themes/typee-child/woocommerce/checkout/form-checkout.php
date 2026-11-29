@@ -58,12 +58,12 @@ $terms_url    = typee_url( 'terms' ) ? typee_url( 'terms' ) : $warranty_url;
 							<span class="ty-co-num">1</span>
 							<div>
 								<h2 class="ty-co-card__title" id="ty-co-sec1-title">Thông tin người nhận &amp; Giao nhận</h2>
-								<p class="ty-co-card__sub">Chứng từ bảo hành điện tử e-RMA sẽ liên kết trực tiếp qua SĐT và Email này</p>
+								<p class="ty-co-card__sub">Mã bảo hành điện tử e-RMA và hóa đơn sẽ được kích hoạt trực tiếp qua SĐT &amp; Email này</p>
 							</div>
 						</div>
 						<span class="ty-co-secure-pill">
 							<?php typee_the_icon( 'lock', 13 ); ?>
-							<span>Bảo mật 100%</span>
+							<span>Mã hóa SSL 256-bit</span>
 						</span>
 					</header>
 
@@ -147,7 +147,7 @@ $terms_url    = typee_url( 'terms' ) ? typee_url( 'terms' ) : $warranty_url;
 						<span class="ty-co-num">2</span>
 						<div>
 							<h2 class="ty-co-card__title" id="ty-co-sec2-title">Phương thức vận chuyển</h2>
-							<p class="ty-co-card__sub">Đơn hàng custom được đóng gói chống sốc 3 lớp cùng tem niêm phong Studio</p>
+							<p class="ty-co-card__sub">Đóng gói hộp carton chống sốc 3 lớp kèm tem niêm phong KCS từ TYPEE Studio</p>
 						</div>
 					</div>
 				</header>
@@ -159,8 +159,8 @@ $terms_url    = typee_url( 'terms' ) ? typee_url( 'terms' ) : $warranty_url;
 							<div class="ty-co-ship-card__info">
 								<span class="ty-co-ship-card__ic"><?php typee_the_icon( 'local_shipping', 20 ); ?></span>
 								<div>
-									<strong class="ty-co-ship-card__name">Giao hàng tiêu chuẩn &amp; Chống sốc toàn quốc</strong>
-									<span class="ty-co-ship-card__desc">Tự động áp dụng mặc định • Bảo hiểm 100% giá trị linh kiện CNC</span>
+									<strong class="ty-co-ship-card__name">Giao hàng tiêu chuẩn &amp; Bảo hiểm chống sốc toàn quốc</strong>
+									<span class="ty-co-ship-card__desc">Dự kiến 1–3 ngày • Bồi hoàn 100% giá trị nếu móp hộp hoặc hư hại linh kiện CNC</span>
 								</div>
 							</div>
 							<span class="ty-co-radio-checked" aria-hidden="true"><?php typee_the_icon( 'check', 13 ); ?></span>
@@ -183,7 +183,7 @@ $terms_url    = typee_url( 'terms' ) ? typee_url( 'terms' ) : $warranty_url;
 						<span class="ty-co-num">3</span>
 						<div>
 							<h2 class="ty-co-card__title" id="ty-co-sec3-title">Phương thức thanh toán</h2>
-							<p class="ty-co-card__sub">Hệ thống xử lý mã đơn hàng và tự động kích hoạt tiến trình đóng gói ngay tức thì</p>
+							<p class="ty-co-card__sub">Xác nhận giao dịch tự động và chuyển đơn ngay sang bộ phận kỹ thuật kiểm tra KCS</p>
 						</div>
 					</div>
 				</header>
@@ -199,9 +199,9 @@ $terms_url    = typee_url( 'terms' ) ? typee_url( 'terms' ) : $warranty_url;
 					<div class="ty-co-summary__head-left">
 						<?php typee_the_icon( 'shopping_bag', 20, 'ty-co-summary__bag-ic' ); ?>
 						<h2 class="ty-co-summary__title" id="order_review_heading">Đơn hàng của bạn</h2>
-						<span class="ty-co-summary__count"><?php echo esc_html( $cart_count . ' món' ); ?></span>
+						<span class="ty-co-summary__count"><?php echo esc_html( $cart_count . ' sản phẩm' ); ?></span>
 					</div>
-					<a class="ty-co-summary__edit" href="<?php echo esc_url( typee_url( 'cart' ) ); ?>">Chỉnh sửa</a>
+					<a class="ty-co-summary__edit" href="<?php echo esc_url( typee_url( 'cart' ) ); ?>">Sửa giỏ hàng</a>
 				</header>
 
 				<?php do_action( 'woocommerce_checkout_before_order_review' ); ?>
@@ -235,10 +235,10 @@ $terms_url    = typee_url( 'terms' ) ? typee_url( 'terms' ) : $warranty_url;
 
 				<!-- Micro Assurance Trust Badges (Figma 82:1596) -->
 				<ul class="ty-co-trust" aria-label="Cam kết dịch vụ">
-					<li><?php typee_the_icon( 'shield', 15 ); ?><span>Bảo mật SSL 256-bit</span></li>
+					<li><?php typee_the_icon( 'shield', 15 ); ?><span>Thanh toán bảo mật SSL</span></li>
 					<li><?php typee_the_icon( 'verified_user', 15 ); ?><span>Chính hãng 100% Fullbox</span></li>
-					<li><?php typee_the_icon( 'autorenew', 15 ); ?><span>1 đổi 1 trong 7 ngày</span></li>
-					<li><?php typee_the_icon( 'task_alt', 15 ); ?><span>KCS kiểm tra 4 bước</span></li>
+					<li><?php typee_the_icon( 'autorenew', 15 ); ?><span>Lỗi 1 đổi 1 trong 7 ngày</span></li>
+					<li><?php typee_the_icon( 'task_alt', 15 ); ?><span>Test phím KCS 4 bước</span></li>
 				</ul>
 			</div>
 
@@ -248,10 +248,10 @@ $terms_url    = typee_url( 'terms' ) ? typee_url( 'terms' ) : $warranty_url;
 					<span class="ty-co-support__ic"><?php typee_the_icon( 'support_agent', 20 ); ?></span>
 					<div>
 						<strong>Cần tư vấn phối Switch hay Plate?</strong>
-						<span>Kỹ thuật viên túc trực hỗ trợ chọn layout</span>
+						<span>Kỹ thuật viên hỗ trợ kiểm tra tương thích 1:1</span>
 					</div>
 				</div>
-				<a class="ty-co-support__btn" href="tel:<?php echo esc_attr( $hotline_raw ? $hotline_raw : '19008899' ); ?>">Chat ngay</a>
+				<a class="ty-co-support__btn" href="tel:<?php echo esc_attr( $hotline_raw ? $hotline_raw : '19008899' ); ?>">Tư vấn ngay</a>
 			</div>
 		</aside>
 	</div>

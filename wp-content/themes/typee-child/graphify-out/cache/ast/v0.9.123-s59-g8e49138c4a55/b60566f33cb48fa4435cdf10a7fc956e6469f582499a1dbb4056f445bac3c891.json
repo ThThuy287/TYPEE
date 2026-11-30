@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_single_php", "label": "single.php", "file_type": "code", "source_file": "single.php", "source_location": "L1"}], "edges": [], "raw_calls": [], "php_type_table": {"path": "$graphify-root$/single.php", "table": {"related_q": "WP_Query"}}}

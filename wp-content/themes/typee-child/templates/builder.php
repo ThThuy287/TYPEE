@@ -1,7 +1,7 @@
 <?php
 /**
- * Màn 06 & 08 – Custom Keyboard Builder 6 bước (Figma 1:852, 32:2321; PRD FR-04/05/06).
- * Bước: Kit → Plate → Switch → Keycap → Mod/Lube → Tổng kết.
+ * Màn 06 & 08 – Custom Keyboard Builder 3 bước + Studio 3D Exploded Preview.
+ * Bước: 01 Khung Kit → 02 Switch cơ học → 03 Keycap Profile (tổng kết & đặt hàng luôn hiển thị ở cột phải).
  * Toàn bộ dữ liệu linh kiện lấy từ WooCommerce; kiểm tra tương thích gọi API typee-core
  * (POST /wp-json/typee/v1/validate). Bản build lưu ở trình duyệt (PRD Giai đoạn 2: client store).
  *
@@ -27,26 +27,6 @@ get_header();
 ?>
 <div class="ty-builder" data-typee-builder>
 	<script type="application/json" id="typee-builder-data"><?php echo wp_json_encode( $config ); ?></script>
-
-	<!-- Stepper (Figma 1:855) -->
-	<nav class="ty-stepper" aria-label="Các bước ráp phím">
-		<ol class="ty-container ty-container--wide ty-stepper__list" data-b-stepper>
-			<?php
-			$steps = array( 'Khung Kit', 'Plate', 'Switch cơ học', 'Keycap Profile', 'Mod & Lube Studio', 'Tổng kết & Đặt hàng' );
-			foreach ( $steps as $i => $label ) :
-				?>
-				<li>
-					<button type="button" class="ty-stepper__item" data-step="<?php echo (int) $i + 1; ?>">
-						<span class="ty-stepper__num"><?php echo esc_html( sprintf( '%02d', $i + 1 ) ); ?></span>
-						<span class="ty-stepper__text">
-							<span class="ty-stepper__kicker">BƯỚC <?php echo esc_html( sprintf( '%02d', $i + 1 ) ); ?></span>
-							<span class="ty-stepper__label" data-step-label><?php echo esc_html( $label ); ?></span>
-						</span>
-					</button>
-				</li>
-			<?php endforeach; ?>
-		</ol>
-	</nav>
 
 	<div class="ty-container ty-container--wide ty-builder__wrap">
 		<!-- Banner nạp bản build đã lưu (màn 08 – Figma 32:2321) -->
@@ -82,23 +62,104 @@ get_header();
 				<button type="button" class="ty-btn ty-btn--soft ty-builder__more" data-b-more hidden>Xem thêm</button>
 			</section>
 
-			<!-- Cột 2: Xem trước & thông số EAV -->
-			<section class="ty-builder__preview" aria-label="Xem trước cấu hình">
-				<div class="ty-preview">
+			<!-- Cột 2: Studio 3D Preview tách lớp & Thông số EAV -->
+			<section class="ty-builder__preview" aria-label="Xem trước cấu hình 3D">
+				<div class="ty-preview ty-preview--3d" data-b-preview-box data-compat-state="idle">
 					<div class="ty-preview__bar">
-						<span class="ty-preview__live"><span class="ty-dot ty-dot--ok"></span> STUDIO PREVIEW</span>
-						<span class="ty-preview__chip" data-b-layout-chip>Layout: —</span>
-					</div>
-					<div class="ty-preview__stage">
-						<img class="ty-preview__img" data-b-preview-img alt="" width="480" height="320" decoding="async" hidden>
-						<div class="ty-kb" data-b-kb aria-hidden="true">
-							<div class="ty-kb__top"><span data-b-kb-name>Chưa chọn Kit</span><span class="ty-kb__knob"></span></div>
-							<div class="ty-kb__keys" data-b-kb-keys></div>
-							<div class="ty-kb__glow"></div>
+						<span class="ty-preview__live">
+							<span class="ty-dot ty-dot--ok"></span>
+							<span>STUDIO 3D PREVIEW</span>
+						</span>
+						<div class="ty-preview__bar-right">
+							<div class="ty-preview__modes" role="tablist" aria-label="Chế độ xem trước">
+								<button type="button" class="ty-preview__mode is-active" data-b-view="exploded" role="tab" aria-selected="true" title="Mô hình 3D tách lớp linh kiện">
+									<?php typee_the_icon( 'layers', 14 ); ?>
+									<span>Mô hình 3D</span>
+								</button>
+								<button type="button" class="ty-preview__mode" data-b-view="photo" role="tab" aria-selected="false" title="Xem ảnh thực tế sản phẩm">
+									<?php typee_the_icon( 'photo_camera', 14 ); ?>
+									<span>Ảnh thật</span>
+								</button>
+							</div>
+							<span class="ty-preview__chip" data-b-layout-chip>Layout: —</span>
 						</div>
 					</div>
+
+					<!-- Sân khấu ảnh 3D tách lớp (không xoay, không âm thanh) -->
+					<div class="ty-preview__stage ty-stage3d" data-b-stage data-view="exploded">
+						<div class="ty-stage3d__ambient" aria-hidden="true"></div>
+						<div class="ty-stage3d__gridfloor" aria-hidden="true"></div>
+
+						<!-- Thông báo ngắn khi vừa gắn linh kiện tương thích -->
+						<div class="ty-stage3d__banner" data-b-stage-banner hidden aria-live="polite"></div>
+
+						<!-- Ảnh 3D tách 3 lớp + nhãn tên linh kiện động -->
+						<div class="ty-stage3d__showcase" data-b-scene3d>
+							<div class="ty-stage3d__scene" aria-hidden="true">
+								<div class="ty-stage3d__camera">
+									<div class="ty-kb3d" data-b-kb3d data-layout="75%" data-has-kit="0" data-has-sw="0" data-has-kc="0">
+										<div class="ty-kb3d__shadow"></div>
+										<div class="ty-kb3d__underglow"></div>
+
+										<!-- Lớp 1: Khung CNC Case & PCB -->
+										<div class="ty-kb3d__layer ty-kb3d__layer--case">
+											<div class="ty-kb3d__case-side ty-kb3d__case-side--front"></div>
+											<div class="ty-kb3d__case-side ty-kb3d__case-side--right"></div>
+											<div class="ty-kb3d__case-top">
+												<div class="ty-kb3d__bezel-head">
+													<span class="ty-kb3d__brand">TYPEE STUDIO</span>
+													<span class="ty-kb3d__model" data-b-kb-name>Chưa chọn Kit</span>
+													<span class="ty-kb3d__knob"></span>
+												</div>
+												<div class="ty-kb3d__pcb" data-b-pcb-grid></div>
+											</div>
+										</div>
+
+										<!-- Lớp 2: Switch cơ học -->
+										<div class="ty-kb3d__layer ty-kb3d__layer--switches">
+											<div class="ty-kb3d__switch-grid" data-b-sw-grid></div>
+										</div>
+
+										<!-- Lớp 3: Bộ Keycap -->
+										<div class="ty-kb3d__layer ty-kb3d__layer--keycaps">
+											<div class="ty-kb3d__keycap-grid" data-b-kc-grid></div>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- 3 nhãn tên linh kiện tách lớp bên phải, tự đổi khi khách tích chọn -->
+							<div class="ty-stage3d__labels" aria-label="Linh kiện trên mô hình tách lớp">
+								<button type="button" class="ty-layer-tag ty-layer-tag--kc" data-goto="3" data-b-tag-kc>
+									<span class="ty-layer-tag__kicker" data-b-tag-kc-kicker>03 · KEYCAP</span>
+									<strong class="ty-layer-tag__name" data-b-tag-kc-name>Chưa chọn Keycap</strong>
+								</button>
+								<button type="button" class="ty-layer-tag ty-layer-tag--sw" data-goto="2" data-b-tag-sw>
+									<span class="ty-layer-tag__kicker" data-b-tag-sw-kicker>02 · SWITCH</span>
+									<strong class="ty-layer-tag__name" data-b-tag-sw-name>Chưa chọn Switch</strong>
+								</button>
+								<button type="button" class="ty-layer-tag ty-layer-tag--kit" data-goto="1" data-b-tag-kit>
+									<span class="ty-layer-tag__kicker" data-b-tag-kit-kicker>01 · KHUNG KIT</span>
+									<strong class="ty-layer-tag__name" data-b-tag-kit-name>Chưa chọn Khung Kit</strong>
+								</button>
+							</div>
+						</div>
+
+						<!-- Chế độ Ảnh thật sản phẩm -->
+						<div class="ty-stage3d__photo" data-b-photo-view hidden>
+							<img class="ty-preview__img" data-b-preview-img alt="" width="480" height="320" decoding="async" hidden>
+							<div class="ty-stage3d__photo-empty" data-b-photo-empty>
+								<?php typee_the_icon( 'keyboard', 34 ); ?>
+								<span>Chọn linh kiện ở cột bên trái để xem ảnh chụp thực tế</span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Thanh 3 linh kiện thực tế đang lắp ráp -->
+					<div class="ty-preview__dock" data-b-dock aria-label="Các lớp linh kiện đang lắp"></div>
+
 					<div class="ty-preview__foot">
-						<span data-b-preview-caption>Chọn Kit để xem trước</span>
+						<span data-b-preview-caption>Chọn Khung Kit để xem cấu hình tách lớp 3D</span>
 						<a class="ty-preview__link" data-b-preview-link href="#" hidden>Xem trang sản phẩm <?php typee_the_icon( 'open_in_new', 14 ); ?></a>
 					</div>
 				</div>
@@ -171,7 +232,7 @@ get_header();
 			</div>
 			<div class="ty-field">
 				<label for="b-save-note">Ghi chú linh kiện</label>
-				<textarea id="b-save-note" class="ty-textarea" name="note" maxlength="300" placeholder="VD: Lube Krytox 205g0, tape mod 2 lớp…"></textarea>
+				<textarea id="b-save-note" class="ty-textarea" name="note" maxlength="300" placeholder="VD: Switch linear êm, keycap PBT retro…"></textarea>
 			</div>
 			<p class="ty-help">Bản build được lưu trên trình duyệt này. Dùng "Chia sẻ link" để gửi cho bạn bè.</p>
 			<div class="ty-empty__actions" style="justify-content:flex-end">

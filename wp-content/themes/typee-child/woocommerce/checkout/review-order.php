@@ -88,8 +88,8 @@ if ( $cart ) {
 					<?php endif; ?>
 					<?php if ( 'kit' === $group_slug || 'pre-built' === $group_slug ) : ?>
 						<div class="ty-co-item__tags">
-							<span class="ty-co-item__tag ty-co-item__tag--accent">Bảo hành e-RMA 12T</span>
-							<span class="ty-co-item__tag">KCS tiêu chuẩn Lab</span>
+							<span class="ty-co-item__tag ty-co-item__tag--accent">Bảo hành điện tử e-RMA 12T</span>
+							<span class="ty-co-item__tag">Đã test KCS & cân Stab</span>
 						</div>
 					<?php endif; ?>
 				</div>
@@ -120,6 +120,29 @@ if ( $cart ) {
 				<button type="button" class="ty-co-coupon__btn" data-ty-coupon-apply>Áp dụng</button>
 			</div>
 			<p class="ty-co-coupon__msg" data-ty-coupon-msg role="status" hidden></p>
+
+			<?php
+			$avail_coupons = class_exists( 'TYPEE_Checkout_Service' ) ? TYPEE_Checkout_Service::get_available_coupons_for_cart( $cart ) : array();
+			if ( ! empty( $avail_coupons ) ) :
+				?>
+				<div class="ty-co-coupon-list" aria-label="Mã giảm giá có thể áp dụng">
+					<span class="ty-co-coupon-list__title">Mã ưu đãi áp dụng được cho đơn này:</span>
+					<div class="ty-co-coupon-list__items">
+						<?php foreach ( $avail_coupons as $ac ) : ?>
+							<button
+								type="button"
+								class="ty-co-coupon-chip <?php echo $ac['applied'] ? 'is-applied' : ''; ?>"
+								data-ty-coupon-pick="<?php echo esc_attr( $ac['code'] ); ?>"
+								title="<?php echo esc_attr( $ac['desc'] ? $ac['desc'] : $ac['label'] ); ?>"
+								<?php echo $ac['applied'] ? 'disabled' : ''; ?>
+							>
+								<span class="ty-co-coupon-chip__code"><?php echo esc_html( $ac['code'] ); ?></span>
+								<span class="ty-co-coupon-chip__label"><?php echo esc_html( $ac['applied'] ? '✓ Đang dùng' : $ac['label'] ); ?></span>
+							</button>
+						<?php endforeach; ?>
+					</div>
+				</div>
+			<?php endif; ?>
 
 			<?php foreach ( $cart->get_coupons() as $code => $coupon ) : ?>
 				<div class="ty-co-voucher-tag">
@@ -188,7 +211,7 @@ if ( $cart ) {
 			<div class="ty-co-grand__right">
 				<div class="ty-co-grand__amount"><?php wc_cart_totals_order_total_html(); ?></div>
 				<?php if ( $total_saved > 0 ) : ?>
-					<span class="ty-co-grand__saved">Tiết kiệm <?php echo esc_html( typee_money( $total_saved ) ); ?> cho đơn này</span>
+					<span class="ty-co-grand__saved">Bạn tiết kiệm được<?php echo esc_html( typee_money( $total_saved ) ); ?> cho đơn này</span>
 				<?php endif; ?>
 			</div>
 		</div>

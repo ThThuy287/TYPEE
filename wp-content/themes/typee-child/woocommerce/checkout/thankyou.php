@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
 			<section class="ty-panel ty-empty">
 				<span class="ty-empty__ic"><?php typee_the_icon( 'error', 28 ); ?></span>
 				<h1 class="ty-empty__title">Giao dịch thanh toán chưa thành công</h1>
-				<p class="ty-empty__desc">Ngân hàng hoặc ví điện tử đã từ chối giao dịch. Bạn có thể thực hiện thanh toán lại cho đơn hàng này.</p>
+				<p class="ty-empty__desc">Giao dịch bị từ chối hoặc gián đoạn từ phía ngân hàng/ví điện tử. Bạn có thể thử thanh toán lại hoặc đổi phương thức khác.</p>
 				<div class="ty-empty__actions">
 					<a href="<?php echo esc_url( $order->get_checkout_payment_url() ); ?>" class="ty-btn ty-btn--primary">Thanh toán lại</a>
 					<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="ty-btn ty-btn--soft">Về trang chủ</a>
@@ -63,7 +63,7 @@ defined( 'ABSPATH' ) || exit;
 							<div class="ty-ty-hero__title-row">
 								<h1 class="ty-ty-hero__title">Đặt hàng thành công!</h1>
 								<span class="ty-ty-hero__badge">
-									<?php echo $is_paid ? 'ĐÃ THANH TOÁN' : 'HỆ THỐNG ĐÃ GHI NHẬN'; ?>
+									<?php echo $is_paid ? 'ĐÃ XÁC NHẬN THANH TOÁN' : 'ĐÃ TIẾP NHẬN ĐƠN HÀNG'; ?>
 								</span>
 							</div>
 							<p class="ty-ty-hero__desc">
@@ -147,7 +147,7 @@ defined( 'ABSPATH' ) || exit;
 										</div>
 									</div>
 									<div class="ty-ty-bank-row">
-										<span>Số tiền chính xác</span>
+										<span>Số tiền cần chuyển</span>
 										<div class="ty-ty-bank-copy">
 											<strong class="is-accent"><?php echo wp_kses_post( $order->get_formatted_order_total() ); ?></strong>
 											<button type="button" class="ty-ty-copy-btn" data-ty-copy="<?php echo esc_attr( (string) $vietqr_data['amount'] ); ?>">Sao chép</button>
@@ -199,10 +199,10 @@ defined( 'ABSPATH' ) || exit;
 						</div>
 
 						<div class="ty-ty-box" style="margin-top:12px">
-							<span class="ty-ty-box__label">ĐỊA CHỈ BÀN GIAO</span>
+							<span class="ty-ty-box__label">ĐỊA CHỈ NHẬN HÀNG</span>
 							<strong><?php echo wp_kses_post( str_replace( '<br/>', ', ', $order->get_formatted_billing_address() ) ); ?></strong>
 							<?php if ( $order->get_customer_note() ) : ?>
-								<span class="ty-ty-note">Ghi chú kỹ thuật / giao nhận: <?php echo esc_html( $order->get_customer_note() ); ?></span>
+								<span class="ty-ty-note">Yêu cầu kỹ thuật / Ghi chú giao hàng: <?php echo esc_html( $order->get_customer_note() ); ?></span>
 							<?php endif; ?>
 						</div>
 					</section>
@@ -220,7 +220,7 @@ defined( 'ABSPATH' ) || exit;
 								<?php typee_the_icon( 'receipt_long', 20, 'ty-co-summary__bag-ic' ); ?>
 								<h2 class="ty-co-summary__title">Chi tiết đơn hàng</h2>
 							</div>
-							<span class="ty-co-summary__count"><?php echo esc_html( $order->get_item_count() . ' món' ); ?></span>
+							<span class="ty-co-summary__count"><?php echo esc_html( $order->get_item_count() . ' sản phẩm' ); ?></span>
 						</header>
 
 						<div class="ty-co-items">
@@ -258,7 +258,7 @@ defined( 'ABSPATH' ) || exit;
 							<?php endforeach; ?>
 							<?php if ( (float) $order->get_discount_total() > 0 ) : ?>
 								<div class="ty-co-calc__row is-discount">
-									<span>Giảm giá Voucher</span>
+									<span>Mã ưu đãi áp dụng</span>
 									<strong>-<?php echo wp_kses_post( wc_price( $order->get_discount_total() ) ); ?></strong>
 								</div>
 							<?php endif; ?>

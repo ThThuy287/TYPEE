@@ -51,10 +51,11 @@ class TYPEE_Checkout_Service {
 		// 5. Cập nhật động số món & tổng tiền trên nút ĐẶT HÀNG NGAY khi áp/gỡ mã giảm giá.
 		add_filter( 'woocommerce_update_order_review_fragments', array( __CLASS__, 'add_checkout_fragments' ) );
 
-		// 6. Khuyến mãi đồng bộ với Header & Custom Builder: Custom Bundle (-5%) + mã TYPEENEW10.
+		// 6. Khuyến mãi đồng bộ với Header & Custom Builder: Custom Bundle (-5%) + mã TYPEENEW10, TYPEENUMBERONE.
 		add_action( 'woocommerce_cart_calculate_fees', array( __CLASS__, 'apply_custom_bundle_discount' ), 20 );
 		add_filter( 'woocommerce_get_shop_coupon_data', array( __CLASS__, 'provide_promo_coupon_fallback' ), 10, 2 );
 		add_filter( 'woocommerce_coupon_get_discount_amount', array( __CLASS__, 'cap_typeenew10_discount' ), 10, 5 );
+		add_filter( 'woocommerce_coupon_is_valid', array( __CLASS__, 'validate_promo_coupon' ), 10, 3 );
 	}
 
 	/**
@@ -457,6 +458,59 @@ class TYPEE_Checkout_Service {
 	}
 
 	/**
+	 * Phân tích giỏ hàng có đang cấu thành Custom Bundle (đủ 3 nhóm: kit + switch + keycap) hoặc chứa sản phẩm bundle không.
+	 *
+	 * @param WC_Cart|null $cart Giỏ hàng.
+	 * @return array{is_bundle:bool,bundle_sub:float}
+	 */
+	public static function inspect_cart_bundle( $cart = null ) {
+		if ( ! $cart && function_exists( 'WC' ) ) {
+			$cart = WC()->cart;
+		}
+		if ( ! $cart || $cart->is_empty() ) {
+			return array(
+				'is_bundle'  => false,
+				'bundle_sub' => 0.0,
+			);
+		}
+
+		$found_cats    = array();
+		$bundle_sub    = 0.0;
+		$has_bundle_it = false;
+
+		foreach ( $cart->get_cart() as $item ) {
+			$prod = isset( $item['data'] ) ? $item['data'] : null;
+			if ( ! $prod instanceof WC_Product ) {
+				continue;
+			}
+			if ( ! empty( $item['is_typee_builder'] ) || 'bundle' === $prod->get_type() ) {
+				$has_bundle_it = true;
+			}
+			$pid   = $prod->get_parent_id() ? $prod->get_parent_id() : $prod->get_id();
+			$slugs = wp_get_post_terms( $pid, 'product_cat', array( 'fields' => 'slugs' ) );
+			if ( is_wp_error( $slugs ) ) {
+				continue;
+			}
+			if ( in_array( 'bundle', $slugs, true ) ) {
+				$has_bundle_it = true;
+			}
+			foreach ( array( 'kit', 'switch', 'keycap' ) as $target ) {
+				if ( in_array( $target, $slugs, true ) ) {
+					$found_cats[ $target ] = true;
+					$bundle_sub           += (float) $item['line_subtotal'];
+					break;
+				}
+			}
+		}
+
+		$is_custom_bundle = isset( $found_cats['kit'], $found_cats['switch'], $found_cats['keycap'] );
+		return array(
+			'is_bundle'  => ( $is_custom_bundle || $has_bundle_it ),
+			'bundle_sub' => $is_custom_bundle ? $bundle_sub : 0.0,
+		);
+	}
+
+	/**
 	 * Tự động áp dụng "Ưu đãi Custom Bundle (-5%)" khi giỏ hàng có đủ cả 3 nhóm linh kiện: Kit + Switch + Keycap.
 	 *
 	 * @param WC_Cart $cart Giỏ hàng.
@@ -469,31 +523,10 @@ class TYPEE_Checkout_Service {
 			return;
 		}
 
-		$found_cats = array();
-		$bundle_sub = 0.0;
-
-		foreach ( $cart->get_cart() as $item ) {
-			$prod = isset( $item['data'] ) ? $item['data'] : null;
-			if ( ! $prod instanceof WC_Product ) {
-				continue;
-			}
-			$pid   = $prod->get_parent_id() ? $prod->get_parent_id() : $prod->get_id();
-			$slugs = wp_get_post_terms( $pid, 'product_cat', array( 'fields' => 'slugs' ) );
-			if ( is_wp_error( $slugs ) ) {
-				continue;
-			}
-			foreach ( array( 'kit', 'switch', 'keycap' ) as $target ) {
-				if ( in_array( $target, $slugs, true ) ) {
-					$found_cats[ $target ] = true;
-					$bundle_sub           += (float) $item['line_subtotal'];
-					break;
-				}
-			}
-		}
-
-		if ( isset( $found_cats['kit'], $found_cats['switch'], $found_cats['keycap'] ) && $bundle_sub > 0 ) {
+		$info = self::inspect_cart_bundle( $cart );
+		if ( $info['bundle_sub'] > 0 ) {
 			$rate     = (float) apply_filters( 'typee_builder_bundle_rate', 0.05 );
-			$discount = round( $bundle_sub * $rate );
+			$discount = round( $info['bundle_sub'] * $rate );
 			if ( $discount > 0 ) {
 				$cart->add_fee( 'Ưu đãi Custom Bundle (-5%)', -$discount, false );
 			}
@@ -501,7 +534,7 @@ class TYPEE_Checkout_Service {
 	}
 
 	/**
-	 * Hỗ trợ mã giảm giá quảng bá trên Header `TYPEENEW10` (Giảm 10% tối đa 100.000₫) nếu trong DB chưa tạo tay.
+	 * Hỗ trợ các mã giảm giá chuẩn của TYPEE (`TYPEENEW10`, `TYPEENUMBERONE`) nếu trong DB chưa tạo tay.
 	 * Nếu Admin đã tạo coupon thật cùng tên trong WP-Admin thì ưu tiên dùng coupon thật trong DB.
 	 *
 	 * @param mixed  $data Dữ liệu coupon ảo.
@@ -509,7 +542,11 @@ class TYPEE_Checkout_Service {
 	 * @return mixed
 	 */
 	public static function provide_promo_coupon_fallback( $data, $code ) {
-		if ( $data || 'typeeenew10' !== strtolower( trim( (string) $code ) ) ) {
+		if ( $data ) {
+			return $data;
+		}
+		$normalized = strtolower( trim( (string) $code ) );
+		if ( ! in_array( $normalized, array( 'typeenew10', 'typeenumberone' ), true ) ) {
 			return $data;
 		}
 		if ( function_exists( 'wc_get_coupon_id_by_code' ) ) {
@@ -520,24 +557,150 @@ class TYPEE_Checkout_Service {
 				return $data;
 			}
 		}
-		return array(
-			'id'                         => 9999901,
-			'amount'                     => 10,
-			'discount_type'              => 'percent',
-			'description'                => 'Giảm 10% tối đa 100.000₫ đơn hàng mới tại TYPEE Studio',
-			'individual_use'             => false,
-			'product_ids'                => array(),
-			'excluded_product_ids'       => array(),
-			'usage_limit'                => 0,
-			'usage_limit_per_user'       => 0,
-			'limit_usage_to_x_items'     => null,
-			'free_shipping'              => true,
-			'product_categories'         => array(),
-			'excluded_product_categories'=> array(),
-			'exclude_sale_items'         => false,
-			'minimum_amount'             => 0,
-			'maximum_amount'             => 0,
+
+		$base = array(
+			'individual_use'              => false,
+			'product_ids'                 => array(),
+			'excluded_product_ids'        => array(),
+			'usage_limit'                 => 0,
+			'usage_limit_per_user'        => 0,
+			'limit_usage_to_x_items'      => null,
+			'product_categories'          => array(),
+			'excluded_product_categories' => array(),
+			'exclude_sale_items'          => false,
+			'maximum_amount'              => 0,
 		);
+
+		if ( 'typeenew10' === $normalized ) {
+			return array_merge(
+				$base,
+				array(
+					'id'             => 9999901,
+					'amount'         => 10,
+					'discount_type'  => 'percent',
+					'description'    => 'Giảm 10% tối đa 100.000₫ đơn hàng mới tại TYPEE Studio',
+					'free_shipping'  => true,
+					'minimum_amount' => 0,
+				)
+			);
+		}
+
+		return array_merge(
+			$base,
+			array(
+				'id'             => 9999902,
+				'amount'         => 5,
+				'discount_type'  => 'percent',
+				'description'    => 'Giảm 5% cho đơn trên 1.000.000₫ (không áp dụng đối với Bundle)',
+				'free_shipping'  => false,
+				'minimum_amount' => 1000001,
+			)
+		);
+	}
+
+	/**
+	 * Kiểm tra điều kiện riêng cho mã `TYPEENUMBERONE` (đơn trên 1.000.000₫ & không áp dụng với Bundle).
+	 *
+	 * @param bool         $valid     Trạng thái hợp lệ hiện tại.
+	 * @param WC_Coupon    $coupon    Đối tượng coupon.
+	 * @param WC_Discounts $discounts Đối tượng tính giảm giá.
+	 * @return bool
+	 * @throws Exception Khi không đủ điều kiện áp dụng mã.
+	 */
+	public static function validate_promo_coupon( $valid, $coupon, $discounts = null ) {
+		if ( ! $valid || ! $coupon instanceof WC_Coupon ) {
+			return $valid;
+		}
+		if ( 'typeenumberone' !== strtolower( $coupon->get_code() ) ) {
+			return $valid;
+		}
+
+		$cart = ( function_exists( 'WC' ) && WC()->cart ) ? WC()->cart : null;
+		if ( $cart && ! $cart->is_empty() ) {
+			$info = self::inspect_cart_bundle( $cart );
+			if ( $info['is_bundle'] ) {
+				throw new Exception( 'Mã TYPEENUMBERONE không áp dụng cho đơn hàng Bundle (combo Kit + Switch + Keycap).' );
+			}
+			$sub = (float) $cart->get_subtotal();
+			if ( $sub <= 1000000.0 ) {
+				throw new Exception( 'Mã TYPEENUMBERONE chỉ áp dụng cho đơn hàng có tổng tiền trên 1.000.000₫.' );
+			}
+		}
+
+		return $valid;
+	}
+
+	/**
+	 * Lấy danh sách các mã giảm giá có thể áp dụng được cho giỏ hàng hiện tại.
+	 *
+	 * @param WC_Cart|null $cart Giỏ hàng.
+	 * @return array<int, array{code:string,label:string,desc:string,applied:bool}>
+	 */
+	public static function get_available_coupons_for_cart( $cart = null ) {
+		if ( ! $cart && function_exists( 'WC' ) ) {
+			$cart = WC()->cart;
+		}
+		if ( ! $cart || $cart->is_empty() || ! function_exists( 'wc_coupons_enabled' ) || ! wc_coupons_enabled() ) {
+			return array();
+		}
+
+		$codes   = array();
+		$db_list = get_posts(
+			array(
+				'post_type'      => 'shop_coupon',
+				'post_status'    => 'publish',
+				'posts_per_page' => 20,
+				'orderby'        => 'ID',
+				'order'          => 'ASC',
+			)
+		);
+		foreach ( $db_list as $post ) {
+			$c = strtoupper( trim( (string) $post->post_title ) );
+			if ( '' !== $c ) {
+				$codes[ $c ] = true;
+			}
+		}
+
+		// Đảm bảo 2 mã chuẩn của TYPEE luôn có mặt kể cả khi DB chưa tạo sẵn.
+		$codes['TYPEENEW10']     = true;
+		$codes['TYPEENUMBERONE'] = true;
+
+		$applied   = array_map( 'strtolower', (array) $cart->get_applied_coupons() );
+		$discounts = new WC_Discounts( $cart );
+		$available = array();
+
+		foreach ( array_keys( $codes ) as $code ) {
+			$coupon = new WC_Coupon( $code );
+			if ( ! $coupon->get_id() && ! $coupon->get_amount() ) {
+				continue;
+			}
+			$valid = $discounts->is_coupon_valid( $coupon );
+			if ( is_wp_error( $valid ) ) {
+				continue;
+			}
+
+			$norm  = strtolower( $coupon->get_code() );
+			$dtype = $coupon->get_discount_type();
+			$amt   = (float) $coupon->get_amount();
+			if ( 'typeenew10' === $norm ) {
+				$label = 'Giảm 10% (tối đa 100K)';
+			} elseif ( 'typeenumberone' === $norm ) {
+				$label = 'Giảm 5% (đơn > 1tr)';
+			} elseif ( 'percent' === $dtype ) {
+				$label = sprintf( 'Giảm %s%%', rtrim( rtrim( number_format( $amt, 2, '.', '' ), '0' ), '.' ) );
+			} else {
+				$label = sprintf( 'Giảm %s', wp_strip_all_tags( wc_price( $amt ) ) );
+			}
+
+			$available[] = array(
+				'code'    => strtoupper( $coupon->get_code() ),
+				'label'   => $label,
+				'desc'    => (string) $coupon->get_description(),
+				'applied' => in_array( $norm, $applied, true ),
+			);
+		}
+
+		return $available;
 	}
 
 	/**
@@ -551,7 +714,7 @@ class TYPEE_Checkout_Service {
 	 * @return float
 	 */
 	public static function cap_typeenew10_discount( $discount, $discounting_amount, $cart_item, $single, $coupon ) {
-		if ( ! $coupon instanceof WC_Coupon || 'typeeenew10' !== strtolower( $coupon->get_code() ) ) {
+		if ( ! $coupon instanceof WC_Coupon || 'typeenew10' !== strtolower( $coupon->get_code() ) ) {
 			return $discount;
 		}
 		$max_cap = 100000.0;

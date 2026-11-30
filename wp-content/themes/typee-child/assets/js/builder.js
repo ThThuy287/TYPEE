@@ -616,7 +616,9 @@
 	function builds() { return store.get('typee_builds'); }
 	function toast(msg) { var t = $q('[data-b-toast]'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 4000); }
 	function saveBuild(asNew, name, note) {
-		var list = builds(), t = totals(), now = new Date().toISOString();
+		var list = builds();
+		if (!Array.isArray(list)) { list = []; }
+		var t = totals(), now = new Date().toISOString();
 		var entry = { id: asNew || !state.buildId ? newId() : state.buildId, name: name, note: note || '', state: snapshot(), total: t.total, subtotal: t.sub, created: now, updated: now,
 			parts: { kit: kitItem() ? kitItem().name : '', sw: swItem() ? swItem().name : '', keycap: kcItem() ? kcItem().name : '' }, layout: kitLayout() };
 		var idx = -1;
@@ -691,7 +693,11 @@
 			(navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Đã sao chép link chia sẻ bản build.'); }, function () { window.prompt('Sao chép link chia sẻ:', url); });
 		}
 		else if (t.hasAttribute('data-b-save-over')) { if (ui.loaded) { saveBuild(false, ui.loaded.name, ui.loaded.note); } }
-		else if (t.hasAttribute('data-b-save-new')) { window.TYPEE_UI.open(document.getElementById('b-save-modal'), t); document.getElementById('b-save-modal').setAttribute('data-new', '1'); }
+		else if (t.hasAttribute('data-b-save-new')) {
+			var saveModal = document.getElementById('b-save-modal');
+			saveModal.setAttribute('data-new', '1');
+			window.TYPEE_UI.open(saveModal, t);
+		}
 	});
 	root.addEventListener('change', function (e) {
 		var sel = e.target.closest('[data-var]');
@@ -707,19 +713,26 @@
 	var sTimer;
 	$q('[data-b-search]').addEventListener('input', function () { var el = this; clearTimeout(sTimer); sTimer = setTimeout(function () { ui.search = el.value; ui.shown = PAGE; renderList(); }, 200); });
 	var form = document.querySelector('[data-b-save-form]'), modal = document.getElementById('b-save-modal');
-	$(modal).on('typee:open', function () { form.name.value = ui.loaded ? ui.loaded.name + (modal.getAttribute('data-new') ? ' (bản sao)' : '') : ''; form.note.value = ui.loaded ? ui.loaded.note : ''; });
+	$(modal).on('typee:open', function () {
+		var isCopy = modal.getAttribute('data-new') === '1' && ui.loaded;
+		form.name.value = isCopy ? ui.loaded.name + ' (bản sao)' : '';
+		form.note.value = isCopy ? ui.loaded.note : '';
+	});
 	form.addEventListener('submit', function (e) {
 		e.preventDefault();
 		if (!form.name.value.trim()) { form.name.focus(); return; }
-		saveBuild(modal.getAttribute('data-new') === '1' || !ui.loaded, form.name.value.trim(), form.note.value.trim());
+		// Modal luôn tạo bản build mới; lưu đè chỉ xảy ra khi bấm nút "Lưu đè" trên banner.
+		saveBuild(true, form.name.value.trim(), form.note.value.trim());
 		modal.removeAttribute('data-new');
 		window.TYPEE_UI.close();
 	});
 
-	/* ---------- Khởi tạo: ?build_id= (màn 08) › ?b= (link chia sẻ) › bản nháp ---------- */
+	/* ---------- Khởi tạo: ?new=1 › ?build_id= (màn 08) › ?b= (link chia sẻ) › bản nháp ---------- */
 	var params = new URLSearchParams(window.location.search);
-	var bid = params.get('build_id'), shared = params.get('b');
-	if (bid) {
+	var bid = params.get('build_id'), shared = params.get('b'), isNew = params.get('new') === '1';
+	if (isNew) {
+		try { localStorage.removeItem('typee_builder_draft'); } catch (e) {}
+	} else if (bid) {
 		var found = builds().filter(function (b) { return b.id === bid; })[0];
 		if (found) { apply(found.state); state.buildId = found.id; ui.loaded = found; state.step = STEPS.length; }
 		else { setTimeout(function () { toast('Không tìm thấy bản build #' + bid + ' trên trình duyệt này.'); }, 300); }

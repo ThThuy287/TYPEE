@@ -35,8 +35,8 @@ function typee_single_gallery_items( $product ) {
 	$title = $product->get_name();
 	foreach ( $ids as $id ) {
 		$full  = wp_get_attachment_image_url( $id, 'full' );
-		$large = wp_get_attachment_image_url( $id, 'woocommerce_single' );
-		$thumb = wp_get_attachment_image_url( $id, 'woocommerce_gallery_thumbnail' );
+		$large = $full ? $full : wp_get_attachment_image_url( $id, 'large' );
+		$thumb = wp_get_attachment_image_url( $id, 'woocommerce_thumbnail' );
 		if ( ! $full && ! $large ) {
 			continue;
 		}

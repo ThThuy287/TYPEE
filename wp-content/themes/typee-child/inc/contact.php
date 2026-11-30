@@ -80,28 +80,63 @@ function typee_handle_contact_submit() {
 	$admin_email = get_option( 'admin_email' );
 
 	$mail_subject = sprintf( '[TYPEE Contact %s] %s - %s', $ticket_code, $topic_label, $full_name );
-	$mail_lines   = array(
-		'Yêu cầu liên hệ mới từ trang Liên hệ TYPEE Studio',
-		'--------------------------------------------------',
-		'Mã tiếp nhận: ' . $ticket_code,
-		'Họ và tên: ' . $full_name,
-		'Email: ' . $email,
-		'Số điện thoại: ' . $phone_raw,
-		'Chủ đề tư vấn: ' . $topic_label,
-		'Mã đơn hàng: ' . ( '' !== $order_code ? $order_code : 'Không cung cấp' ),
-		'Nhận cập nhật qua Zalo/SMS: ' . ( $zalo_notify ? 'Có' : 'Không' ),
-		'--------------------------------------------------',
-		'Nội dung chi tiết:',
-		$message,
-	);
+
+	ob_start();
+	?>
+	<p>Hệ thống vừa tiếp nhận một yêu cầu tư vấn mới từ trang <strong>Liên hệ TYPEE Studio</strong>.</p>
+	<h2 class="ty-order-heading">
+		Hồ sơ tiếp nhận <span class="ty-order-badge"><?php echo esc_html( $ticket_code ); ?></span>
+	</h2>
+	<table class="td font-family ty-order-table" cellspacing="0" cellpadding="10" style="width: 100%;" border="0">
+		<tbody>
+			<tr>
+				<th class="td text-align-left" style="width: 36%;">Họ và tên</th>
+				<td class="td text-align-left"><?php echo esc_html( $full_name ); ?></td>
+			</tr>
+			<tr>
+				<th class="td text-align-left">Email</th>
+				<td class="td text-align-left"><a href="mailto:<?php echo esc_attr( $email ); ?>"><?php echo esc_html( $email ); ?></a></td>
+			</tr>
+			<tr>
+				<th class="td text-align-left">Số điện thoại</th>
+				<td class="td text-align-left"><?php echo esc_html( $phone_raw ); ?></td>
+			</tr>
+			<tr>
+				<th class="td text-align-left">Chủ đề tư vấn</th>
+				<td class="td text-align-left"><?php echo esc_html( $topic_label ); ?></td>
+			</tr>
+			<tr>
+				<th class="td text-align-left">Mã đơn hàng</th>
+				<td class="td text-align-left"><?php echo esc_html( '' !== $order_code ? $order_code : 'Không cung cấp' ); ?></td>
+			</tr>
+			<tr>
+				<th class="td text-align-left">Cập nhật Zalo/SMS</th>
+				<td class="td text-align-left"><?php echo $zalo_notify ? 'Có' : 'Không'; ?></td>
+			</tr>
+		</tbody>
+	</table>
+	<div class="ty-note-box">
+		<strong>Nội dung chi tiết:</strong><br />
+		<?php echo nl2br( esc_html( $message ) ); ?>
+	</div>
+	<?php
+	$mail_body = ob_get_clean();
+
+	if ( function_exists( 'WC' ) && WC()->mailer() ) {
+		$mailer       = WC()->mailer();
+		$wrapped_html = $mailer->wrap_message( 'Yêu cầu liên hệ mới · ' . $ticket_code, $mail_body );
+		$email_helper = new WC_Email();
+		$mail_body    = $email_helper->style_inline( $wrapped_html );
+	}
+
 	$mail_headers = array(
-		'Content-Type: text/plain; charset=UTF-8',
+		'Content-Type: text/html; charset=UTF-8',
 		sprintf( 'Reply-To: %s <%s>', $full_name, $email ),
 	);
 
 	// Gửi email tới quản trị viên (không chặn phản hồi thành công nếu môi trường local chưa cấu hình SMTP).
 	if ( $admin_email && is_email( $admin_email ) ) {
-		@wp_mail( $admin_email, $mail_subject, implode( "\n", $mail_lines ), $mail_headers ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		@wp_mail( $admin_email, $mail_subject, $mail_body, $mail_headers ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 	}
 
 	wp_send_json_success(

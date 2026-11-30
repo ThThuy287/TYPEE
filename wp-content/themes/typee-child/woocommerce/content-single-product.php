@@ -225,20 +225,23 @@ do_action( 'woocommerce_before_single_product' );
 							</button>
 						</div>
 
-						<div class="ty-pdp-stage__bottom">
-							<?php if ( '' !== $url_360 ) : ?>
+						<?php if ( count( $gallery ) > 1 ) : ?>
+							<button type="button" class="ty-pdp-stage__nav ty-pdp-stage__nav--prev" data-pdp-prev aria-label="Ảnh trước">
+								<?php typee_the_icon( 'chevron_left', 22 ); ?>
+							</button>
+							<button type="button" class="ty-pdp-stage__nav ty-pdp-stage__nav--next" data-pdp-next aria-label="Ảnh kế tiếp">
+								<?php typee_the_icon( 'chevron_right', 22 ); ?>
+							</button>
+						<?php endif; ?>
+
+						<?php if ( '' !== $url_360 ) : ?>
+							<div class="ty-pdp-stage__bottom">
 								<a class="ty-pdp-stage__pill" href="<?php echo esc_url( $url_360 ); ?>" target="_blank" rel="noopener">
 									<?php typee_the_icon( 'deployed_code', 13 ); ?>
 									<span>Ảnh 3D 360°</span>
 								</a>
-							<?php else : ?>
-								<span></span>
-							<?php endif; ?>
-							<button type="button" class="ty-pdp-stage__pill ty-pdp-stage__pill--zoom" data-pdp-zoom aria-label="Phóng to ảnh sản phẩm">
-								<?php typee_the_icon( 'search', 13 ); ?>
-								<span>Click để phóng to</span>
-							</button>
-						</div>
+							</div>
+						<?php endif; ?>
 					</div>
 
 					<?php if ( count( $gallery ) > 1 ) : ?>

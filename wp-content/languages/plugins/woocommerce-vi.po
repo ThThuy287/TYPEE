@@ -4494,7 +4494,7 @@ msgstr "Cc(s)"
 #: includes/emails/class-wc-email-new-order.php:201
 #: templates/emails/block/admin-new-order.php:45
 msgid "Congratulations on the sale!"
-msgstr "Chúc mừng bạn đã bán được hàng!"
+msgstr ""
 
 #: includes/emails/class-wc-email-new-order.php:90
 msgid "New order: #{order_number}"

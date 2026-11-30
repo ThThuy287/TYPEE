@@ -31,7 +31,7 @@ $rma_url     = function_exists( 'typee_url' ) ? typee_url( 'rma_new' ) : home_ur
 			</div>
 
 			<div class="typee-account-builds-head__actions">
-				<a class="ty-btn ty-btn--primary" href="<?php echo esc_url( $builder_url ); ?>">
+				<a class="ty-btn ty-btn--primary" href="<?php echo esc_url( add_query_arg( 'new', '1', $builder_url ) ); ?>">
 					<?php typee_the_icon( 'build_circle', 18 ); ?>
 					<span>Tạo bản build mới</span>
 				</a>

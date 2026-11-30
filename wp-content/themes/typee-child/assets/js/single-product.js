@@ -105,6 +105,11 @@
 		t.addEventListener('click', function () { activateThumb(i); });
 	});
 
+	var prevBtn = root.querySelector('[data-pdp-prev]');
+	var nextBtn = root.querySelector('[data-pdp-next]');
+	if (prevBtn) { prevBtn.addEventListener('click', function () { activateThumb(currentIndex - 1); }); }
+	if (nextBtn) { nextBtn.addEventListener('click', function () { activateThumb(currentIndex + 1); }); }
+
 	var lightbox = document.getElementById('ty-pdp-lightbox');
 	var lbImg = lightbox ? lightbox.querySelector('[data-lb-img]') : null;
 	var lbCaption = lightbox ? lightbox.querySelector('[data-lb-caption]') : null;
@@ -321,8 +326,9 @@
 				if (stockText) { stockText.textContent = stockTextFor(v); }
 			}
 			if (skuEl && v.sku) { skuEl.textContent = v.sku; }
-			if (v.image && v.image.src) {
-				setMainImage(v.image.src, v.image.full_src || v.image.src, v.image.alt || '');
+			if (v.image && (v.image.full_src || v.image.src)) {
+				var vFull = v.image.full_src || v.image.src;
+				setMainImage(vFull, vFull, v.image.alt || '');
 			}
 			if (qtyInput) {
 				if (v.max_qty !== '' && parseInt(v.max_qty, 10) > 0) { qtyInput.setAttribute('max', v.max_qty); }

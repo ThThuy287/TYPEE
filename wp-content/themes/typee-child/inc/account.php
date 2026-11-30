@@ -356,44 +356,11 @@ function typee_account_user_summary( $user_id = 0 ) {
 
 	// Số phiếu e-RMA đang hoạt động (CPT `typee_warranty`).
 	$rma_active = 0;
-	if ( post_type_exists( 'typee_warranty' ) ) {
-		$phone = (string) get_user_meta( $user_id, 'billing_phone', true );
-		$meta  = array(
-			'relation' => 'AND',
-			array(
-				'key'     => '_rma_status',
-				'value'   => array( 'completed', 'rejected' ),
-				'compare' => 'NOT IN',
-			),
-		);
-		$contact_or = array( 'relation' => 'OR' );
-		if ( ! empty( $user->user_email ) ) {
-			$contact_or[] = array(
-				'key'     => '_rma_contact',
-				'value'   => $user->user_email,
-				'compare' => 'LIKE',
-			);
-		}
-		if ( '' !== trim( $phone ) ) {
-			$contact_or[] = array(
-				'key'     => '_rma_contact',
-				'value'   => trim( $phone ),
-				'compare' => 'LIKE',
-			);
-		}
-		if ( count( $contact_or ) > 1 ) {
-			$meta[] = $contact_or;
-			$q      = new WP_Query(
-				array(
-					'post_type'      => 'typee_warranty',
-					'post_status'    => 'publish',
-					'posts_per_page' => -1,
-					'fields'         => 'ids',
-					'no_found_rows'  => true,
-					'meta_query'     => $meta, // phpcs:ignore WordPress.DB.SlowDBQuery
-				)
-			);
-			$rma_active = count( $q->posts );
+	if ( function_exists( 'typee_account_get_user_rma_tickets' ) ) {
+		foreach ( typee_account_get_user_rma_tickets( $user_id ) as $ticket ) {
+			if ( ! in_array( $ticket['status'], array( 'completed', 'rejected' ), true ) ) {
+				++$rma_active;
+			}
 		}
 	}
 
@@ -1244,12 +1211,156 @@ add_filter(
  * ============================================================================
  */
 
+/**
+ * Lấy danh sách phiếu bảo hành e-RMA của người dùng hiện tại (khớp tác giả hoặc email/SĐT liên hệ).
+ *
+ * @param int $user_id ID người dùng.
+ * @return array<int, array<string, mixed>>
+ */
+function typee_account_get_user_rma_tickets( $user_id = 0 ) {
+	static $cache = array();
+
+	$user_id = $user_id ? (int) $user_id : get_current_user_id();
+	if ( $user_id <= 0 || ! post_type_exists( 'typee_warranty' ) ) {
+		return array();
+	}
+	if ( isset( $cache[ $user_id ] ) ) {
+		return $cache[ $user_id ];
+	}
+
+	$user     = get_userdata( $user_id );
+	$post_ids = array();
+
+	// 1. Phiếu do chính tài khoản gửi khi đã đăng nhập.
+	$by_author = get_posts(
+		array(
+			'post_type'      => 'typee_warranty',
+			'post_status'    => 'publish',
+			'author'         => $user_id,
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+		)
+	);
+	if ( is_array( $by_author ) ) {
+		$post_ids = array_merge( $post_ids, $by_author );
+	}
+
+	// 2. Phiếu khớp email hoặc SĐT của tài khoản (kể cả khi gửi từ form tra cứu).
+	if ( $user ) {
+		$phone      = trim( (string) get_user_meta( $user_id, 'billing_phone', true ) );
+		$contact_or = array( 'relation' => 'OR' );
+		if ( ! empty( $user->user_email ) ) {
+			$contact_or[] = array(
+				'key'     => '_rma_contact',
+				'value'   => $user->user_email,
+				'compare' => 'LIKE',
+			);
+		}
+		if ( '' !== $phone ) {
+			$contact_or[] = array(
+				'key'     => '_rma_contact',
+				'value'   => $phone,
+				'compare' => 'LIKE',
+			);
+		}
+		if ( count( $contact_or ) > 1 ) {
+			$by_contact = get_posts(
+				array(
+					'post_type'      => 'typee_warranty',
+					'post_status'    => 'publish',
+					'posts_per_page' => -1,
+					'fields'         => 'ids',
+					'no_found_rows'  => true,
+					'meta_query'     => array( $contact_or ), // phpcs:ignore WordPress.DB.SlowDBQuery
+				)
+			);
+			if ( is_array( $by_contact ) ) {
+				$post_ids = array_merge( $post_ids, $by_contact );
+			}
+		}
+	}
+
+	$post_ids = array_values( array_unique( array_filter( array_map( 'absint', $post_ids ) ) ) );
+	if ( empty( $post_ids ) ) {
+		$cache[ $user_id ] = array();
+		return array();
+	}
+
+	$posts = get_posts(
+		array(
+			'post_type'      => 'typee_warranty',
+			'post_status'    => 'publish',
+			'post__in'       => $post_ids,
+			'posts_per_page' => -1,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		)
+	);
+
+	$statuses = function_exists( 'typee_warranty_statuses' ) ? typee_warranty_statuses() : array(
+		'pending'    => array( 'label' => 'Đã tiếp nhận', 'tone' => 'warning' ),
+		'inspecting' => array( 'label' => 'Đang kiểm định KCS', 'tone' => 'info' ),
+		'repairing'  => array( 'label' => 'Đang sửa chữa / Đổi mới', 'tone' => 'accent' ),
+		'completed'  => array( 'label' => 'Hoàn tất & Đã trả hàng', 'tone' => 'success' ),
+		'rejected'   => array( 'label' => 'Từ chối bảo hành', 'tone' => 'danger' ),
+	);
+
+	$step_map = array(
+		'pending'    => 1,
+		'inspecting' => 2,
+		'repairing'  => 3,
+		'completed'  => 4,
+		'rejected'   => 0,
+	);
+
+	$tickets = array();
+	foreach ( $posts as $rp ) {
+		$st_key  = (string) get_post_meta( $rp->ID, '_rma_status', true );
+		if ( ! isset( $statuses[ $st_key ] ) ) {
+			$st_key = 'pending';
+		}
+		$st_meta = $statuses[ $st_key ];
+		$oid     = absint( get_post_meta( $rp->ID, '_rma_order_id', true ) );
+		$code    = (string) get_post_meta( $rp->ID, '_rma_code', true );
+
+		$tickets[] = array(
+			'id'           => (int) $rp->ID,
+			'code'         => '' !== $code ? $code : 'RMA-' . $rp->ID,
+			'order_id'     => $oid,
+			'order_code'   => $oid ? '#TY-' . $oid : '',
+			'product_name' => (string) get_post_meta( $rp->ID, '_rma_product_name', true ),
+			'issue_type'   => (string) get_post_meta( $rp->ID, '_rma_issue_type', true ),
+			'description'  => trim( wp_strip_all_tags( (string) $rp->post_content ) ),
+			'status'       => $st_key,
+			'status_label' => $st_meta['label'],
+			'status_tone'  => $st_meta['tone'],
+			'step'         => isset( $step_map[ $st_key ] ) ? $step_map[ $st_key ] : 1,
+			'admin_note'   => trim( (string) get_post_meta( $rp->ID, '_rma_admin_note', true ) ),
+			'created_at'   => get_the_date( 'H:i • d/m/Y', $rp ),
+		);
+	}
+
+	$cache[ $user_id ] = $tickets;
+	return $tickets;
+}
+
 add_action(
 	'woocommerce_account_saved-builds_endpoint',
 	function () {
 		if ( function_exists( 'wc_get_template' ) ) {
 			wc_get_template( 'myaccount/saved-builds.php' );
 			do_action( 'typee_rendered_saved_builds' );
+		}
+	},
+	10
+);
+
+add_action(
+	'woocommerce_account_rma-tickets_endpoint',
+	function () {
+		if ( function_exists( 'wc_get_template' ) ) {
+			wc_get_template( 'myaccount/rma-tickets.php' );
 		}
 	},
 	10

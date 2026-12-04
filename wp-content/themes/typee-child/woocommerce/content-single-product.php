@@ -178,7 +178,7 @@ do_action( 'woocommerce_before_single_product' );
 					<span class="ty-pdp-chip ty-pdp-chip--best"><?php typee_the_icon( 'verified', 13 ); ?> BEST SELLER</span>
 				<?php endif; ?>
 				<?php if ( ! $is_out ) : ?>
-					<span class="ty-pdp-chip ty-pdp-chip--stock"><?php typee_the_icon( 'location_on', 13 ); ?> Sẵn hàng tại HN &amp; HCM (Hỏa tốc 2h)</span>
+					<span class="ty-pdp-chip ty-pdp-chip--stock"><?php typee_the_icon( 'location_on', 13 ); ?> Sẵn hàng tại HCM &amp; Đồng Nai (Hỏa tốc 2h)</span>
 				<?php else : ?>
 					<span class="ty-pdp-chip ty-pdp-chip--out"><?php typee_the_icon( 'warning', 13 ); ?> Tạm hết hàng</span>
 				<?php endif; ?>

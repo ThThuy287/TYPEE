@@ -1,6 +1,6 @@
 /**
- * TYPEE Custom Builder – 3 Bước Tinh Gọn + Studio 3D Exploded Preview (tĩnh, tách lớp).
- * Bước: 01 Khung Kit → 02 Switch cơ học → 03 Keycap Profile (tổng kết & đặt hàng ở cột phải).
+ * TYPEE Custom Builder – 4 Bước (Kit → Switch → Keycap → Kiểm tra) + Studio 3D Exploded Preview (tĩnh, tách lớp).
+ * Bước: 01 Khung Kit → 02 Switch cơ học → 03 Keycap Profile → 04 Kiểm tra & Hoàn tất.
  * - Dữ liệu linh kiện: JSON do PHP sinh từ WooCommerce (#typee-builder-data)
  * - Tương thích: kiểm tra tức thì phía client + xác nhận bằng API typee-core /typee/v1/validate
  * - Preview 3D tách lớp tĩnh: tự cập nhật tên linh kiện & màu sắc mỗi khi khách tích chọn Kit / Switch / Keycap.
@@ -18,7 +18,8 @@
 	var STEPS = [
 		{ key: 'kit', title: 'Chọn Khung Kit', desc: 'Khung Kit quyết định layout, mạch PCB và kiểu mount. Các bước sau sẽ được kiểm tra tương thích theo Kit bạn chọn.' },
 		{ key: 'switch', title: 'Chọn Switch cơ học', desc: 'Switch không khớp chân với mạch của Kit sẽ bị khóa. Số gói được tự tính theo layout.' },
-		{ key: 'keycap', title: 'Chọn bộ Keycap', desc: 'Hệ thống cảnh báo nếu bộ keycap có thể thiếu phím cho layout của Kit.' }
+		{ key: 'keycap', title: 'Chọn bộ Keycap', desc: 'Hệ thống chặn bộ keycap thiếu phím và cảnh báo nếu có thể thiếu phím cho layout của Kit.' },
+		{ key: 'review', title: 'Kiểm tra & Hoàn tất', desc: 'Đối chiếu toàn bộ linh kiện, thông số tương thích EAV và ưu đãi Custom Bundle -5% trước khi thêm trọn bộ vào giỏ hàng.' }
 	];
 
 	var state = { step: 1, kit: null, kitVar: null, sw: null, swVar: null, packs: 0, keycap: null, keycapVar: null, buildId: '' };
@@ -42,18 +43,34 @@
 	function newId() { return 'TYP-' + Date.now().toString(36).toUpperCase().slice(-5) + Math.random().toString(36).slice(2, 4).toUpperCase(); }
 
 	/* ---------- Tương thích phía client (đồng bộ với TYPEE_Rule_Engine) ---------- */
-	function switchBlocked(sw) {
+	function pinBlocked(pin) {
 		var k = kitItem();
-		if (!k || !sw) { return ''; }
-		var kit3 = has(k.specs.pcb, '3-pin'), pin = sw.specs.pin || '';
-		if (kit3 && has(pin, '5-pin') && !has(pin, '3-pin')) { return 'Mạch Kit 3-pin không cắm vừa switch 5-pin'; }
-		return '';
+		return !!(k && has(k.specs.pcb, '3-pin') && has(pin, '5-pin') && !has(pin, '3-pin'));
+	}
+	// Số chân pin của switch nằm ở biến thể (so-chan-pin); cha thường để trống.
+	function varPin(sw, v) { return (v && v.pin) || sw.specs.pin || ''; }
+	function switchBlocked(sw, vid) {
+		if (!kitItem() || !sw) { return ''; }
+		var msg = 'Mạch Kit 3-pin không cắm vừa switch 5-pin';
+		if (vid) { return pinBlocked(varPin(sw, byId(sw.vars, vid))) ? msg : ''; }
+		if (sw.vars && sw.vars.length) {
+			return sw.vars.every(function (v) { return pinBlocked(varPin(sw, v)); }) ? msg : '';
+		}
+		return pinBlocked(sw.specs.pin || '') ? msg : '';
+	}
+	function keycapBlocked(kc) {
+		var l = kitLayout().toLowerCase(), sl = kc ? String(kc.specs.supported_layout || '').toLowerCase() : '';
+		if (!kc || !l || !sl) { return ''; }
+		var needs = ['75%', 'tkl', '96%', '98%', 'fullsize', 'alice'].indexOf(l) > -1;
+		var compact = has(sl, '60%') || has(sl, '65%');
+		var covers = ['full', 'all', '130', '135', '140', 'tkl', '75%', '96%', '98%', '104', '108', l].some(function (n) { return has(sl, n); });
+		return (needs && compact && !covers) ? 'Bộ keycap (' + kc.specs.supported_layout + ') không đủ phím cho layout ' + kitLayout() : '';
 	}
 	function keycapWarning(kc) {
-		var l = kitLayout();
-		if (!kc || !l) { return ''; }
-		var hard = ['65%', '75%', '96%', '98%'], sl = kc.specs.supported_layout || '';
-		if (hard.indexOf(l) > -1 && has(sl, '104') && !has(sl, '130') && !has(sl, 'full')) { return 'Có thể thiếu Shift 1.75u / Alt-Fn 1u cho layout ' + l; }
+		var l = kitLayout().toLowerCase();
+		if (!kc || !l || keycapBlocked(kc)) { return ''; }
+		var sl = String(kc.specs.supported_layout || '').toLowerCase();
+		if (['65%', '75%', '96%', '98%', 'alice'].indexOf(l) > -1 && has(sl, '104') && !has(sl, '130') && !has(sl, 'full')) { return 'Có thể thiếu Shift 1.75u / Alt-Fn 1u cho layout ' + kitLayout(); }
 		return '';
 	}
 
@@ -236,7 +253,7 @@
 
 	function itemCard(stepKey, it) {
 		var selected = (stepKey === 'kit' && state.kit === it.id) || (stepKey === 'switch' && state.sw === it.id) || (stepKey === 'keycap' && state.keycap === it.id);
-		var blocked = stepKey === 'switch' ? switchBlocked(it) : '';
+		var blocked = stepKey === 'switch' ? switchBlocked(it) : stepKey === 'keycap' ? keycapBlocked(it) : '';
 		var warn = stepKey === 'keycap' ? keycapWarning(it) : '';
 		var chips = Object.keys(it.specs).slice(0, 4).map(function (k) { return '<li>' + esc(it.specs[k]) + '</li>'; }).join('');
 		var price = it.vars.length > 1 ? 'Từ ' + money(it.price) : money(it.price);
@@ -246,7 +263,8 @@
 			var cur = stepKey === 'kit' ? state.kitVar : stepKey === 'switch' ? state.swVar : state.keycapVar;
 			extra += '<label class="ty-bitem__varlabel">' + (stepKey === 'switch' ? 'Quy cách gói' : 'Phiên bản') +
 				'<select class="ty-select" data-var="' + stepKey + '">' + it.vars.map(function (v) {
-					return '<option value="' + v.id + '"' + (v.id === cur ? ' selected' : '') + (v.stock ? '' : ' disabled') + '>' + esc(v.label || ('#' + v.id)) + ' – ' + money(v.price) + (v.stock ? '' : ' (hết hàng)') + '</option>';
+					var vb = stepKey === 'switch' && pinBlocked(varPin(it, v));
+					return '<option value="' + v.id + '"' + (v.id === cur ? ' selected' : '') + (v.stock && !vb ? '' : ' disabled') + '>' + esc(v.label || ('#' + v.id)) + ' – ' + money(v.price) + (v.stock ? (vb ? ' (không tương thích)' : '') : ' (hết hàng)') + '</option>';
 				}).join('') + '</select></label>';
 		}
 		if (selected && stepKey === 'switch') {
@@ -268,13 +286,48 @@
 			'</div></div></article>';
 	}
 
+	function reviewHtml() {
+		var k = kitItem(), sw = swItem(), kc = kcItem(), t = totals();
+		var kv = varOf(k, state.kitVar), sv = varOf(sw, state.swVar), cv = varOf(kc, state.keycapVar);
+		function row(n, label, name, sub, price, step) {
+			return '<article class="ty-bitem' + (name ? ' is-selected' : '') + '"><div class="ty-bitem__body">' +
+				'<div class="ty-bitem__meta"><span class="ty-mono">' + n + ' · ' + label + '</span></div>' +
+				'<h3 class="ty-bitem__name">' + (name ? esc(name) : 'Chưa chọn') + '</h3>' + (sub ? '<p class="ty-help">' + esc(sub) + '</p>' : '') +
+				'<div class="ty-bitem__price">' + (name ? money(price) : '--') + '</div>' +
+				'<div class="ty-bitem__actions"><button type="button" class="ty-btn ty-btn--soft ty-bitem__btn" data-goto="' + step + '">' + (name ? 'Đổi linh kiện' : 'Chọn ngay') + '</button></div></div></article>';
+		}
+		var st = validation.status, note;
+		if (st === 'bad') { note = '<p class="ty-error">' + validation.errors.map(esc).join('<br>') + '</p>'; }
+		else if (st === 'warn') { note = '<p class="ty-help">' + validation.warnings.map(esc).join('<br>') + '</p>'; }
+		else if (st === 'ok') { note = '<p class="ty-help">✓ Tương thích hoàn hảo: chân switch, số lượng và layout keycap đều khớp.</p>'; }
+		else if (st === 'checking') { note = '<p class="ty-help">Đang kiểm tra tương thích…</p>'; }
+		else { note = '<p class="ty-help">Chọn đủ Kit, Switch và Keycap để hệ thống kiểm tra tương thích.</p>'; }
+		return row('01', 'KHUNG KIT', k ? k.name : '', kv ? kv.label : '', t.kit, 1) +
+			row('02', 'SWITCH × ' + state.packs + ' GÓI', sw ? sw.name : '', sw ? (sv && sv.label ? sv.label + ' · ' : '') + (state.packs * packSize()) + ' switch' : '', t.sw, 2) +
+			row('03', 'BỘ KEYCAP', kc ? kc.name : '', cv ? cv.label : (kc ? kc.specs.profile : ''), t.kc, 3) + note;
+	}
+
 	function renderList() {
 		var s = STEPS[state.step - 1], box = $q('[data-b-list]'), more = $q('[data-b-more]');
-		$q('[data-b-search]').hidden = false;
-		$q('[data-b-filters]').hidden = false;
+		var isReview = s.key === 'review';
+		$q('[data-b-search]').hidden = isReview;
+		$q('[data-b-filters]').hidden = isReview;
+		if (isReview) {
+			$q('[data-b-count]').textContent = 'Tổng kết BOM';
+			box.innerHTML = reviewHtml();
+			more.hidden = true;
+			return;
+		}
 		var items = listFor(s.key);
 		var selId = s.key === 'kit' ? state.kit : s.key === 'switch' ? state.sw : state.keycap;
-		items.sort(function (a, b) { return (b.id === selId) - (a.id === selId); });
+		if (ui.freeze && ui.order) {
+			// Đang chọn: giữ đúng thứ tự đang hiển thị để thẻ không nhảy chỗ.
+			var pos = function (id) { var i = ui.order.indexOf(id); return i < 0 ? 1e9 : i; };
+			items.sort(function (a, b) { return pos(a.id) - pos(b.id); });
+		} else {
+			items.sort(function (a, b) { return (b.id === selId) - (a.id === selId); });
+		}
+		ui.order = items.map(function (it) { return it.id; });
 		$q('[data-b-count]').textContent = items.length + ' linh kiện';
 		box.innerHTML = items.length ? items.slice(0, ui.shown).map(function (it) { return itemCard(s.key, it); }).join('')
 			: '<div class="ty-empty"><strong>Không có linh kiện phù hợp bộ lọc.</strong><button type="button" class="ty-btn ty-btn--soft" data-clear>Xóa bộ lọc</button></div>';
@@ -447,7 +500,7 @@
 			['Layout Kit', k ? (k.specs.layout || '—') : '—', ''],
 			['Mạch PCB', k ? (k.specs.pcb || '—') : '—', ''],
 			['Kiểu mount', k ? (k.specs.mount || '—') : '—', ''],
-			['Chân switch', sw ? (sw.specs.pin || '—') : '—', sw ? (switchBlocked(sw) ? 'bad' : 'ok') : ''],
+			['Chân switch', sw ? (varPin(sw, varOf(sw, state.swVar)) || '—') : '—', sw ? (switchBlocked(sw, state.swVar) ? 'bad' : 'ok') : ''],
 			['Số switch', sw && need ? have + ' / cần ≥ ' + need : (need ? 'cần ≥ ' + need : '—'), sw && need ? (have >= need ? 'ok' : 'bad') : ''],
 			['Layout keycap', kc ? (kc.specs.supported_layout || kc.specs.profile || '—') : '—', kc ? (keycapWarning(kc) ? 'warn' : 'ok') : '']
 		];
@@ -502,6 +555,7 @@
 		var st = validation.status;
 		box.setAttribute('data-state', st);
 		if (previewBox) { previewBox.setAttribute('data-compat-state', st); }
+		if (STEPS[state.step - 1].key === 'review') { renderList(); }
 		if (st === 'idle') { title.textContent = 'Chưa đủ linh kiện để kiểm tra'; msg.textContent = 'Chọn Kit và Switch – hệ thống sẽ kiểm tra chân pin, số switch và layout keycap.'; }
 		else if (st === 'checking') { title.textContent = 'Đang kiểm tra tương thích…'; msg.textContent = 'Đối chiếu thông số EAV với Rule Engine.'; }
 		else if (st === 'bad') { title.textContent = 'Cấu hình chưa tương thích'; msg.innerHTML = validation.errors.map(esc).join('<br>'); }
@@ -547,7 +601,7 @@
 	}
 
 	/* ---------- Chọn linh kiện ---------- */
-	function defaultVar(it) { if (!it || !it.vars.length) { return null; } for (var i = 0; i < it.vars.length; i++) { if (it.vars[i].stock) { return it.vars[i].id; } } return it.vars[0].id; }
+	function defaultVar(it, isSw) { if (!it || !it.vars.length) { return null; } for (var i = 0; i < it.vars.length; i++) { if (it.vars[i].stock && !(isSw && pinBlocked(varPin(it, it.vars[i])))) { return it.vars[i].id; } } return it.vars[0].id; }
 	function autoPacks() {
 		var need = minSwitches(), size = packSize();
 		state.packs = need ? Math.max(1, Math.ceil(need / size)) : 1;
@@ -556,17 +610,17 @@
 		var picked = null;
 		if (stepKey === 'kit') {
 			state.kit = id; state.kitVar = defaultVar(kitItem());
-			if (state.sw) { autoPacks(); }
+			if (state.sw) { var cs = swItem(); if (cs && cs.vars.length && switchBlocked(cs, state.swVar)) { state.swVar = defaultVar(cs, true) || state.swVar; } autoPacks(); }
 			picked = kitItem();
 			ui.photoFocus = 'kit';
 		}
 		if (stepKey === 'switch') {
 			var it = byId(CAT.switch, id);
 			state.sw = id;
-			state.swVar = defaultVar(it);
+			state.swVar = defaultVar(it, true);
 			if (it && it.vars.length && minSwitches()) {
 				var best = null;
-				it.vars.forEach(function (v) { if (v.stock && v.pack && (!best || Math.abs(v.pack - minSwitches()) < Math.abs(best.pack - minSwitches()))) { best = v; } });
+				it.vars.forEach(function (v) { if (v.stock && !pinBlocked(varPin(it, v)) && v.pack && (!best || Math.abs(v.pack - minSwitches()) < Math.abs(best.pack - minSwitches()))) { best = v; } });
 				if (best) { state.swVar = best.id; }
 			}
 			autoPacks();
@@ -578,6 +632,7 @@
 			picked = kcItem();
 			ui.photoFocus = 'keycap';
 		}
+		holdOrder();
 		render();
 		triggerMountAnim(stepKey);
 		if (picked) {
@@ -591,17 +646,32 @@
 		if (stepKey === 'kit') { state.kit = state.kitVar = null; }
 		if (stepKey === 'switch') { state.sw = state.swVar = null; state.packs = 0; }
 		if (stepKey === 'keycap') { state.keycap = state.keycapVar = null; }
-		render(); validate();
+		holdOrder(); render(); validate();
 	}
 	function go(step) {
 		state.step = Math.max(1, Math.min(STEPS.length, step));
 		var k = STEPS[state.step - 1].key;
 		if (k === 'kit' || k === 'switch' || k === 'keycap') { ui.photoFocus = k; }
 		ui.search = ''; ui.shown = PAGE; $q('[data-b-search]').value = '';
+		ui.freeze = false;
 		render();
-		var top = root.querySelector('.ty-builder__grid').getBoundingClientRect().top + window.scrollY - 80;
-		if (window.scrollY > top) { window.scrollTo({ top: top, behavior: 'smooth' }); }
+		var cat = root.querySelector('.ty-builder__catalog'); if (cat) { cat.scrollTop = 0; }
+		settle(function () {
+			var top = root.querySelector('.ty-builder__grid').getBoundingClientRect().top + window.scrollY - 80;
+			if (window.scrollY > top) { window.scrollTo({ top: top, behavior: 'smooth' }); }
+		});
 	}
+	// Giữ nguyên thứ tự danh sách khi đang chọn; chỉ đưa món đã chọn lên đầu sau khi người dùng ngừng bấm.
+	var settleTimer, settleFn;
+	function settle(fn) { clearTimeout(settleTimer); settleFn = fn; settleTimer = setTimeout(function () { var f = settleFn; settleFn = null; f(); }, 1200); }
+	function holdOrder() {
+		ui.freeze = true;
+		settle(function () {
+			ui.freeze = false; renderList();
+			var cat = root.querySelector('.ty-builder__catalog'); if (cat) { cat.scrollTo({ top: 0, behavior: 'smooth' }); }
+		});
+	}
+	root.addEventListener('pointerdown', function () { if (settleFn) { settle(settleFn); } }, true);
 
 	/* ---------- Lưu / nạp / chia sẻ (FR-05) ---------- */
 	function snapshot() { return { kit: state.kit, kitVar: state.kitVar, sw: state.sw, swVar: state.swVar, packs: state.packs, keycap: state.keycap, keycapVar: state.keycapVar }; }
@@ -625,6 +695,12 @@
 		list.forEach(function (b, i) { if (b.id === entry.id) { idx = i; } });
 		if (idx > -1) { entry.created = list[idx].created; list[idx] = entry; } else { list.unshift(entry); }
 		store.set('typee_builds', list);
+		var T = window.TYPEE || {};
+		if (T.currentUserId > 0 && T.accountNonce) {
+			var sfd = new URLSearchParams();
+			sfd.append('action', 'typee_account_sync_builds'); sfd.append('nonce', T.accountNonce); sfd.append('builds', JSON.stringify(list));
+			fetch(T.ajaxUrl, { method: 'POST', body: sfd, credentials: 'same-origin' }).catch(function () {});
+		}
 		state.buildId = entry.id; ui.loaded = entry;
 		render(); showLoaded();
 		toast(idx > -1 ? 'Đã lưu đè bản build #' + entry.id : 'Đã lưu bản build #' + entry.id);
@@ -644,26 +720,22 @@
 	}
 
 	/* ---------- Đặt hàng trọn bộ ---------- */
-	function addItem(productId, qty) {
-		var p = payload(), fd = new URLSearchParams();
-		fd.append('product_id', productId); fd.append('quantity', qty); fd.append('is_typee_builder', '1');
-		Object.keys(p).forEach(function (k) { fd.append(k, p[k]); });
-		return fetch(CFG.addToCart, { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' } })
-			.then(function (r) { return r.json(); })
-			.then(function (res) { if (!res || res.error) { throw new Error('add'); } return res; });
-	}
 	function order() {
 		var btn = $q('[data-b-order]'), t = totals();
 		if (!t.full) { toast('Cần chọn đủ Kit, Switch và Keycap.'); return; }
 		btn.disabled = true; btn.classList.add('is-loading');
-		var items = [[state.kitVar || state.kit, 1], [state.swVar || state.sw, state.packs], [state.keycapVar || state.keycap, 1]];
-		var last = null;
-		items.reduce(function (p, it) { return p.then(function () { return addItem(it[0], it[1]).then(function (r) { last = r; }); }); }, Promise.resolve())
-			.then(function () {
-				if (last && last.fragments) { $(document.body).trigger('added_to_cart', [last.fragments, last.cart_hash, $(btn)]); }
+		var p = payload(), fd = new URLSearchParams();
+		Object.keys(p).forEach(function (k) { fd.append(k, p[k]); });
+		fd.append('kit_variation_id', state.kitVar || 0); fd.append('keycap_variation_id', state.keycapVar || 0);
+		// 1 request duy nhất: server kiểm tra rồi thêm cả 3 dòng cùng mã gói, lỗi 1 dòng thì không thêm dòng nào.
+		fetch(CFG.bundleAddUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
+			.then(function (r) { return r.json(); })
+			.then(function (res) {
+				if (!res || !res.success) { throw new Error(res && res.data && res.data.message ? res.data.message : ''); }
+				if (res.data.fragments) { $(document.body).trigger('added_to_cart', [res.data.fragments, res.data.cart_hash, $(btn)]); }
 				if (window.TYPEE_CART && window.TYPEE_CART.open) { window.TYPEE_CART.open(); } else { window.location.href = CFG.cartUrl; }
 			})
-			.catch(function () { toast('Không thêm được trọn bộ vào giỏ – hệ thống đã chặn cấu hình chưa hợp lệ hoặc hết hàng.'); $(document.body).trigger('wc_fragment_refresh'); })
+			.catch(function (e) { toast(e.message || 'Không thêm được trọn bộ vào giỏ – hệ thống đã chặn cấu hình chưa hợp lệ hoặc hết hàng.'); $(document.body).trigger('wc_fragment_refresh'); })
 			.then(function () { btn.disabled = false; btn.classList.remove('is-loading'); });
 	}
 
@@ -706,6 +778,7 @@
 		if (k === 'kit') { state.kitVar = v; }
 		if (k === 'switch') { state.swVar = v; autoPacks(); }
 		if (k === 'keycap') { state.keycapVar = v; }
+		holdOrder();
 		render();
 		triggerMountAnim(k);
 		validate();
@@ -733,7 +806,7 @@
 	if (isNew) {
 		try { localStorage.removeItem('typee_builder_draft'); } catch (e) {}
 	} else if (bid) {
-		var found = builds().filter(function (b) { return b.id === bid; })[0];
+		var found = builds().concat(CFG.serverBuilds || []).filter(function (b) { return b.id === bid; })[0];
 		if (found) { apply(found.state); state.buildId = found.id; ui.loaded = found; state.step = STEPS.length; }
 		else { setTimeout(function () { toast('Không tìm thấy bản build #' + bid + ' trên trình duyệt này.'); }, 300); }
 	} else if (shared) {

@@ -80,7 +80,7 @@ add_action( 'wp_enqueue_scripts', function () {
 		typee_style( 'typee-guides', 'guides.css' );
 		wp_enqueue_script( 'typee-guides', TYPEE_CHILD_URI . '/assets/js/guides.js', array( 'typee-main' ), typee_asset_ver( 'js/guides.js' ), true );
 	}
-	if ( 'warranty' === typee_current_virtual() ) {
+	if ( in_array( typee_current_virtual(), array( 'warranty', 'terms', 'privacy' ), true ) ) {
 		typee_style( 'typee-warranty', 'warranty.css' );
 		wp_enqueue_script( 'typee-warranty', TYPEE_CHILD_URI . '/assets/js/warranty.js', array( 'typee-main' ), typee_asset_ver( 'js/warranty.js' ), true );
 	}
@@ -136,6 +136,9 @@ add_action( 'wp_enqueue_scripts', function () {
 			'singleCartNonce' => wp_create_nonce( 'typee_single_cart_nonce' ),
 			'searchNonce'     => wp_create_nonce( 'typee_search_nonce' ),
 			'trackingNonce'   => wp_create_nonce( 'typee_tracking_nonce' ),
+			'currentUserId'   => (int) get_current_user_id(),
+			'accountNonce'    => is_user_logged_in() ? wp_create_nonce( 'typee_account_ajax' ) : '',
+			'newsletterNonce' => wp_create_nonce( 'typee_newsletter_nonce' ),
 		)
 	);
 }, 20 );

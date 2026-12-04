@@ -67,7 +67,7 @@ $cats = get_terms(
 			<div class="ty-footer__col">
 				<h3 class="ty-footer__title">CHÍNH SÁCH &amp; KẾT NỐI</h3>
 				<ul class="ty-footer__policy">
-					<li><?php typee_the_icon( 'verified', 16 ); ?> Bảo hành 12 tháng Kit / 6 tháng PCB</li>
+					<li><?php typee_the_icon( 'verified', 16 ); ?> Bảo hành 12 tháng Kit & mạch PCB</li>
 					<li><?php typee_the_icon( 'autorenew', 14 ); ?> Đổi trả 7 ngày linh hoạt</li>
 					<li><?php typee_the_icon( 'local_shipping', 16 ); ?> Vận chuyển hoả tốc GHTK toàn quốc</li>
 				</ul>

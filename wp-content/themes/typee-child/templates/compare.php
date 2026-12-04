@@ -211,7 +211,7 @@ get_header();
 				</a>
 				<a class="ty-cmp__cta ty-cmp__cta--primary" href="<?php echo esc_url( typee_url( 'builder' ) ); ?>">
 					<?php typee_the_icon( 'build_circle', 18 ); ?>
-					<span>Mở Custom Keyboard Builder (6 bước)</span>
+					<span>Mở Custom Keyboard Builder (4 bước)</span>
 				</a>
 			</div>
 		</section>

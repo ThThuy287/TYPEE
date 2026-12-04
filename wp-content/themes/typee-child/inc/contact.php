@@ -152,3 +152,25 @@ function typee_handle_contact_submit() {
 }
 add_action( 'wp_ajax_typee_contact_submit', 'typee_handle_contact_submit' );
 add_action( 'wp_ajax_nopriv_typee_contact_submit', 'typee_handle_contact_submit' );
+
+/**
+ * Đăng ký nhận tin: lưu email duy nhất (chữ thường) vào option `typee_newsletter_subscribers`.
+ */
+function typee_handle_newsletter_subscribe() {
+	$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
+	if ( ! wp_verify_nonce( $nonce, 'typee_newsletter_nonce' ) ) {
+		wp_send_json_error( array( 'message' => 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang.' ), 403 );
+	}
+	$email = isset( $_POST['email'] ) ? strtolower( sanitize_email( wp_unslash( $_POST['email'] ) ) ) : '';
+	if ( ! is_email( $email ) ) {
+		wp_send_json_error( array( 'message' => 'Vui lòng nhập email hợp lệ.' ), 422 );
+	}
+	$list = (array) get_option( 'typee_newsletter_subscribers', array() );
+	if ( ! in_array( $email, $list, true ) ) {
+		$list[] = $email;
+		update_option( 'typee_newsletter_subscribers', $list, false );
+	}
+	wp_send_json_success( array( 'message' => 'Đăng ký thành công! Sử dụng mã TYPEENEW10 khi thanh toán để giảm 10% (tối đa 100.000₫).' ) );
+}
+add_action( 'wp_ajax_typee_newsletter_subscribe', 'typee_handle_newsletter_subscribe' );
+add_action( 'wp_ajax_nopriv_typee_newsletter_subscribe', 'typee_handle_newsletter_subscribe' );

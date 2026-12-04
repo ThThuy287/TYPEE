@@ -56,6 +56,79 @@ class TYPEE_Checkout_Service {
 		add_filter( 'woocommerce_get_shop_coupon_data', array( __CLASS__, 'provide_promo_coupon_fallback' ), 10, 2 );
 		add_filter( 'woocommerce_coupon_get_discount_amount', array( __CLASS__, 'cap_typeenew10_discount' ), 10, 5 );
 		add_filter( 'woocommerce_coupon_is_valid', array( __CLASS__, 'validate_promo_coupon' ), 10, 3 );
+
+		// 7. Bundle meta, chặn COD (Limited Edition / đơn giá trị cao), e-Invoice, giữ kho 15 phút.
+		add_filter( 'woocommerce_get_item_data', array( __CLASS__, 'show_bundle_item_data' ), 10, 2 );
+		add_action( 'woocommerce_checkout_create_order_line_item', array( __CLASS__, 'save_bundle_line_meta' ), 10, 3 );
+		add_filter( 'woocommerce_available_payment_gateways', array( __CLASS__, 'restrict_cod' ) );
+		add_action( 'woocommerce_checkout_order_processed', array( __CLASS__, 'hold_inventory_for_order' ), 10, 3 );
+		add_action( 'woocommerce_order_status_completed', array( __CLASS__, 'mark_einvoice_issued' ) );
+	}
+
+	/**
+	 * Hiển thị mã gói Custom Bundle trong giỏ/checkout.
+	 */
+	public static function show_bundle_item_data( $item_data, $cart_item ) {
+		if ( ! empty( $cart_item['typee_bundle_id'] ) ) {
+			$item_data[] = array(
+				'key'   => 'Gói lắp ráp',
+				'value' => 'Custom Bundle #' . esc_html( $cart_item['typee_bundle_id'] ),
+			);
+		}
+		return $item_data;
+	}
+
+	/**
+	 * Ghi mã gói Custom Bundle lên từng dòng sản phẩm của đơn (kho nhặt theo BOM Kit + Switch + Keycap).
+	 */
+	public static function save_bundle_line_meta( $item, $cart_item_key, $values ) {
+		if ( ! empty( $values['typee_bundle_id'] ) ) {
+			$item->add_meta_data( '_typee_bundle_id', sanitize_text_field( $values['typee_bundle_id'] ), true );
+			$item->add_meta_data( 'Gói lắp ráp', 'Custom Bundle #' . sanitize_text_field( $values['typee_bundle_id'] ), true );
+		}
+	}
+
+	/**
+	 * Ẩn COD khi giỏ có hàng Limited Edition hoặc tổng tiền >= 15.000.000₫ (giảm rủi ro boom hàng).
+	 */
+	public static function restrict_cod( $gateways ) {
+		if ( ! isset( $gateways['cod'] ) || ! function_exists( 'WC' ) || ! WC()->cart ) {
+			return $gateways;
+		}
+		$limited = false;
+		foreach ( WC()->cart->get_cart() as $item ) {
+			$pid = ! empty( $item['product_id'] ) ? $item['product_id'] : 0;
+			if ( $pid && 'yes' === get_post_meta( $pid, '_typee_limited_edition', true ) ) {
+				$limited = true;
+				break;
+			}
+		}
+		if ( $limited || (float) WC()->cart->get_subtotal() >= 15000000 ) {
+			unset( $gateways['cod'] );
+		}
+		return $gateways;
+	}
+
+	/**
+	 * Giữ kho 15 phút cho đơn thanh toán online; thiếu hàng do khách khác giữ → hủy đơn & báo lỗi (BT4 E10).
+	 */
+	public static function hold_inventory_for_order( $order_id, $posted_data, $order ) {
+		if ( ! class_exists( 'TYPEE_Addon_DB' ) || ! $order instanceof WC_Order || 'cod' === $order->get_payment_method() ) {
+			return;
+		}
+		$res = TYPEE_Addon_DB::attach_hold_to_order( $order_id );
+		if ( is_wp_error( $res ) ) {
+			$order->update_status( 'cancelled', 'Không giữ được kho: ' . $res->get_error_message() );
+			throw new Exception( esc_html( $res->get_error_message() ) );
+		}
+	}
+
+	public static function mark_einvoice_issued( $order_id ) {
+		$order = wc_get_order( $order_id );
+		if ( $order && 'pending_issue' === $order->get_meta( '_typee_einvoice_status' ) ) {
+			$order->update_meta_data( '_typee_einvoice_status', 'issued' );
+			$order->save();
+		}
 	}
 
 	/**
@@ -367,6 +440,7 @@ class TYPEE_Checkout_Service {
 			$order->update_meta_data( '_typee_vat_company', $company );
 			$order->update_meta_data( '_typee_vat_tax_code', $tax );
 			$order->update_meta_data( '_typee_vat_address', $v_addr );
+			$order->update_meta_data( '_typee_einvoice_status', 'pending_issue' );
 			if ( $company ) {
 				$order->set_billing_company( $company );
 			}
@@ -474,8 +548,7 @@ class TYPEE_Checkout_Service {
 			);
 		}
 
-		$found_cats    = array();
-		$bundle_sub    = 0.0;
+		$groups        = array(); // typee_bundle_id => cats + subtotal của các dòng thêm từ Custom Builder.
 		$has_bundle_it = false;
 
 		foreach ( $cart->get_cart() as $item ) {
@@ -483,7 +556,7 @@ class TYPEE_Checkout_Service {
 			if ( ! $prod instanceof WC_Product ) {
 				continue;
 			}
-			if ( ! empty( $item['is_typee_builder'] ) || 'bundle' === $prod->get_type() ) {
+			if ( 'bundle' === $prod->get_type() ) {
 				$has_bundle_it = true;
 			}
 			$pid   = $prod->get_parent_id() ? $prod->get_parent_id() : $prod->get_id();
@@ -494,16 +567,51 @@ class TYPEE_Checkout_Service {
 			if ( in_array( 'bundle', $slugs, true ) ) {
 				$has_bundle_it = true;
 			}
+			// Chỉ tính ưu đãi cho dòng thêm từ Custom Builder; mua lẻ ngoài Builder không được giảm.
+			if ( empty( $item['is_typee_builder'] ) ) {
+				continue;
+			}
+			$has_bundle_it = true;
+			$gid           = ! empty( $item['typee_bundle_id'] ) ? (string) $item['typee_bundle_id'] : '_legacy_builder';
 			foreach ( array( 'kit', 'switch', 'keycap' ) as $target ) {
 				if ( in_array( $target, $slugs, true ) ) {
-					$found_cats[ $target ] = true;
-					$bundle_sub           += (float) $item['line_subtotal'];
+					if ( ! isset( $groups[ $gid ] ) ) {
+						$groups[ $gid ] = array( 'cats' => array(), 'sub' => 0.0, 'item' => $item );
+					}
+					$groups[ $gid ]['cats'][ $target ] = true;
+					$groups[ $gid ]['sub']            += (float) $item['line_subtotal'];
 					break;
 				}
 			}
 		}
 
-		$is_custom_bundle = isset( $found_cats['kit'], $found_cats['switch'], $found_cats['keycap'] );
+		$bundle_sub       = 0.0;
+		$is_custom_bundle = false;
+		foreach ( $groups as $g ) {
+			if ( ! isset( $g['cats']['kit'], $g['cats']['switch'], $g['cats']['keycap'] ) ) {
+				continue;
+			}
+			$valid = true;
+			if ( class_exists( 'TYPEE_Rule_Engine' ) ) {
+				$it    = $g['item'];
+				$res   = TYPEE_Rule_Engine::validate_configuration(
+					(int) ( $it['kit_id'] ?? 0 ),
+					(int) ( $it['switch_id'] ?? 0 ),
+					(int) ( $it['keycap_id'] ?? 0 ),
+					(int) ( $it['switch_pack_qty'] ?? 0 ),
+					array(
+						'switch_variation_id' => (int) ( $it['switch_variation_id'] ?? 0 ),
+						'switches_per_pack'   => (int) ( $it['switches_per_pack'] ?? 0 ),
+					)
+				);
+				$valid = ! empty( $res['is_valid'] );
+			}
+			if ( $valid ) {
+				$bundle_sub      += $g['sub'];
+				$is_custom_bundle = true;
+			}
+		}
+
 		return array(
 			'is_bundle'  => ( $is_custom_bundle || $has_bundle_it ),
 			'bundle_sub' => $is_custom_bundle ? $bundle_sub : 0.0,

@@ -121,8 +121,8 @@ do_action( 'woocommerce_before_customer_login_form' );
 								<?php typee_the_icon( 'layers', 16 ); ?>
 							</span>
 							<div class="typee-auth-benefit__body">
-								<strong class="typee-auth-benefit__heading">Lưu cấu hình Custom Builder 6 bước</strong>
-								<p class="typee-auth-benefit__desc">Tự do phối kit, plate, switch, keycap và nạp lại cấu hình bất kỳ lúc nào để hoàn thiện hoặc chia sẻ công khai.</p>
+								<strong class="typee-auth-benefit__heading">Lưu cấu hình Custom Builder 4 bước</strong>
+								<p class="typee-auth-benefit__desc">Tự do phối kit, switch, keycap và nạp lại cấu hình bất kỳ lúc nào để hoàn thiện hoặc chia sẻ công khai.</p>
 							</div>
 						</li>
 

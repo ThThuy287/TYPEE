@@ -137,6 +137,9 @@ if ( ! class_exists( 'TYPEE_Gateway_VietQR' ) ) {
 
 			$qr = $this->get_qr_details( $order );
 			$order->update_meta_data( '_typee_vietqr_memo', $qr['memo'] );
+			if ( ! $order->get_meta( '_typee_hold_expires_at' ) ) {
+				$order->update_meta_data( '_typee_hold_expires_at', time() + 900 ); // Tự hủy & nhả kho sau 15 phút nếu chưa thanh toán.
+			}
 			$order->update_status( 'on-hold', sprintf( 'Chờ khách quét mã VietQR (%s - %s - Nội dung: %s).', $qr['bank_id'], $qr['account_no'], $qr['memo'] ) );
 			wc_reduce_stock_levels( $order_id );
 			if ( WC()->cart ) {
@@ -390,31 +393,63 @@ if ( ! class_exists( 'TYPEE_Gateway_MoMo' ) ) {
 		 * Callback xử lý kết quả trả về từ MoMo (hỗ trợ cả Sandbox Simulator & MoMo API thật).
 		 */
 		public function handle_callback_return() {
-			$raw_oid     = isset( $_GET['orderId'] ) ? sanitize_text_field( wp_unslash( $_GET['orderId'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+			$is_ipn = isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'];
+			if ( $is_ipn ) {
+				$json = json_decode( (string) file_get_contents( 'php://input' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+				$p    = is_array( $json ) ? $json : array();
+			} else {
+				$p = wp_unslash( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification
+			}
+			$raw = function ( $k ) use ( $p ) {
+				return isset( $p[ $k ] ) ? (string) $p[ $k ] : '';
+			};
+			$done = function () use ( $is_ipn ) {
+				if ( $is_ipn ) {
+					status_header( 204 );
+					exit;
+				}
+			};
+
+			$raw_oid     = sanitize_text_field( $raw( 'orderId' ) );
 			$parts       = explode( '_', $raw_oid );
 			$order_id    = absint( $parts[0] );
-			$result_code = isset( $_GET['resultCode'] ) ? sanitize_text_field( wp_unslash( $_GET['resultCode'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-			$trans_id    = isset( $_GET['transId'] ) ? sanitize_text_field( wp_unslash( $_GET['transId'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-			$mode        = isset( $_GET['mode'] ) ? sanitize_key( $_GET['mode'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+			$result_code = sanitize_text_field( $raw( 'resultCode' ) );
+			$trans_id    = sanitize_text_field( $raw( 'transId' ) );
+			$mode        = ( ! $is_ipn && 'sim' === $raw( 'mode' ) ) ? 'sim' : '';
 
 			$order = wc_get_order( $order_id );
-			if ( ! $order ) {
+			if ( ! $order || $order->get_payment_method() !== $this->id ) {
+				$done();
 				wp_safe_redirect( wc_get_checkout_url() );
 				exit;
 			}
 
-			// Xác thực chữ ký callback.
+			// Xác thực chữ ký + số tiền; không có chữ ký hợp lệ thì KHÔNG bao giờ ghi nhận thanh toán.
 			$verified = false;
 			if ( 'sim' === $mode ) {
-				$key      = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-				$sig      = isset( $_GET['signature'] ) ? sanitize_text_field( wp_unslash( $_GET['signature'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+				$key      = sanitize_text_field( $raw( 'key' ) );
+				$sig      = sanitize_text_field( $raw( 'signature' ) );
 				$expected = hash_hmac( 'sha256', $order_id . '|' . $result_code . '|' . $key, TYPEE_Payment_Gateways::internal_hmac_secret() );
-				$verified = ( $order->get_order_key() === $key && hash_equals( $expected, $sig ) );
-			} elseif ( $this->secret_key && $this->access_key ) {
-				$verified = true; // Môi trường MoMo redirect callback.
+				$verified = ( 'simulator' === $this->mode && $order->get_order_key() === $key && hash_equals( $expected, $sig ) );
+			} elseif ( 'api' === $this->mode && $this->secret_key && $this->access_key ) {
+				$raw_hash = 'accessKey=' . $this->access_key
+					. '&amount=' . $raw( 'amount' ) . '&extraData=' . $raw( 'extraData' ) . '&message=' . $raw( 'message' )
+					. '&orderId=' . $raw( 'orderId' ) . '&orderInfo=' . $raw( 'orderInfo' ) . '&orderType=' . $raw( 'orderType' )
+					. '&partnerCode=' . $raw( 'partnerCode' ) . '&payType=' . $raw( 'payType' ) . '&requestId=' . $raw( 'requestId' )
+					. '&responseTime=' . $raw( 'responseTime' ) . '&resultCode=' . $raw( 'resultCode' ) . '&transId=' . $raw( 'transId' );
+				$calc     = hash_hmac( 'sha256', $raw_hash, $this->secret_key );
+				$expected_amount = (string) max( 1000, (int) round( (float) $order->get_total() ) );
+				$verified = ( hash_equals( $calc, strtolower( $raw( 'signature' ) ) ) && $raw( 'amount' ) === $expected_amount );
 			}
 
 			if ( ! $verified ) {
+				if ( class_exists( 'TYPEE_Addon_DB' ) ) {
+					TYPEE_Addon_DB::log_payment_transaction( $order_id, $this->id, $trans_id, 0, 'INVALID_SIGNATURE', false, $p );
+				}
+				if ( $is_ipn ) {
+					status_header( 400 );
+					exit;
+				}
 				wc_add_notice( 'Chữ ký xác thực giao dịch MoMo không hợp lệ.', 'error' );
 				wp_safe_redirect( wc_get_checkout_url() );
 				exit;
@@ -422,9 +457,14 @@ if ( ! class_exists( 'TYPEE_Gateway_MoMo' ) ) {
 
 			if ( '0' === (string) $result_code ) {
 				if ( ! $order->is_paid() ) {
+					$late = class_exists( 'TYPEE_Addon_DB' ) ? TYPEE_Addon_DB::confirm_hold_for_order( $order_id ) : false;
+					if ( class_exists( 'TYPEE_Addon_DB' ) ) {
+						TYPEE_Addon_DB::log_payment_transaction( $order_id, $this->id, $trans_id, $order->get_total(), 'SUCCESS', $late, $p );
+					}
 					$order->payment_complete( $trans_id ? $trans_id : 'MOMO-' . time() );
 					$order->add_order_note( sprintf( 'Thanh toán Ví MoMo thành công. Mã giao dịch: %s.', $trans_id ? $trans_id : 'SANDBOX' ) );
 				}
+				$done();
 				if ( WC()->cart ) {
 					WC()->cart->empty_cart();
 				}
@@ -432,8 +472,14 @@ if ( ! class_exists( 'TYPEE_Gateway_MoMo' ) ) {
 				exit;
 			}
 
-			$order->update_status( 'pending', 'Khách hàng đã hủy giao dịch trên cổng Ví MoMo.' );
-			$order->save();
+			if ( ! $order->is_paid() ) {
+				if ( class_exists( 'TYPEE_Addon_DB' ) ) {
+					TYPEE_Addon_DB::log_payment_transaction( $order_id, $this->id, $trans_id, 0, 'FAILED_' . $result_code, false, $p );
+					TYPEE_Addon_DB::cancel_hold_for_order( $order_id );
+				}
+				$order->update_status( 'cancelled', 'Giao dịch Ví MoMo đã bị hủy hoặc thất bại.' );
+			}
+			$done();
 			wc_add_notice( 'Giao dịch Ví MoMo đã bị hủy. Bạn có thể chọn lại phương thức thanh toán khác.', 'notice' );
 			wp_safe_redirect( wc_get_checkout_url() );
 			exit;
@@ -648,18 +694,18 @@ if ( ! class_exists( 'TYPEE_Gateway_VNPay' ) ) {
 			$mode      = isset( $_GET['mode'] ) ? sanitize_key( $_GET['mode'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 
 			$order = wc_get_order( $order_id );
-			if ( ! $order ) {
+			if ( ! $order || $order->get_payment_method() !== $this->id ) {
 				wp_safe_redirect( wc_get_checkout_url() );
 				exit;
 			}
 
 			$verified = false;
-			if ( 'sim' === $mode ) {
+			if ( 'sim' === $mode && 'simulator' === $this->mode ) {
 				$key      = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 				$hash     = isset( $_GET['vnp_SecureHash'] ) ? sanitize_text_field( wp_unslash( $_GET['vnp_SecureHash'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 				$expected = hash_hmac( 'sha512', $order_id . '|' . $resp_code . '|' . $key, TYPEE_Payment_Gateways::internal_hmac_secret() );
 				$verified = ( $order->get_order_key() === $key && hash_equals( $expected, $hash ) );
-			} elseif ( $this->hash_secret ) {
+			} elseif ( 'api' === $this->mode && $this->hash_secret ) {
 				$vnp_params  = array();
 				$secure_hash = isset( $_GET['vnp_SecureHash'] ) ? sanitize_text_field( wp_unslash( $_GET['vnp_SecureHash'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 				foreach ( $_GET as $k => $v ) { // phpcs:ignore WordPress.Security.NonceVerification
@@ -676,9 +722,16 @@ if ( ! class_exists( 'TYPEE_Gateway_VNPay' ) ) {
 				}
 				$calc_hash = hash_hmac( 'sha512', $hashdata, $this->hash_secret );
 				$verified  = hash_equals( strtolower( $calc_hash ), strtolower( $secure_hash ) );
+				// Chữ ký đúng chưa đủ: số tiền VNPay trả về phải khớp tổng đơn (đơn vị x100).
+				$vnp_amount      = isset( $vnp_params['vnp_Amount'] ) ? (int) $vnp_params['vnp_Amount'] : 0;
+				$expected_amount = (int) round( (float) $order->get_total() ) * 100;
+				$verified        = $verified && ( $vnp_amount === $expected_amount );
 			}
 
 			if ( ! $verified ) {
+				if ( class_exists( 'TYPEE_Addon_DB' ) ) {
+					TYPEE_Addon_DB::log_payment_transaction( $order_id, $this->id, $trans_no, 0, 'INVALID_SIGNATURE', false, wp_json_encode( $_GET ) ); // phpcs:ignore WordPress.Security.NonceVerification
+				}
 				wc_add_notice( 'Chữ ký phản hồi từ cổng VNPay không hợp lệ.', 'error' );
 				wp_safe_redirect( wc_get_checkout_url() );
 				exit;
@@ -686,6 +739,10 @@ if ( ! class_exists( 'TYPEE_Gateway_VNPay' ) ) {
 
 			if ( '00' === $resp_code ) {
 				if ( ! $order->is_paid() ) {
+					$late = class_exists( 'TYPEE_Addon_DB' ) ? TYPEE_Addon_DB::confirm_hold_for_order( $order_id ) : false;
+					if ( class_exists( 'TYPEE_Addon_DB' ) ) {
+						TYPEE_Addon_DB::log_payment_transaction( $order_id, $this->id, $trans_no, $order->get_total(), 'SUCCESS', $late, wp_json_encode( $_GET ) ); // phpcs:ignore WordPress.Security.NonceVerification
+					}
 					$order->payment_complete( $trans_no ? $trans_no : 'VNP-' . time() );
 					$order->add_order_note( sprintf( 'Thanh toán VNPay thành công. Mã giao dịch: %s.', $trans_no ? $trans_no : 'SANDBOX' ) );
 				}
@@ -696,8 +753,13 @@ if ( ! class_exists( 'TYPEE_Gateway_VNPay' ) ) {
 				exit;
 			}
 
-			$order->update_status( 'pending', 'Giao dịch VNPay không thành công hoặc bị khách hủy (Mã: ' . $resp_code . ').' );
-			$order->save();
+			if ( ! $order->is_paid() ) {
+				if ( class_exists( 'TYPEE_Addon_DB' ) ) {
+					TYPEE_Addon_DB::log_payment_transaction( $order_id, $this->id, $trans_no, 0, 'FAILED_' . $resp_code, false, wp_json_encode( $_GET ) ); // phpcs:ignore WordPress.Security.NonceVerification
+					TYPEE_Addon_DB::cancel_hold_for_order( $order_id );
+				}
+				$order->update_status( 'cancelled', 'Giao dịch VNPay không thành công hoặc bị khách hủy (Mã: ' . $resp_code . ').' );
+			}
 			wc_add_notice( 'Giao dịch VNPay chưa hoàn tất (Mã phản hồi: ' . esc_html( $resp_code ) . '). Bạn có thể thử lại hoặc đổi phương thức thanh toán.', 'notice' );
 			wp_safe_redirect( wc_get_checkout_url() );
 			exit;

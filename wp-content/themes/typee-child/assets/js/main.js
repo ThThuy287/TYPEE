@@ -2,7 +2,7 @@
  * TYPEE Child – tương tác giao diện (không gọi API ghi dữ liệu).
  * - Đếm ngược Flash Sale theo ngày kết thúc khuyến mãi trong WooCommerce
  * - Yêu thích / So sánh: lưu tạm trong trình duyệt (localStorage) của từng người xem
- * - Form nhận tin: chỉ báo trạng thái khi chưa gắn backend
+ * - Form nhận tin: lưu email qua AJAX (typee_newsletter_subscribe)
  */
 (function ($) {
 	'use strict';
@@ -15,6 +15,18 @@
 			try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* bỏ qua */ }
 		}
 	};
+
+	/* Cách ly dữ liệu localStorage theo tài khoản: đổi/đăng xuất user thì xóa bản lưu của user cũ (khách → user vẫn được gộp). */
+	try {
+		var curUid = String((window.TYPEE && window.TYPEE.currentUserId) || 0);
+		var prevUid = window.localStorage.getItem('typee_owner_uid');
+		if (prevUid && prevUid !== '0' && prevUid !== curUid) {
+			window.localStorage.removeItem('typee_builds');
+			window.localStorage.removeItem('typee_wishlist');
+			window.localStorage.removeItem('typee_builder_draft');
+		}
+		window.localStorage.setItem('typee_owner_uid', curUid);
+	} catch (e) { /* bỏ qua */ }
 
 	/* ---------- Đếm ngược ---------- */
 	function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -167,7 +179,7 @@
 		next.focus(); next.click();
 	});
 
-	/* ---------- Form nhận tin (chưa có backend) ---------- */
+	/* ---------- Form nhận tin ---------- */
 	$(document).on('submit', '[data-typee-newsletter]', function (e) {
 		e.preventDefault();
 		var input = this.querySelector('input[type="email"]');
@@ -178,6 +190,13 @@
 			msg.textContent = 'Vui lòng nhập email hợp lệ.';
 			return;
 		}
-		msg.textContent = 'Tính năng đăng ký nhận tin sẽ sớm được mở. Cảm ơn bạn đã quan tâm!';
+		var fd = new URLSearchParams();
+		fd.append('action', 'typee_newsletter_subscribe');
+		fd.append('nonce', (window.TYPEE && window.TYPEE.newsletterNonce) || '');
+		fd.append('email', input.value);
+		fetch(window.TYPEE.ajaxUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
+			.then(function (r) { return r.json(); })
+			.then(function (res) { msg.textContent = (res && res.data && res.data.message) || 'Không thể đăng ký lúc này, vui lòng thử lại.'; if (res && res.success) { input.value = ''; } })
+			.catch(function () { msg.textContent = 'Không thể đăng ký lúc này, vui lòng thử lại.'; });
 	});
 })(jQuery);

@@ -80,7 +80,8 @@ add_action( 'manage_typee_warranty_posts_custom_column', function ( $column, $po
 		case 'rma_order':
 			$oid = (int) get_post_meta( $post_id, '_rma_order_id', true );
 			if ( $oid ) {
-				$edit_url = admin_url( 'post.php?post=' . $oid . '&action=edit' );
+				$ord_obj  = wc_get_order( $oid );
+				$edit_url = $ord_obj ? $ord_obj->get_edit_order_url() : admin_url( 'admin.php?page=wc-orders&action=edit&id=' . $oid );
 				printf( '<a href="%s"><strong>#TY-%d</strong></a>', esc_url( $edit_url ), $oid );
 			}
 			break;
@@ -244,12 +245,16 @@ function typee_tracking_calc_warranty( $order, $product = null ) {
 	$now      = time();
 	$status   = $order->get_status();
 	$invalid  = in_array( $status, array( 'cancelled', 'failed', 'refunded' ), true );
+	// Bảo hành chỉ kích hoạt khi đơn đã giao thành công (completed); đơn chưa thanh toán/chưa giao thì chưa có hiệu lực.
+	$completed = ( 'completed' === $status );
 
 	$days_left = (int) ceil( ( $exp_ts - $now ) / DAY_IN_SECONDS );
-	$is_active = ! $invalid && $days_left > 0;
+	$is_active = $completed && ! $invalid && $days_left > 0;
 
 	if ( $invalid ) {
 		$label = 'Không áp dụng (Đơn đã hủy)';
+	} elseif ( ! $completed ) {
+		$label = 'Chưa kích hoạt (Kích hoạt sau khi giao thành công)';
 	} elseif ( $is_active ) {
 		$label = sprintf( 'Còn bảo hành (%d ngày • đến %s)', $days_left, wp_date( 'd/m/Y', $exp_ts ) );
 	} else {
@@ -398,9 +403,10 @@ function typee_ajax_lookup_order() {
 		if ( $ord && ! typee_tracking_verify_order_contact( $ord, $contact ) ) {
 			wp_send_json_error( array( 'message' => 'Email hoặc Số điện thoại không khớp với phiếu bảo hành này.' ), 403 );
 		}
-		if ( $ord ) {
-			wp_send_json_success( typee_tracking_serialize_order( $ord ) );
+		if ( ! $ord ) {
+			wp_send_json_error( array( 'message' => 'Không tìm thấy đơn hàng gốc gắn với phiếu ' . $code_up . '.' ), 404 );
 		}
+		wp_send_json_success( typee_tracking_serialize_order( $ord ) );
 	}
 
 	// Tra cứu theo Mã đơn hàng WooCommerce.
@@ -443,8 +449,8 @@ function typee_ajax_submit_warranty() {
 	if ( ! typee_tracking_verify_order_contact( $order, $contact ) ) {
 		wp_send_json_error( array( 'message' => 'Email hoặc Số điện thoại không khớp với đơn hàng #' . $order_id . '.' ), 403 );
 	}
-	if ( in_array( $order->get_status(), array( 'cancelled', 'failed', 'refunded' ), true ) ) {
-		wp_send_json_error( array( 'message' => 'Đơn hàng đã hủy hoặc không hợp lệ nên không thể tạo yêu cầu bảo hành.' ), 400 );
+	if ( 'completed' !== $order->get_status() ) {
+		wp_send_json_error( array( 'message' => 'Chỉ đơn hàng đã giao thành công (Hoàn thành) mới được gửi yêu cầu bảo hành điện tử e-RMA.' ), 400 );
 	}
 
 	// Xác minh sản phẩm thuộc đơn hàng & còn hạn bảo hành.

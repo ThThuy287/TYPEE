@@ -1,7 +1,11 @@
 FROM wordpress:latest
 
-# Cài đặt và bật extension Redis cho PHP; rsync dùng khi khởi động container
-RUN pecl install redis && docker-php-ext-enable redis \
+# Cài extension Redis từ nguồn phpredis chính thức (tránh phụ thuộc kênh pecl.php.net); rsync dùng khi khởi động container
+RUN mkdir -p /usr/src/php/ext/redis \
+	&& curl -fsSL https://github.com/phpredis/phpredis/archive/refs/tags/6.1.0.tar.gz \
+	| tar xzf - -C /usr/src/php/ext/redis --strip-components=1 \
+	&& docker-php-ext-install -j"$(nproc)" redis \
+	&& rm -rf /usr/src/php/ext/redis \
 	&& apt-get update && apt-get install -y --no-install-recommends rsync \
 	&& rm -rf /var/lib/apt/lists/*
 

@@ -43,6 +43,22 @@ services:
       WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
       WORDPRESS_DB_NAME: ${MYSQL_DATABASE}
       WORDPRESS_DEBUG: "0"
+      # Redis + SMTP nằm trong wp-config của container: recreate container không làm mất cấu hình.
+      WORDPRESS_CONFIG_EXTRA: |
+        define( 'WP_REDIS_HOST', 'redis' );
+        define( 'WP_REDIS_PORT', 6379 );
+        if ( getenv( 'SMTP_PASS' ) ) {
+          define( 'WPMS_ON', true );
+          define( 'WPMS_MAILER', 'smtp' );
+          define( 'WPMS_SMTP_HOST', getenv( 'SMTP_HOST' ) ?: 'smtp.gmail.com' );
+          define( 'WPMS_SMTP_PORT', (int) ( getenv( 'SMTP_PORT' ) ?: 587 ) );
+          define( 'WPMS_SSL', getenv( 'SMTP_SSL' ) ?: 'tls' );
+          define( 'WPMS_SMTP_AUTH', true );
+          define( 'WPMS_SMTP_USER', getenv( 'SMTP_USER' ) ?: '' );
+          define( 'WPMS_SMTP_PASS', getenv( 'SMTP_PASS' ) );
+          define( 'WPMS_MAIL_FROM', getenv( 'SMTP_FROM' ) ?: ( getenv( 'SMTP_USER' ) ?: 'no-reply@typee.vn' ) );
+          define( 'WPMS_MAIL_FROM_NAME', getenv( 'SMTP_FROM_NAME' ) ?: 'TYPEE Studio' );
+        }
     volumes:
       # Chỉ nối những thư mục nhóm tự viết/sửa. Plugin & theme bên thứ ba nằm sẵn trong image (xem Dockerfile).
       - ./wp-content/themes/typee-child:/var/www/html/wp-content/themes/typee-child

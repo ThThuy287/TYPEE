@@ -94,8 +94,8 @@ function typee_url( $key ) {
 			'wishlist'     => function_exists( 'wc_get_account_endpoint_url' ) ? wc_get_account_endpoint_url( 'wishlist' ) : '',
 			'blog'         => home_url( '/modding-guides/' ),
 			'faq'          => home_url( '/modding-guides/' ),
-			'privacy'    => get_privacy_policy_url(),
-			'terms'      => function_exists( 'wc_terms_and_conditions_page_id' ) && wc_terms_and_conditions_page_id() ? get_permalink( wc_terms_and_conditions_page_id() ) : '',
+			'privacy'    => home_url( '/chinh-sach-bao-mat/' ),
+			'terms'      => home_url( '/dieu-khoan-dich-vu/' ),
 		);
 		$urls = apply_filters( 'typee_page_urls', $urls );
 	}
@@ -148,8 +148,8 @@ function typee_copy( $key ) {
 				'promo_suffix'  => ' giảm 10% tối đa 100K',
 				'hotline'       => '1900 8899',
 				'showroom'      => 'Showroom mở cửa 09:00 - 21:00',
-				'address_hn'    => '42 Triều Khúc, Thanh Xuân',
-				'address_hcm'   => '188 Nam Kỳ Khởi Nghĩa, Quận 3',
+				'address_hn'    => '18A Lê Thánh Tông, Hoàn Kiếm, Hà Nội',
+				'address_hcm'   => '188 Nam Kỳ Khởi Nghĩa, Quận 3, TP.HCM',
 				'hotline_note'  => '1900 8899 (Hỗ trợ 24/7)',
 				'brand_tagline' => 'CUSTOM STUDIO',
 			)
@@ -193,6 +193,8 @@ function typee_products_by_ids( $ids ) {
 
 function typee_bump_cache_ver() {
 	wp_cache_set( 'ver', (int) wp_cache_get( 'ver', 'typee' ) + 1, 'typee' );
+	wp_cache_set( 'ver', (int) wp_cache_get( 'ver', 'typee_compare' ) + 1, 'typee_compare' );
+	wp_cache_set( 'ver', (int) wp_cache_get( 'ver', 'typee_builder' ) + 1, 'typee_builder' );
 }
 add_action( 'woocommerce_update_product', 'typee_bump_cache_ver' );
 add_action( 'woocommerce_new_product', 'typee_bump_cache_ver' );

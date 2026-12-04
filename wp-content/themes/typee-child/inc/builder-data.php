@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  * Số switch tối thiểu theo layout – khớp TYPEE_Rule_Engine::get_min_switches_needed() (typee-core).
  */
 function typee_min_switches_map() {
-	return array( '60%' => 64, '65%' => 68, '75%' => 84, 'TKL' => 87, '96%' => 100, '98%' => 100, 'Fullsize' => 108, '_default' => 110 );
+	return array( '60%' => 64, '65%' => 68, '75%' => 84, 'TKL' => 87, '96%' => 100, '98%' => 100, 'Fullsize' => 108, 'Alice' => 70, '_default' => 87 );
 }
 
 /**
@@ -68,6 +68,12 @@ function typee_builder_item( $product, $group ) {
 			if ( 'switch' === $group ) {
 				$pack = $v->get_attribute( 'so-luong' );
 				$row['pack'] = preg_match( '/(\d+)/', (string) $pack, $m ) ? (int) $m[1] : 0;
+				// Số chân pin nằm ở biến thể (so-chan-pin), sản phẩm cha thường để trống.
+				$v_pin = $v->get_attribute( 'so-chan-pin' );
+				if ( '' === $v_pin ) {
+					$v_pin = (string) get_post_meta( $v->get_id(), 'attribute_so-chan-pin', true );
+				}
+				$row['pin'] = trim( (string) $v_pin );
 			}
 			$item['vars'][] = $row;
 		}

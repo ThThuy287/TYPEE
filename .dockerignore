@@ -9,3 +9,5 @@
 # Phần nhóm tự viết được nối trực tiếp từ máy, không đóng vào image
 wp-content/plugins/typee-core
 wp-content/themes/typee-child
+
+**/graphify-out

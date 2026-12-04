@@ -319,7 +319,7 @@ do_action( 'woocommerce_before_single_product' );
 										<?php typee_the_icon( 'star', 14, $i <= round( $rating_avg ) ? 'is-on' : 'is-off' ); ?>
 									<?php endfor; ?>
 								</span>
-								<strong><?php echo esc_html( $stats['avg'] ? number_format_i18n( $stats['avg'], 1 ) : '5.0' ); ?></strong>
+								<strong><?php echo esc_html( ( $stats['total'] > 0 && $stats['avg'] ) ? number_format_i18n( $stats['avg'], 1 ) : 'Mới' ); ?></strong>
 							</a>
 							<span class="ty-pdp-metarow__dot" aria-hidden="true">•</span>
 							<a class="ty-pdp-metarow__link" href="#tab-reviews" data-pdp-goto-reviews><?php echo esc_html( $stats['total'] > 0 ? number_format_i18n( $stats['total'] ) . ' đánh giá thực tế' : 'Chưa có đánh giá' ); ?></a>

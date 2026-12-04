@@ -37,6 +37,8 @@ function typee_virtual_pages() {
 			'warranty' => array( '^chinh-sach-bao-hanh/?$', 'warranty', 'Chính sách bảo hành & đổi trả' ),
 			'guides'   => array( '^modding-guides/?$', 'guides', 'Cẩm nang Modding & Newbie' ),
 			'about'    => array( '^ve-chung-toi/?$', 'about', 'Giới thiệu về TYPEE Studio' ),
+			'terms'    => array( '^dieu-khoan-dich-vu/?$', 'terms', 'Điều khoản dịch vụ' ),
+			'privacy'  => array( '^chinh-sach-bao-mat/?$', 'privacy', 'Chính sách bảo mật' ),
 			'contact'  => array( '^lien-he/?$', 'contact', 'Liên hệ & Hệ thống Showroom' ),
 			'search'   => array( '^search/?$', 'search', 'Kết quả tìm kiếm' ),
 		)
@@ -70,7 +72,7 @@ add_action( 'init', function () {
  */
 function typee_maybe_flush_routes() {
 	$rules = get_option( 'rewrite_rules' );
-	if ( ! is_array( $rules ) || ! isset( $rules['^builder/?$'] ) || ! isset( $rules['^modding-guides/([^/]+)/?$'] ) || ! isset( $rules['^ve-chung-toi/?$'] ) || ! isset( $rules['^gioi-thieu/?$'] ) || ! isset( $rules['^lien-he/?$'] ) || ! isset( $rules['wishlist(/(.*))?/?$'] ) ) {
+	if ( ! is_array( $rules ) || ! isset( $rules['^builder/?$'] ) || ! isset( $rules['^modding-guides/([^/]+)/?$'] ) || ! isset( $rules['^ve-chung-toi/?$'] ) || ! isset( $rules['^gioi-thieu/?$'] ) || ! isset( $rules['^lien-he/?$'] ) || ! isset( $rules['^dieu-khoan-dich-vu/?$'] ) || ! isset( $rules['^chinh-sach-bao-mat/?$'] ) || ! isset( $rules['wishlist(/(.*))?/?$'] ) ) {
 		flush_rewrite_rules( false );
 	}
 }

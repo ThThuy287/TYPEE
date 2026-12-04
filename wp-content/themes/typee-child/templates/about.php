@@ -59,7 +59,7 @@ $core_values = array(
 		'icon'      => 'build_circle',
 		'eyebrow'   => 'GIẢI PHÁP ĐỘC QUYỀN',
 		'title'     => 'Custom Builder Độc Quyền',
-		'desc'      => 'Trải nghiệm dựng cấu hình phím trực quan 6 bước đầu tiên tại Việt Nam: kiểm tra tương thích chân pin switch 3-pin/5-pin, mô phỏng kết cấu mounting gasket/tray-mount và tự động tính tải trọng hoàn chỉnh.',
+		'desc'      => 'Trải nghiệm dựng cấu hình phím trực quan 4 bước đầu tiên tại Việt Nam: kiểm tra tương thích chân pin switch 3-pin/5-pin, mô phỏng kết cấu mounting gasket/tray-mount và tự động tính tải trọng hoàn chỉnh.',
 		'foot_icon' => 'bolt',
 		'foot_text' => 'Báo giá minh bạch, đồng bộ giỏ hàng',
 	),

@@ -59,3 +59,7 @@ yarn-error.log
 .DS_Store
 Thumbs.db
 ehthumbs.db
+
+# 7. Cache phân tích code (graphify) - không ðýa vào Git/webroot
+graphify-out/
+**/graphify-out/

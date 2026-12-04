@@ -653,12 +653,13 @@
 		};
 
 		var resolveVariation = function (prod, varId) {
-			if (!prod || !varId || !Array.isArray(prod.variations)) {
+			var vs = prod ? (prod.variations || prod.vars) : null;
+			if (!vs || !varId || !Array.isArray(vs)) {
 				return null;
 			}
-			for (var i = 0; i < prod.variations.length; i++) {
-				if (String(prod.variations[i].id) === String(varId)) {
-					return prod.variations[i];
+			for (var i = 0; i < vs.length; i++) {
+				if (String(vs[i].id) === String(varId)) {
+					return vs[i];
 				}
 			}
 			return null;
@@ -693,7 +694,7 @@
 
 			var allInStock = true;
 			[kit, sw, kc].forEach(function (p) {
-				if (p && p.in_stock === false) {
+				if (p && (p.in_stock === false || p.stock === false)) {
 					allInStock = false;
 				}
 			});
@@ -952,7 +953,7 @@
 						var link = base + sep + 'build_id=' + encodeURIComponent(target.id);
 						try {
 							if (target.state) {
-								link = base + sep + 'b=' + encodeURIComponent(window.btoa(JSON.stringify(target.state)));
+								link = base + sep + 'b=' + window.btoa(unescape(encodeURIComponent(JSON.stringify(target.state)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 							}
 						} catch (err) {
 							/* giữ fallback build_id */
@@ -980,55 +981,42 @@
 						return;
 					}
 					var st = build.state;
-					var swProd = resolveProduct(st.sw);
-					var perPack = (swProd && swProd.switches_per_pack) ? swProd.switches_per_pack : 35;
-					var packs = Math.max(1, parseInt(st.packs, 10) || 1);
-					var shared = {
-						is_typee_builder: 1,
-						kit_id: st.kit || '',
-						switch_id: st.sw || '',
-						keycap_id: st.keycap || '',
-						switch_pack_qty: packs,
-						switch_variation_id: st.swVar || '',
-						switches_per_pack: perPack
-					};
-					var queue = [];
-					if (st.kit) {
-						queue.push(Object.assign({ product_id: st.kitVar || st.kit, quantity: 1 }, shared));
-					}
-					if (st.sw) {
-						queue.push(Object.assign({ product_id: st.swVar || st.sw, quantity: packs }, shared));
-					}
-					if (st.keycap) {
-						queue.push(Object.assign({ product_id: st.keycapVar || st.keycap, quantity: 1 }, shared));
-					}
-					if (!queue.length) {
+					if (!st.kit || !st.sw || !st.keycap) {
 						return;
 					}
+					var swVarObj = resolveVariation(resolveProduct(st.sw), st.swVar);
+					var bd = new URLSearchParams();
+					bd.append('kit_id', st.kit);
+					bd.append('kit_variation_id', st.kitVar || 0);
+					bd.append('switch_id', st.sw);
+					bd.append('switch_variation_id', st.swVar || 0);
+					bd.append('switch_pack_qty', Math.max(1, parseInt(st.packs, 10) || 1));
+					bd.append('keycap_id', st.keycap);
+					bd.append('keycap_variation_id', st.keycapVar || 0);
+					bd.append('switches_per_pack', swVarObj && swVarObj.pack ? swVarObj.pack : 0);
 
 					var origLabel = atcBtn.textContent;
 					atcBtn.disabled = true;
 					atcBtn.textContent = 'Đang thêm trọn bộ...';
 
-					var lastResp = null;
-					var failed = false;
-					queue.reduce(function (promise, item) {
-						return promise.then(function () {
-							return addToWcCart(item).then(function (resp) {
-								lastResp = resp;
-								if (resp && resp.error) {
-									failed = true;
-								}
-							});
-						});
-					}, Promise.resolve()).then(function () {
+					// 1 request: server kiểm tra tương thích rồi thêm cả 3 dòng cùng mã gói (lỗi thì không thêm dòng nào).
+					window.fetch(cfg.bundleAddUrl || '/?wc-ajax=typee_add_bundle_to_cart', {
+						method: 'POST',
+						credentials: 'same-origin',
+						body: bd
+					}).then(function (r) {
+						return r.json();
+					}).catch(function () {
+						return { success: false };
+					}).then(function (res) {
 						atcBtn.disabled = false;
 						atcBtn.textContent = origLabel;
-						triggerCartRefresh(lastResp);
-						if (failed) {
-							showInlineToast(buildsToastEl, 'Một số linh kiện trong cấu hình cần chọn phiên bản hoặc đã hết hàng. Vui lòng mở lại trong Custom Builder để kiểm tra.', 'error');
-						} else {
+						if (res && res.success) {
+							triggerCartRefresh(res.data);
 							showInlineToast(buildsToastEl, 'Đã thêm trọn bộ "' + (build.name || build.id) + '" vào giỏ hàng (áp dụng ưu đãi -5% Custom Bundle)!', 'success');
+						} else {
+							triggerCartRefresh(null);
+							showInlineToast(buildsToastEl, (res && res.data && res.data.message) || 'Một số linh kiện trong cấu hình cần chọn phiên bản hoặc đã hết hàng. Vui lòng mở lại trong Custom Builder để kiểm tra.', 'error');
 						}
 					});
 				}

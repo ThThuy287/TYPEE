@@ -81,7 +81,7 @@ get_header();
 
 			<span class="typee-warranty-docref ty-mono">
 				<span class="typee-warranty-docref__dot" aria-hidden="true"></span>
-				<span>Doc Ref: TYP-RMA-2025-V4</span>
+				<span>Doc Ref: TYP-RMA-2026-V4</span>
 			</span>
 		</div>
 	</section>
@@ -97,7 +97,7 @@ get_header();
 					</span>
 					<span class="typee-warranty-pill typee-warranty-pill--neutral">
 						<?php typee_the_icon( 'history', 13 ); ?>
-						<span>Cập nhật lần cuối: 24/10/2025</span>
+						<span>Cập nhật lần cuối: 01/12/2026</span>
 					</span>
 					<span class="typee-warranty-pill typee-warranty-pill--success">
 						<span>Minh bạch 100%</span>
@@ -188,7 +188,7 @@ get_header();
 						<h2 class="typee-warranty-section__title">Tổng quan chính sách bảo hành</h2>
 					</div>
 					<p class="typee-warranty-section__lead">
-						TYPEE tiếp nhận yêu cầu bảo hành đối với các sản phẩm được phân phối qua hệ thống, bao gồm bàn phím cơ hoàn thiện, bộ kit lắp ráp và linh kiện liên quan. Việc xác minh thông tin được thực hiện dựa trên mã đơn hàng, thông tin mua hàng và mã nhận diện sản phẩm (nếu có). <strong>e-RMA (Electronic Return Merchandise Authorization)</strong> trên toàn bộ linh kiện kit nhôm, bàn phím hoàn thiện và phụ kiện modding. Tất cả dữ liệu giao dịch, xuất kho và lịch sử can thiệp kỹ thuật được mã hóa trực tiếp thông qua <strong class="typee-warranty-accent-text">Số Serial Number (SN)</strong> dập laser trên đáy case phím hoặc số điện thoại định danh khách hàng khi mua hàng.
+						TYPEE áp dụng cơ chế bảo hành điện tử <strong>e-RMA (Electronic Return Merchandise Authorization)</strong> cho toàn bộ bàn phím cơ hoàn thiện, bộ Kit barebone và linh kiện phân phối chính hãng. Mọi thông tin giao dịch, ngày xuất kho và lịch sử hỗ trợ kỹ thuật được định danh trực tiếp qua Mã đơn hàng và Số điện thoại / Email mua hàng của quý khách.
 					</p>
 
 					<div class="typee-warranty-pillars">
@@ -250,7 +250,7 @@ get_header();
 							</div>
 							<p class="typee-warranty-cat-card__desc">Áp dụng cho các dòng switch đóng hộp/túi lẻ (Gateron, Cherry, TTC, JWK) và set keycap PBT/ABS Dyesub, Doubleshot.</p>
 							<ul class="typee-warranty-list">
-								<li><?php typee_the_icon( 'check_circle', 15 ); ?><span>Gãy chân đồng leaf khi mở hộp, kẹt lá đồng, switch chập cheng xuất xưởng.</span></li>
+								<li><?php typee_the_icon( 'check_circle', 15 ); ?><span>Gãy chân đồng leaf khi mở hộp, kẹt lá đồng, switch lỗi tiếp điểm hoặc chập tín hiệu từ nhà sản xuất.</span></li>
 								<li><?php typee_the_icon( 'check_circle', 15 ); ?><span>Keycap cong vênh quá mức (stem không vào vừa switch), in sai font, thiếu nút trong layout.</span></li>
 								<li class="is-danger"><?php typee_the_icon( 'cancel', 15 ); ?><span>Không áp dụng sau khi switch đã bị hàn chì vào mạch hoặc tháo mở lube thủ công.</span></li>
 							</ul>
@@ -423,12 +423,12 @@ get_header();
 							<div class="typee-warranty-hub__top">
 								<div class="typee-warranty-hub__title">
 									<?php typee_the_icon( 'location_on', 18 ); ?>
-									<h3>TYPEE Studio Thủ Đức</h3>
+									<h3>TYPEE Studio Hoàn Kiếm</h3>
 								</div>
 								<span class="typee-warranty-hub__badge">Lab &amp; Hub Miền Bắc</span>
 							</div>
 							<dl class="typee-warranty-hub__info">
-								<div><dt>Địa chỉ tiếp nhận:</dt><dd>Khu phố 34, Phường Linh Xuân, TP.HCM</dd></div>
+								<div><dt>Địa chỉ tiếp nhận:</dt><dd>Tầng 4, Tòa nhà KeebSpace, 18A Lê Thánh Tông, Hoàn Kiếm, Hà Nội</dd></div>
 								<div><dt>Người nhận:</dt><dd>Bộ phận Kỹ thuật e-RMA TYPEE</dd></div>
 								<div><dt>Điện thoại nội bộ:</dt><dd class="ty-mono"><strong>024 7799 8899</strong> (Ext: 102)</dd></div>
 								<div><dt>Giờ làm việc:</dt><dd>09:00 - 21:00 (Thứ 2 đến Chủ Nhật)</dd></div>
@@ -439,12 +439,12 @@ get_header();
 							<div class="typee-warranty-hub__top">
 								<div class="typee-warranty-hub__title">
 									<?php typee_the_icon( 'location_on', 18 ); ?>
-									<h3>TYPEE Studio Đồng Nai</h3>
+									<h3>TYPEE Studio Quận 3</h3>
 								</div>
 								<span class="typee-warranty-hub__badge">Lab &amp; Hub Miền Nam</span>
 							</div>
 							<dl class="typee-warranty-hub__info">
-								<div><dt>Địa chỉ tiếp nhận:</dt><dd>113 Nguyễn Huệ, Khu phố Phú Trung, Bình Long, Đồng Nai</dd></div>
+								<div><dt>Địa chỉ tiếp nhận:</dt><dd>188 Nam Kỳ Khởi Nghĩa, Phường Võ Thị Sáu, Quận 3, TP.HCM</dd></div>
 								<div><dt>Người nhận:</dt><dd>Trung tâm Dịch vụ Kỹ thuật TYPEE Lab</dd></div>
 								<div><dt>Điện thoại nội bộ:</dt><dd class="ty-mono"><strong>028 7799 8899</strong> (Ext: 201)</dd></div>
 								<div><dt>Giờ làm việc:</dt><dd>09:00 - 21:00 (Thứ 2 đến Chủ Nhật)</dd></div>

@@ -11,6 +11,18 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+// 0. Add-on DB (7 bảng ERD, Hold Inventory 15 phút, luật động) – nạp trước Rule Engine.
+$addon_db_file = plugin_dir_path( __FILE__ ) . 'includes/class-typee-addon-db.php';
+if ( file_exists( $addon_db_file ) ) {
+    require_once $addon_db_file;
+    TYPEE_Addon_DB::init();
+}
+$admin_file = plugin_dir_path( __FILE__ ) . 'includes/class-typee-admin.php';
+if ( is_admin() && file_exists( $admin_file ) ) {
+    require_once $admin_file;
+    TYPEE_Admin::init();
+}
+
 // 1. Nạp Core Logic Rule Engine (Thủy)
 $rule_engine_file = plugin_dir_path( __FILE__ ) . 'includes/class-typee-rule-engine.php';
 if ( file_exists( $rule_engine_file ) ) {

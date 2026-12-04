@@ -631,7 +631,7 @@ add_action(
 		<div class="typee-account-placeholder">
 			<div class="typee-account-placeholder__icon"><?php typee_the_icon( 'keyboard', 28 ); ?></div>
 			<h2 class="typee-account-placeholder__title">Cấu hình Custom Builder đã lưu</h2>
-			<p class="typee-account-placeholder__desc">Tất cả bản phối Kit, Switch, Keycap bạn lưu từ Custom Keyboard Builder 6 bước sẽ xuất hiện tại đây.</p>
+			<p class="typee-account-placeholder__desc">Tất cả bản phối Kit, Switch, Keycap bạn lưu từ Custom Keyboard Builder 4 bước sẽ xuất hiện tại đây.</p>
 			<a class="ty-btn ty-btn--primary" href="<?php echo esc_url( typee_url( 'builder' ) ); ?>">
 				<?php typee_the_icon( 'build_circle', 18 ); ?>
 				<span>Mở Custom Keyboard Builder</span>
@@ -1407,6 +1407,7 @@ add_action(
 				'ajaxUrl'        => admin_url( 'admin-ajax.php' ),
 				'nonce'          => wp_create_nonce( 'typee_account_ajax' ),
 				'addToCartUrl'   => class_exists( 'WC_AJAX' ) ? WC_AJAX::get_endpoint( 'add_to_cart' ) : home_url( '/?wc-ajax=add_to_cart' ),
+				'bundleAddUrl'   => class_exists( 'WC_AJAX' ) ? WC_AJAX::get_endpoint( 'typee_add_bundle_to_cart' ) : home_url( '/?wc-ajax=typee_add_bundle_to_cart' ),
 				'builderUrl'     => function_exists( 'typee_url' ) ? typee_url( 'builder' ) : home_url( '/custom-builder/' ),
 				'cartUrl'        => function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/gio-hang/' ),
 				'catalogUrl'     => function_exists( 'typee_url' ) ? typee_url( 'catalog' ) : home_url( '/cua-hang/' ),
@@ -1924,8 +1925,9 @@ function typee_account_serialize_product( $product ) {
 	$specs     = array();
 	if ( is_array( $specs_raw ) ) {
 		foreach ( $specs_raw as $k => $v ) {
-			if ( is_string( $v ) && '' !== trim( $v ) ) {
-				$specs[] = trim( $v );
+			$val = is_array( $v ) ? ( isset( $v['value'] ) ? (string) $v['value'] : '' ) : (string) $v;
+			if ( '' !== trim( $val ) ) {
+				$specs[] = trim( $val );
 			}
 			if ( count( $specs ) >= 3 ) {
 				break;
@@ -1957,6 +1959,18 @@ function typee_account_serialize_product( $product ) {
 		'stock_qty'    => $stock_qty,
 		'is_variable'  => $is_variable,
 		'purchasable'  => $product->is_purchasable(),
+		'variations'   => $is_variable ? array_values( array_filter( array_map(
+			function ( $vid ) {
+				$v = wc_get_product( $vid );
+				return $v ? array(
+					'id'    => $v->get_id(),
+					'label' => function_exists( 'typee_variation_label' ) ? typee_variation_label( $v ) : '',
+					'price' => (float) wc_get_price_to_display( $v ),
+					'stock' => $v->is_in_stock(),
+				) : null;
+			},
+			$product->get_children()
+		) ) ) : array(),
 	);
 }
 
@@ -2056,13 +2070,13 @@ add_action(
 		check_ajax_referer( 'typee_account_ajax', 'nonce' );
 
 		$catalog = function_exists( 'typee_builder_catalog' ) ? typee_builder_catalog() : array(
-			'kits'     => array(),
-			'switches' => array(),
-			'keycaps'  => array(),
+			'kit'    => array(),
+			'switch' => array(),
+			'keycap' => array(),
 		);
 
 		$by_id = array();
-		foreach ( array( 'kits', 'switches', 'keycaps' ) as $group ) {
+		foreach ( array( 'kit', 'switch', 'keycap' ) as $group ) {
 			if ( empty( $catalog[ $group ] ) || ! is_array( $catalog[ $group ] ) ) {
 				continue;
 			}
@@ -2070,7 +2084,12 @@ add_action(
 				if ( empty( $entry['id'] ) ) {
 					continue;
 				}
-				$entry['group']         = $group;
+				$entry['group']      = $group;
+				$entry['variations'] = isset( $entry['vars'] ) ? $entry['vars'] : array();
+				$entry['in_stock']   = isset( $entry['stock'] ) ? (bool) $entry['stock'] : true;
+				$entry['layout']     = isset( $entry['specs']['layout'] ) ? $entry['specs']['layout'] : '';
+				$entry['mount']      = isset( $entry['specs']['mount'] ) ? $entry['specs']['mount'] : '';
+				$entry['profile']    = isset( $entry['specs']['profile'] ) ? $entry['specs']['profile'] : '';
 				$by_id[ (int) $entry['id'] ] = $entry;
 			}
 		}

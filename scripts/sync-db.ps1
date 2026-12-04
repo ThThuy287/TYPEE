@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Đồng bộ Database WordPress & sản phẩm TYPEE chỉ trong 1 lệnh.
 
@@ -50,6 +50,7 @@ try {
 
 	if ($Export) {
 		Write-Host '[2/4] Đang xuất database từ typee-mysql ra database_init.sql...' -ForegroundColor Cyan
+		Get-Content -Raw -Encoding UTF8 'scripts/scrub-secrets.php' | docker exec -i typee-wordpress php
 		docker exec typee-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump -uroot --single-transaction --quick --default-character-set=utf8mb4 --no-tablespaces "$MYSQL_DATABASE" > /tmp/typee_export.sql'
 		if ($LASTEXITCODE -ne 0) { throw 'Lỗi mysqldump trong container typee-mysql.' }
 
@@ -102,18 +103,6 @@ try {
 	Write-Host '[4/4] Cấu hình Redis, kích hoạt theme typee-child & xóa cache...' -ForegroundColor Cyan
 	@'
 <?php
-$cfg = '/var/www/html/wp-config.php';
-if ( file_exists( $cfg ) ) {
-	$raw = file_get_contents( $cfg );
-	if ( false === strpos( $raw, 'WP_REDIS_HOST' ) ) {
-		$inject = "\ndefine( 'WP_REDIS_HOST', 'redis' );\ndefine( 'WP_REDIS_PORT', 6379 );\n";
-		$pos = strpos( $raw, "/* That's all, stop editing!" );
-		if ( false !== $pos ) {
-			$raw = substr( $raw, 0, $pos ) . $inject . "\n" . substr( $raw, $pos );
-			file_put_contents( $cfg, $raw );
-		}
-	}
-}
 require '/var/www/html/wp-load.php';
 if ( get_option( 'stylesheet' ) !== 'typee-child' ) {
 	switch_theme( 'typee-child' );

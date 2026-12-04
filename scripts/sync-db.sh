@@ -36,6 +36,7 @@ done
 
 if [ "$MODE" = "export" ]; then
   echo "[2/4] Đang xuất database ra database_init.sql..."
+  docker exec -i typee-wordpress php < scripts/scrub-secrets.php
   docker exec typee-mysql sh -c 'exec env MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump -uroot --single-transaction --quick --default-character-set=utf8mb4 --no-tablespaces "$MYSQL_DATABASE"' > database_init.sql
   echo "Hoàn tất! Đã cập nhật database_init.sql."
   exit 0
@@ -63,18 +64,6 @@ fi
 echo "[4/4] Cấu hình Redis, kích hoạt theme typee-child & xóa cache..."
 docker exec -i typee-wordpress php <<'PHP'
 <?php
-$cfg = '/var/www/html/wp-config.php';
-if ( file_exists( $cfg ) ) {
-	$raw = file_get_contents( $cfg );
-	if ( false === strpos( $raw, 'WP_REDIS_HOST' ) ) {
-		$inject = "\ndefine( 'WP_REDIS_HOST', 'redis' );\ndefine( 'WP_REDIS_PORT', 6379 );\n";
-		$pos = strpos( $raw, "/* That's all, stop editing!" );
-		if ( false !== $pos ) {
-			$raw = substr( $raw, 0, $pos ) . $inject . "\n" . substr( $raw, $pos );
-			file_put_contents( $cfg, $raw );
-		}
-	}
-}
 require '/var/www/html/wp-load.php';
 if ( get_option( 'stylesheet' ) !== 'typee-child' ) {
 	switch_theme( 'typee-child' );

@@ -1,7 +1,7 @@
 <?php
 /**
- * Màn 06 & 08 – Custom Keyboard Builder 3 bước + Studio 3D Exploded Preview.
- * Bước: 01 Khung Kit → 02 Switch cơ học → 03 Keycap Profile (tổng kết & đặt hàng luôn hiển thị ở cột phải).
+ * Màn 06 & 08 – Custom Keyboard Builder 4 bước + Studio 3D Exploded Preview.
+ * Bước: 01 Khung Kit → 02 Switch cơ học → 03 Keycap Profile → 04 Kiểm tra & Hoàn tất (tổng kết luôn hiển thị ở cột phải).
  * Toàn bộ dữ liệu linh kiện lấy từ WooCommerce; kiểm tra tương thích gọi API typee-core
  * (POST /wp-json/typee/v1/validate). Bản build lưu ở trình duyệt (PRD Giai đoạn 2: client store).
  *
@@ -16,6 +16,8 @@ $config  = array(
 	'minSwitches' => typee_min_switches_map(),
 	'validateUrl' => esc_url_raw( rest_url( 'typee/v1/validate' ) ),
 	'addToCart'   => esc_url_raw( add_query_arg( 'wc-ajax', 'add_to_cart', home_url( '/' ) ) ),
+	'bundleAddUrl' => esc_url_raw( add_query_arg( 'wc-ajax', 'typee_add_bundle_to_cart', home_url( '/' ) ) ), // Thêm trọn bộ 1 request (typee-core).
+	'serverBuilds' => is_user_logged_in() ? array_values( (array) get_user_meta( get_current_user_id(), 'typee_saved_builds', true ) ) : array(),
 	'cartUrl'     => typee_url( 'cart' ),
 	'builderUrl'  => typee_url( 'builder' ),
 	'savedUrl'    => typee_url( 'saved_builds' ),
@@ -234,7 +236,7 @@ get_header();
 				<label for="b-save-note">Ghi chú linh kiện</label>
 				<textarea id="b-save-note" class="ty-textarea" name="note" maxlength="300" placeholder="VD: Switch linear êm, keycap PBT retro…"></textarea>
 			</div>
-			<p class="ty-help">Bản build được lưu trên trình duyệt này. Dùng "Chia sẻ link" để gửi cho bạn bè.</p>
+			<p class="ty-help">Bản build được đồng bộ vào tài khoản (nếu đã đăng nhập) và lưu trên trình duyệt này. Dùng "Chia sẻ link" để gửi cho bạn bè.</p>
 			<div class="ty-empty__actions" style="justify-content:flex-end">
 				<button type="button" class="ty-btn ty-btn--soft" data-typee-close>Hủy</button>
 				<button type="submit" class="ty-btn ty-btn--primary">Lưu bản build</button>

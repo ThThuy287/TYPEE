@@ -40,7 +40,7 @@ if ( function_exists( 'wc_get_products' ) ) {
 $nav = array(
 	array( 'key' => 'home', 'text' => 'Trang chủ' ),
 	array( 'key' => 'builder', 'text' => 'Custom Builder', 'badge' => 'HOT' ),
-	array( 'key' => 'prebuilt', 'text' => 'Bàn phím nguyên chiếc' ),
+	array( 'key' => 'prebuilt', 'text' => 'Bàn phím cơ' ),
 	array( 'key' => 'kit', 'text' => 'Khung Kit (Barebone)' ),
 	array( 'key' => 'switch', 'text' => 'Switch' ),
 	array( 'key' => 'keycap', 'text' => 'Keycap & Phụ kiện' ),
@@ -62,7 +62,7 @@ $nav = array(
 <?php do_action( 'flatsome_after_body_open' ); ?>
 <?php wp_body_open(); ?>
 
-<a class="skip-link screen-reader-text" href="#main"><?php esc_html_e( 'Skip to content', 'flatsome' ); ?></a>
+<a class="skip-link screen-reader-text" href="#main"><?php esc_html_e( 'Bỏ qua đến nội dung chính', 'flatsome' ); ?></a>
 
 <div id="wrapper">
 
@@ -79,7 +79,7 @@ $nav = array(
 					</p>
 				</div>
 				<nav class="ty-topbar__links" aria-label="Hỗ trợ">
-					<?php typee_link( 'guides', 'Hướng dẫn Newbie', 'ty-topbar__link' ); ?>
+					<?php typee_link( 'guides', 'Hướng dẫn người mới', 'ty-topbar__link' ); ?>
 					<?php typee_link( 'warranty', 'Chính sách Bảo hành & RMA', 'ty-topbar__link' ); ?>
 					<?php typee_link( 'tracking', 'Tra cứu đơn hàng / RMA', 'ty-topbar__link' ); ?>
 					<a class="ty-topbar__hotline" href="tel:<?php echo esc_attr( preg_replace( '/\s+/', '', typee_copy( 'hotline' ) ) ); ?>">
@@ -125,7 +125,7 @@ $nav = array(
 					<form role="search" method="get" class="ty-search__form" action="<?php echo esc_url( typee_url( 'search' ) ); ?>">
 						<label class="ty-sr" for="ty-search-input">Tìm kiếm sản phẩm và cẩm nang</label>
 						<?php typee_the_icon( 'search', 16, 'ty-search__icon' ); ?>
-						<input id="ty-search-input" class="ty-search__input" type="search" name="q" value="<?php echo esc_attr( isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : get_search_query() ); // phpcs:ignore WordPress.Security.NonceVerification ?>" placeholder="Tìm tên Kit, Switch, Keycap hoặc mã SKU..." autocomplete="off" />
+						<input id="ty-search-input" class="ty-search__input" type="search" name="q" value="<?php echo esc_attr( isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : get_search_query() ); // phpcs:ignore WordPress.Security.NonceVerification ?>" placeholder="Tìm theo tên hoặc mã sản phẩm..." autocomplete="off" />
 						<button class="ty-search__btn" type="submit">Tìm kiếm</button>
 					</form>
 					<?php if ( $suggest ) : ?>

@@ -44,9 +44,9 @@ $tag_pos   = array( 'is-tl', 'is-tr', 'is-bl', 'is-br' );
 		<div class="ty-hero__copy">
 			<div class="ty-hero__pill">
 				<span class="ty-dot"></span>
-				<span class="ty-hero__pill-strong">TYPEE STUDIO EDITION V3.4</span>
+				<span class="ty-hero__pill-strong">TYPEE STUDIO</span>
 				<span class="ty-hero__pill-sep" aria-hidden="true">|</span>
-				<span>Xưởng cơ khí số – Digital Crafting Lab</span>
+				<span>Xưởng chế tác bàn phím cơ Custom</span>
 			</div>
 			<h1 class="ty-hero__title">
 				STUDIO BÀN PHÍM CƠ <span class="ty-grad">&amp;</span><br>
@@ -56,7 +56,7 @@ $tag_pos   = array( 'is-tl', 'is-tr', 'is-bl', 'is-br' );
 				<?php
 				printf(
 					/* translators: %s: số sản phẩm */
-					esc_html__( 'Khám phá hơn %s mẫu Kit nhôm CNC nguyên khối, Switch cơ học đã lube sẵn bằng mỡ Krytox 205g0 và Keycap PBT chuẩn profile cherry cao cấp nhất thị trường.', 'typee-child' ),
+					esc_html__( 'Khám phá hơn %s mẫu Kit nhôm CNC nguyên khối, Switch cơ học đã lube sẵn bằng dầu bôi trơn Krytox 205g0 và Keycap PBT chuẩn Cherry profile cao cấp nhất thị trường.', 'typee-child' ),
 					esc_html( number_format_i18n( $count ) )
 				);
 				?>
@@ -72,10 +72,10 @@ $tag_pos   = array( 'is-tl', 'is-tr', 'is-bl', 'is-br' );
 				</a>
 			</div>
 			<ul class="ty-hero__trust">
-				<li><span class="ty-hero__trust-ic"><?php typee_the_icon( 'handyman', 14 ); ?></span>Cân Lube Stab<br>Free</li>
-				<li><span class="ty-hero__trust-ic"><?php typee_the_icon( 'memory', 14 ); ?></span>Hotswap 5-Pin<br>Chuẩn</li>
-				<li><span class="ty-hero__trust-ic"><?php typee_the_icon( 'bolt', 14 ); ?></span>Giao Hoả Tốc 2H</li>
-				<li><span class="ty-hero__trust-ic"><?php typee_the_icon( 'verified_user', 14 ); ?></span>Bảo Hành 12<br>Tháng</li>
+				<li><span class="ty-hero__trust-ic"><?php typee_the_icon( 'handyman', 14 ); ?></span>Cân &amp; Lube Stab<br>miễn phí</li>
+				<li><span class="ty-hero__trust-ic"><?php typee_the_icon( 'memory', 14 ); ?></span>Hotswap 5-Pin<br>chuẩn</li>
+				<li><span class="ty-hero__trust-ic"><?php typee_the_icon( 'bolt', 14 ); ?></span>Giao hỏa tốc 2h</li>
+				<li><span class="ty-hero__trust-ic"><?php typee_the_icon( 'verified_user', 14 ); ?></span>Bảo hành 12<br>tháng</li>
 			</ul>
 		</div>
 

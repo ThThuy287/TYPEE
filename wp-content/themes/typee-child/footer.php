@@ -33,7 +33,7 @@ $cats = get_terms(
 						decoding="async"
 					/>
 				</a>
-				<p class="ty-footer__desc">Studio cơ học chuyên phân phối bàn phím custom cao cấp, kit nhôm CNC nguyên khối, switch mượt mà và keycap chính hãng.</p>
+				<p class="ty-footer__desc">Studio bàn phím cơ chuyên phân phối bàn phím custom cao cấp, kit nhôm CNC nguyên khối, switch mượt mà và keycap chính hãng.</p>
 				<ul class="ty-footer__contact">
 					<li><strong>Hà Nội:</strong> <?php echo esc_html( typee_copy( 'address_hn' ) ); ?></li>
 					<li><strong>TP.HCM:</strong> <?php echo esc_html( typee_copy( 'address_hcm' ) ); ?></li>
@@ -57,7 +57,7 @@ $cats = get_terms(
 				<h3 class="ty-footer__title">HỖ TRỢ KHÁCH HÀNG</h3>
 				<ul class="ty-footer__list">
 					<li><?php typee_link( 'tracking', 'Tra cứu đơn hàng tự động' ); ?></li>
-					<li><?php typee_link( 'guides', 'Hướng dẫn chọn linh kiện cho Newbie' ); ?></li>
+					<li><?php typee_link( 'guides', 'Hướng dẫn chọn linh kiện cho người mới' ); ?></li>
 					<li><?php typee_link( 'rma_new', 'Gửi yêu cầu Bảo hành & Đổi trả (e-RMA)' ); ?></li>
 					<li><?php typee_link( 'guides', 'Cẩm nang Modding Wiki DIY' ); ?></li>
 					<li><?php typee_link( 'warranty', 'Chính sách bảo hành & đổi trả' ); ?></li>
@@ -69,7 +69,7 @@ $cats = get_terms(
 				<ul class="ty-footer__policy">
 					<li><?php typee_the_icon( 'verified', 16 ); ?> Bảo hành 12 tháng Kit & mạch PCB</li>
 					<li><?php typee_the_icon( 'autorenew', 14 ); ?> Đổi trả 7 ngày linh hoạt</li>
-					<li><?php typee_the_icon( 'local_shipping', 16 ); ?> Vận chuyển hoả tốc GHTK toàn quốc</li>
+					<li><?php typee_the_icon( 'local_shipping', 16 ); ?> Giao hàng tiêu chuẩn miễn phí 0₫ / Hỏa tốc 2h nội thành</li>
 				</ul>
 				<?php
 				// Tên các phương thức thanh toán đang bật trong WooCommerce (không hardcode như bản Figma).
@@ -92,7 +92,7 @@ $cats = get_terms(
 		</div>
 
 		<div class="ty-footer__bottom">
-			<p>© <?php echo esc_html( gmdate( 'Y' ) ); ?> TYPEE Mechanical Keyboard Studio. All rights reserved.</p>
+			<p>© <?php echo esc_html( gmdate( 'Y' ) ); ?> TYPEE Studio. Bảo lưu mọi quyền.</p>
 			<nav class="ty-footer__legal" aria-label="Pháp lý">
 				<?php typee_link( 'terms', 'Điều khoản dịch vụ' ); ?>
 				<?php typee_link( 'privacy', 'Chính sách bảo mật' ); ?>

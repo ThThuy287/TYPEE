@@ -12,10 +12,10 @@ defined( 'ABSPATH' ) || exit;
 $defaults = apply_filters(
 	'typee_home_category_copy',
 	array(
-		'pre-built' => array( 'badge' => 'PRE-BUILT', 'title' => 'Bàn Phím Nguyên Chiếc', 'desc' => 'Mở hộp cắm là dùng. Đã cân chỉnh stab, lót tiêu âm poron và switch mượt mà chuẩn out-of-the-box.', 'cta' => 'Khám phá %d+ model', 'accent' => true ),
+		'pre-built' => array( 'badge' => 'PRE-BUILT', 'title' => 'Bàn Phím Cơ Lắp Sẵn', 'desc' => 'Mở hộp cắm là dùng. Đã cân chỉnh stab, lót tiêu âm Poron và switch mượt mà sẵn sàng sử dụng ngay.', 'cta' => 'Khám phá %d+ mẫu', 'accent' => true ),
 		'kit'       => array( 'badge' => 'NHÔM CNC GASKET', 'title' => 'Khung Kit Barebone', 'desc' => 'Trọng lượng đầm chắc, âm gõ clack/thock tuỳ chỉnh.', 'cta' => 'Xem danh mục Barebone', 'accent' => false ),
-		'switch'    => array( 'badge' => 'PRELUBED', 'title' => 'Switch Cơ Tuyển Chọn', 'desc' => 'Linear êm mượt, Tactile nảy rõ và Silent văn phòng.', 'cta' => '', 'accent' => true ),
-		'keycap'    => array( 'badge' => 'PBT 1.6MM', 'title' => 'Keycap PBT Đỉnh Cao', 'desc' => 'Dyesub & Double-shot không bao giờ bóng nhờn.', 'cta' => '', 'accent' => false ),
+		'switch'    => array( 'badge' => 'ĐÃ LUBE SẴN', 'title' => 'Switch Cơ Tuyển Chọn', 'desc' => 'Linear êm mượt, Tactile nảy rõ và Silent văn phòng.', 'cta' => '', 'accent' => true ),
+		'keycap'    => array( 'badge' => 'PBT 1.6MM', 'title' => 'Keycap PBT Đỉnh Cao', 'desc' => 'Dye-sub & Double-shot không bao giờ bóng nhờn.', 'cta' => '', 'accent' => false ),
 	)
 );
 

@@ -179,14 +179,14 @@ do_action( 'woocommerce_before_customer_login_form' );
 						<span class="typee-auth-greeting__eyebrow">TÀI KHOẢN &amp; ĐỊNH DANH STUDIO</span>
 						<span class="typee-auth-greeting__id ty-mono">ID: TYPEE-AUTH</span>
 					</div>
-					<h1
+					<h2
 						class="typee-auth-greeting__title"
 						data-typee-auth-heading
 						data-title-login="Chào mừng bạn trở lại với TYPEE Studio"
 						data-title-register="Tạo tài khoản TYPEE Studio Club"
 					>
 						<?php echo 'register' === $active_tab ? 'Tạo tài khoản TYPEE Studio Club' : 'Chào mừng bạn trở lại với TYPEE Studio'; ?>
-					</h1>
+					</h2>
 					<p class="typee-auth-greeting__desc">Khám phá thế giới bàn phím cơ tùy biến, đặt lịch modding tại workshop và quản lý kho switch cá nhân.</p>
 				</header>
 

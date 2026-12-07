@@ -38,7 +38,7 @@ if ( '' === $difficulty ) {
 }
 
 $date_str    = get_the_date( 'd/m/Y', $post_item );
-$author_name = get_the_author_meta( 'display_name', (int) $post_item->post_author );
+$author_name = function_exists( 'typee_guide_author_name' ) ? typee_guide_author_name( $post_item ) : get_the_author_meta( 'display_name', (int) $post_item->post_author );
 $excerpt     = has_excerpt( $post_item ) ? get_the_excerpt( $post_item ) : wp_strip_all_tags( $post_item->post_content );
 $card_cls    = 'ty-article' . ( 'guides' === $variant ? ' typee-guides-card' : '' );
 ?>
@@ -82,7 +82,7 @@ $card_cls    = 'ty-article' . ( 'guides' === $variant ? ' typee-guides-card' : '
 			</span>
 		<?php else : ?>
 			<a class="ty-article__link" href="<?php echo esc_url( $link ); ?>">Đọc hướng dẫn chi tiết <?php typee_the_icon( 'arrow_forward', 12 ); ?></a>
-			<span class="ty-article__time"><?php echo esc_html( sprintf( '%d phút đọc', $meta_mins ) ); ?></span>
+			<span class="ty-article__time"><?php echo esc_html( sprintf( '%s • %d phút đọc', $author_name ? $author_name : 'TYPEE Lab', $meta_mins ) ); ?></span>
 		<?php endif; ?>
 	</div>
 </article>

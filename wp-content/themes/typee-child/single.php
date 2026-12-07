@@ -29,11 +29,10 @@ while ( have_posts() ) :
 
 	$date_str    = get_the_date( 'd/m/Y', $post_id );
 	$mod_str     = get_the_modified_date( 'd/m/Y', $post_id );
-	$author_id   = (int) get_the_author_meta( 'ID' );
-	$author_name = get_the_author_meta( 'display_name' );
+	$author_name = function_exists( 'typee_guide_author_name' ) ? typee_guide_author_name( $post_id ) : get_the_author_meta( 'display_name' );
 	$author_role = trim( (string) get_post_meta( $post_id, '_typee_author_role', true ) );
-	if ( '' === $author_role ) {
-		$author_role = 'Master Modder / TYPEE Lab';
+	if ( '' === $author_role || false !== stripos( $author_role, 'Master' ) || false !== stripos( $author_role, 'Lead Modder' ) ) {
+		$author_role = 'Biên tập viên / TYPEE Lab';
 	}
 
 	// Thời gian đọc ước tính từ custom meta hoặc tự tính theo số từ.
@@ -172,18 +171,6 @@ while ( have_posts() ) :
 				<!-- Author Metadata & Social Interaction Bar (Figma 82:8998) -->
 				<div class="typee-guide-detail-meta-bar">
 					<div class="typee-guide-detail-author">
-						<div class="typee-guide-detail-author__avatar">
-							<?php
-							echo get_avatar(
-								$author_id,
-								96,
-								'',
-								$author_name,
-								array( 'class' => 'typee-guide-detail-author__img' )
-							);
-							?>
-							<span class="typee-guide-detail-author__check" aria-hidden="true">✓</span>
-						</div>
 						<div class="typee-guide-detail-author__info">
 							<div class="typee-guide-detail-author__top">
 								<strong class="typee-guide-detail-author__name"><?php echo esc_html( $author_name ? $author_name : 'TYPEE Lab' ); ?></strong>

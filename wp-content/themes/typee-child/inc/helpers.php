@@ -203,3 +203,51 @@ add_action( 'before_delete_post', function ( $id ) {
 		typee_bump_cache_ver();
 	}
 } );
+
+/**
+ * Danh sách 7 thành viên phụ trách biên tập bài viết Cẩm nang TYPEE.
+ *
+ * @return string[]
+ */
+function typee_guide_authors_list() {
+	return array(
+		'Thạch Thanh Thủy',
+		'Đinh Thị Quỳnh Thư',
+		'Đặng Thị Trúc Quỳnh',
+		'Đinh Trần Diễm Quỳnh',
+		'Ngô Gia Hân',
+		'Lê Thị Lệ Quyên',
+		'Phạm Thị Lệ Quyên',
+	);
+}
+
+/**
+ * Trả về tên thành viên viết bài cho từng bài Cẩm nang (theo slug hoặc meta, tự động xoay vòng theo ID nếu là bài mới).
+ *
+ * @param WP_Post|int|null $post Bài viết.
+ * @return string
+ */
+function typee_guide_author_name( $post ) {
+	$post_obj = get_post( $post );
+	$authors  = typee_guide_authors_list();
+	if ( ! $post_obj ) {
+		return $authors[0];
+	}
+	$by_slug = array(
+		'remap-phim-va-macro-voi-via-qmk-cho-nguoi-moi'             => 'Thạch Thanh Thủy',
+		'huong-dan-chon-kit-switch-keycap-cho-newbie'               => 'Đinh Thị Quỳnh Thư',
+		'ky-thuat-lube-switch-krytox-205g0-chuan-lab'               => 'Đặng Thị Trúc Quỳnh',
+		'can-chinh-wire-stabilizer-het-tieng-tich'                  => 'Đinh Trần Diễm Quỳnh',
+		'so-sanh-foam-poron-pe-foam-va-tape-mod-am-hoc'             => 'Ngô Gia Hân',
+		'phan-biet-switch-linear-tactile-silent-va-chon-lo-xo'      => 'Lê Thị Lệ Quyên',
+		'so-sanh-keycap-cherry-oem-sa-pbt-dyesub-va-abs-doubleshot' => 'Phạm Thị Lệ Quyên',
+	);
+	if ( isset( $by_slug[ $post_obj->post_name ] ) ) {
+		return $by_slug[ $post_obj->post_name ];
+	}
+	$meta = trim( (string) get_post_meta( $post_obj->ID, '_typee_author_name', true ) );
+	if ( '' !== $meta && ! in_array( $meta, array( 'Trần Tuấn Kiên', 'Lê Hoàng Nam' ), true ) ) {
+		return $meta;
+	}
+	return $authors[ absint( $post_obj->ID ) % count( $authors ) ];
+}

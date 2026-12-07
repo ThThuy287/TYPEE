@@ -239,7 +239,7 @@ get_header();
 			$f_tags    = get_the_tags( $featured_post->ID );
 			$f_kicker  = $f_tags ? $f_tags[0]->name : 'TYPEE MODDING LAB';
 			$f_date    = get_the_date( 'd/m/Y', $featured_post );
-			$f_author  = get_the_author_meta( 'display_name', (int) $featured_post->post_author );
+			$f_author  = function_exists( 'typee_guide_author_name' ) ? typee_guide_author_name( $featured_post ) : get_the_author_meta( 'display_name', (int) $featured_post->post_author );
 			$f_excerpt = has_excerpt( $featured_post ) ? get_the_excerpt( $featured_post ) : wp_strip_all_tags( $featured_post->post_content );
 			$f_mins    = (int) get_post_meta( $featured_post->ID, '_typee_read_time', true );
 			if ( $f_mins <= 0 ) {

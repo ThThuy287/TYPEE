@@ -33,7 +33,7 @@ $cats = get_terms(
 						decoding="async"
 					/>
 				</a>
-				<p class="ty-footer__desc">Studio bàn phím cơ chuyên phân phối bàn phím custom cao cấp, kit nhôm CNC nguyên khối, switch mượt mà và keycap chính hãng.</p>
+				<p class="ty-footer__desc">TYPEE Studio — Không gian dành cho cộng đồng đam mê bàn phím cơ custom, kit nhôm CNC, switch tuyển chọn và nghệ thuật tối giản góc setup.</p>
 				<ul class="ty-footer__contact">
 					<li><strong>Hà Nội:</strong> <?php echo esc_html( typee_copy( 'address_hn' ) ); ?></li>
 					<li><strong>TP.HCM:</strong> <?php echo esc_html( typee_copy( 'address_hcm' ) ); ?></li>
@@ -59,7 +59,7 @@ $cats = get_terms(
 					<li><?php typee_link( 'tracking', 'Tra cứu đơn hàng tự động' ); ?></li>
 					<li><?php typee_link( 'guides', 'Hướng dẫn chọn linh kiện cho người mới' ); ?></li>
 					<li><?php typee_link( 'rma_new', 'Gửi yêu cầu Bảo hành & Đổi trả (e-RMA)' ); ?></li>
-					<li><?php typee_link( 'guides', 'Cẩm nang Modding Wiki DIY' ); ?></li>
+					<li><?php typee_link( 'guides', 'Cẩm nang chơi phím & Modding' ); ?></li>
 					<li><?php typee_link( 'warranty', 'Chính sách bảo hành & đổi trả' ); ?></li>
 				</ul>
 			</div>

@@ -79,19 +79,6 @@
 		} else if (window.location.hash === '#login') {
 			activateTab('login', false);
 		}
-
-		// Phản hồi nhẹ cho nút Social khi chưa cấu hình plugin OAuth.
-		var socialMsg = authRoot.querySelector('[data-typee-social-msg]');
-		authRoot.querySelectorAll('[data-typee-social-placeholder]').forEach(function (btn) {
-			btn.addEventListener('click', function () {
-				if (!socialMsg) {
-					return;
-				}
-				var provider = btn.getAttribute('data-typee-social-placeholder') || 'mạng xã hội';
-				socialMsg.textContent = 'Đăng nhập nhanh bằng ' + provider + ' đang được kết nối OAuth. Vui lòng đăng nhập bằng Email / SĐT ở biểu mẫu phía trên.';
-				socialMsg.hidden = false;
-			});
-		});
 	}
 
 	/* ---------- 2. Nút ẩn / hiện mật khẩu ---------- */

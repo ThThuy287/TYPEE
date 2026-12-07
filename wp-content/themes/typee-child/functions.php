@@ -79,6 +79,9 @@ add_action( 'wp_enqueue_scripts', function () {
 	if ( 'guides' === typee_current_virtual() || is_singular( 'post' ) ) {
 		typee_style( 'typee-guides', 'guides.css' );
 		wp_enqueue_script( 'typee-guides', TYPEE_CHILD_URI . '/assets/js/guides.js', array( 'typee-main' ), typee_asset_ver( 'js/guides.js' ), true );
+		if ( is_singular( 'post' ) && comments_open() && get_option( 'thread_comments' ) ) {
+			wp_enqueue_script( 'comment-reply' );
+		}
 	}
 	if ( in_array( typee_current_virtual(), array( 'warranty', 'terms', 'privacy' ), true ) ) {
 		typee_style( 'typee-warranty', 'warranty.css' );
@@ -185,3 +188,21 @@ add_action( 'after_setup_theme', function () {
 		)
 	);
 }, 20 );
+
+/**
+ * Fallback ảnh bài viết cẩm nang từ thư mục theme (Git) nếu chưa chép `wp-content/uploads/`.
+ */
+add_filter( 'wp_get_attachment_image_src', function ( $image, $attachment_id ) {
+	if ( ! is_array( $image ) ) {
+		return $image;
+	}
+	$file = get_attached_file( $attachment_id );
+	if ( $file && file_exists( $file ) ) {
+		return $image;
+	}
+	$rel = ltrim( (string) get_post_meta( $attachment_id, '_typee_theme_asset', true ), '/' );
+	if ( $rel && file_exists( TYPEE_CHILD_DIR . '/assets/images/' . $rel ) ) {
+		return array( TYPEE_CHILD_URI . '/assets/images/' . $rel, 1408, 792, false );
+	}
+	return $image;
+}, 10, 2 );

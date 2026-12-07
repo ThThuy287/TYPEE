@@ -22,10 +22,6 @@ $gen_password    = ( 'yes' === get_option( 'woocommerce_registration_generate_pa
 $lost_pw_url     = wp_lostpassword_url();
 $home_url        = home_url( '/' );
 $auth_bg_url     = TYPEE_CHILD_URI . '/assets/images/auth-studio-bg.png';
-$has_google_nsl  = function_exists( 'is_nextend_google_login' ) && is_nextend_google_login();
-$has_fb_nsl      = function_exists( 'is_nextend_facebook_login' ) && is_nextend_facebook_login();
-$google_auth_url = $has_google_nsl ? add_query_arg( array( 'loginSocial' => 'google' ), wp_login_url() ) : '';
-$fb_auth_url     = $has_fb_nsl ? add_query_arg( array( 'loginSocial' => 'facebook' ), wp_login_url() ) : '';
 $posted_username = ( ! empty( $_POST['username'] ) && is_string( $_POST['username'] ) ) ? wp_unslash( $_POST['username'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
 $posted_email    = ( ! empty( $_POST['email'] ) && is_string( $_POST['email'] ) ) ? wp_unslash( $_POST['email'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
 $posted_name     = ( ! empty( $_POST['typee_reg_name'] ) && is_string( $_POST['typee_reg_name'] ) ) ? wp_unslash( $_POST['typee_reg_name'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
@@ -321,39 +317,6 @@ do_action( 'woocommerce_before_customer_login_form' );
 						<?php do_action( 'woocommerce_login_form_end' ); ?>
 
 					</form>
-
-					<!-- Divider (Figma 82:5899) -->
-					<div class="typee-auth-divider" role="separator">
-						<span>HOẶC TIẾP TỤC NHANH VỚI</span>
-					</div>
-
-					<!-- Social Buttons (Figma 82:5903) -->
-					<div class="typee-auth-socials">
-						<?php if ( $has_google_nsl ) : ?>
-							<a class="typee-auth-social-btn" href="<?php echo esc_url( $google_auth_url ); ?>" data-plugin="nsl" data-action="connect" data-redirect="current" data-provider="google">
-								<svg class="typee-auth-social-btn__svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
-								<span>Tiếp tục với Google</span>
-							</a>
-						<?php else : ?>
-							<button type="button" class="typee-auth-social-btn" data-typee-social-placeholder="Google">
-								<svg class="typee-auth-social-btn__svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
-								<span>Tiếp tục với Google</span>
-							</button>
-						<?php endif; ?>
-
-						<?php if ( $has_fb_nsl ) : ?>
-							<a class="typee-auth-social-btn" href="<?php echo esc_url( $fb_auth_url ); ?>" data-plugin="nsl" data-action="connect" data-redirect="current" data-provider="facebook">
-								<svg class="typee-auth-social-btn__svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-								<span>Tiếp tục với Facebook</span>
-							</a>
-						<?php else : ?>
-							<button type="button" class="typee-auth-social-btn" data-typee-social-placeholder="Facebook">
-								<svg class="typee-auth-social-btn__svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-								<span>Tiếp tục với Facebook</span>
-							</button>
-						<?php endif; ?>
-					</div>
-					<p class="typee-auth-social-msg" data-typee-social-msg role="status" hidden></p>
 
 					<!-- Footnote Banner (Figma 82:5917) -->
 					<div class="typee-auth-footnote">

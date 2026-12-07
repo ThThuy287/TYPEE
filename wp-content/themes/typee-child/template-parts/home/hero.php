@@ -42,25 +42,25 @@ $tag_pos   = array( 'is-tl', 'is-tr', 'is-bl', 'is-br' );
 	<span class="ty-hero__glow ty-hero__glow--b" aria-hidden="true"></span>
 	<div class="ty-container ty-hero__grid">
 		<div class="ty-hero__copy">
-			<div class="ty-hero__pill">
-				<span class="ty-dot"></span>
-				<span class="ty-hero__pill-strong">TYPEE STUDIO</span>
-				<span class="ty-hero__pill-sep" aria-hidden="true">|</span>
-				<span>Xưởng chế tác bàn phím cơ Custom</span>
-			</div>
-			<h1 class="ty-hero__title">
-				STUDIO BÀN PHÍM CƠ <span class="ty-grad">&amp;</span><br>
-				<span class="ty-grad">TỰ RÁP</span> THEO CHẤT RIÊNG
-			</h1>
-			<p class="ty-hero__lead">
-				<?php
-				printf(
-					/* translators: %s: số sản phẩm */
-					esc_html__( 'Khám phá hơn %s mẫu Kit nhôm CNC nguyên khối, Switch cơ học đã lube sẵn bằng dầu bôi trơn Krytox 205g0 và Keycap PBT chuẩn Cherry profile cao cấp nhất thị trường.', 'typee-child' ),
-					esc_html( number_format_i18n( $count ) )
-				);
-				?>
-			</p>
+                        <div class="ty-hero__pill">
+                                <span class="ty-dot"></span>
+                                <span class="ty-hero__pill-strong">TYPEE STUDIO</span>
+                                <span class="ty-hero__pill-sep" aria-hidden="true">|</span>
+                                <span>Không gian Bàn phím cơ &amp; Custom Setup</span>
+                        </div>
+                        <h1 class="ty-hero__title">
+                                CHẠM ĐỈNH CẢM XÚC <span class="ty-grad">&amp;</span><br>
+                                <span class="ty-grad">CUSTOM</span> THEO GU RIÊNG
+                        </h1>
+                        <p class="ty-hero__lead">
+                                <?php
+                                printf(
+                                        /* translators: %s: số sản phẩm */
+                                        esc_html__( 'Khám phá hơn %s mẫu Kit nhôm CNC nguyên khối, Switch cơ học đã lube sẵn Krytox 205g0 và Keycap PBT chuẩn Cherry — Định hình phong cách góc làm việc của riêng bạn.', 'typee-child' ),
+                                        esc_html( number_format_i18n( max( 20, $count ) ) )
+                                );
+                                ?>
+                        </p>
 			<div class="ty-hero__actions">
 				<?php if ( typee_url( 'builder' ) ) : ?>
 					<a class="ty-btn ty-btn--primary" href="<?php echo esc_url( typee_url( 'builder' ) ); ?>">

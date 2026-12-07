@@ -38,14 +38,14 @@ if ( function_exists( 'wc_get_products' ) ) {
 	);
 }
 $nav = array(
-	array( 'key' => 'home', 'text' => 'Trang chủ' ),
-	array( 'key' => 'builder', 'text' => 'Custom Builder', 'badge' => 'HOT' ),
-	array( 'key' => 'prebuilt', 'text' => 'Bàn phím cơ' ),
-	array( 'key' => 'kit', 'text' => 'Khung Kit (Barebone)' ),
-	array( 'key' => 'switch', 'text' => 'Switch' ),
-	array( 'key' => 'keycap', 'text' => 'Keycap & Phụ kiện' ),
-	array( 'key' => 'compare', 'text' => 'So sánh' ),
-	array( 'key' => 'guides', 'text' => 'Cẩm nang Modding' ),
+        array( 'key' => 'home', 'text' => 'Trang chủ' ),
+        array( 'key' => 'builder', 'text' => 'Tự ráp phím', 'badge' => 'HOT' ),
+        array( 'key' => 'prebuilt', 'text' => 'Bàn phím cơ' ),
+        array( 'key' => 'kit', 'text' => 'Kit bàn phím' ),
+        array( 'key' => 'switch', 'text' => 'Switch' ),
+        array( 'key' => 'keycap', 'text' => 'Keycap & Phụ kiện' ),
+        array( 'key' => 'compare', 'text' => 'So sánh' ),
+        array( 'key' => 'guides', 'text' => 'Cẩm nang' ),
 );
 ?>
 <!DOCTYPE html>

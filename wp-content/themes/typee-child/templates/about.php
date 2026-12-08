@@ -425,7 +425,7 @@ $team_members = array(
 
 			<div class="typee-about-modal__grid">
 				<div class="typee-about-showroom-card">
-					<span class="typee-about-showroom-card__city">HÀ NỘI STUDIO</span>
+					<span class="typee-about-showroom-card__city">ĐỒNG NAI STUDIO</span>
 					<strong class="typee-about-showroom-card__addr"><?php echo esc_html( typee_copy( 'address_hn' ) ); ?></strong>
 					<p class="typee-about-showroom-card__meta">
 						<?php typee_the_icon( 'schedule', 14 ); ?>

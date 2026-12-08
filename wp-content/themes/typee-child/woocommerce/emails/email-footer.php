@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 $email        = $email ?? null;
 $hotline      = function_exists( 'typee_copy' ) ? typee_copy( 'hotline' ) : '1900 8899';
-$addr_hn      = function_exists( 'typee_copy' ) ? typee_copy( 'address_hn' ) : '42 Triều Khúc, Thanh Xuân, Hà Nội';
+$addr_hn      = function_exists( 'typee_copy' ) ? typee_copy( 'address_hn' ) : '113 Nguyễn Huệ, Khu phố Phú Trung, Bình Long, Đồng Nai';
 $addr_hcm     = function_exists( 'typee_copy' ) ? typee_copy( 'address_hcm' ) : '188 Nam Kỳ Khởi Nghĩa, Quận 3, TP.HCM';
 $tracking_url = function_exists( 'typee_url' ) ? typee_url( 'tracking' ) : home_url( '/tra-cuu-don-hang/' );
 $warranty_url = function_exists( 'typee_url' ) ? typee_url( 'warranty' ) : home_url( '/bao-hanh/' );
@@ -44,7 +44,7 @@ $warranty_url = function_exists( 'typee_url' ) ? typee_url( 'warranty' ) : home_
 													<a href="tel:<?php echo esc_attr( preg_replace( '/\s+/', '', $hotline ) ); ?>">Hotline: <?php echo esc_html( $hotline ); ?></a>
 												</p>
 												<p class="ty-footer-address">
-													HN: <?php echo esc_html( $addr_hn ); ?> &nbsp;|&nbsp; HCM: <?php echo esc_html( $addr_hcm ); ?>
+													ĐN: <?php echo esc_html( $addr_hn ); ?> &nbsp;|&nbsp; HCM: <?php echo esc_html( $addr_hcm ); ?>
 												</p>
 												<?php
 												$email_footer_text = get_option( 'woocommerce_email_footer_text' );

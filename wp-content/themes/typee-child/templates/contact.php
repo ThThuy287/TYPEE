@@ -126,7 +126,7 @@ $prefill_tel  = $current_user ? (string) get_user_meta( $current_user->ID, 'bill
 					<div class="typee-contact-showroom__head">
 						<div class="typee-contact-showroom__title-group">
 							<div class="typee-contact-showroom__badges">
-								<span class="typee-contact-badge typee-contact-badge--neutral">HUB MIỀN BẮC &amp; RMA CENTER</span>
+								<span class="typee-contact-badge typee-contact-badge--neutral">HUB ĐỒNG NAI &amp; RMA CENTER</span>
 								<span class="typee-contact-status-dot" title="Đang mở cửa" aria-hidden="true"></span>
 							</div>
 							<h2 class="typee-contact-showroom__name">Showroom Đồng Nai</h2>

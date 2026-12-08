@@ -22,6 +22,8 @@ require_once TYPEE_CHILD_DIR . '/inc/builder-data.php';
 require_once TYPEE_CHILD_DIR . '/inc/compare-data.php';
 require_once TYPEE_CHILD_DIR . '/inc/catalog.php';
 require_once TYPEE_CHILD_DIR . '/inc/single-product.php';
+require_once TYPEE_CHILD_DIR . '/inc/quick-add.php';
+require_once TYPEE_CHILD_DIR . '/inc/cart-ui.php';
 require_once TYPEE_CHILD_DIR . '/inc/search.php';
 require_once TYPEE_CHILD_DIR . '/inc/tracking-warranty.php';
 require_once TYPEE_CHILD_DIR . '/inc/account.php';
@@ -77,8 +79,11 @@ add_action( 'wp_enqueue_scripts', function () {
 	if ( 'guides' === typee_current_virtual() || is_singular( 'post' ) ) {
 		typee_style( 'typee-guides', 'guides.css' );
 		wp_enqueue_script( 'typee-guides', TYPEE_CHILD_URI . '/assets/js/guides.js', array( 'typee-main' ), typee_asset_ver( 'js/guides.js' ), true );
+		if ( is_singular( 'post' ) && comments_open() && get_option( 'thread_comments' ) ) {
+			wp_enqueue_script( 'comment-reply' );
+		}
 	}
-	if ( 'warranty' === typee_current_virtual() ) {
+	if ( in_array( typee_current_virtual(), array( 'warranty', 'terms', 'privacy' ), true ) ) {
 		typee_style( 'typee-warranty', 'warranty.css' );
 		wp_enqueue_script( 'typee-warranty', TYPEE_CHILD_URI . '/assets/js/warranty.js', array( 'typee-main' ), typee_asset_ver( 'js/warranty.js' ), true );
 	}
@@ -107,12 +112,18 @@ add_action( 'wp_enqueue_scripts', function () {
 		typee_style( 'typee-checkout', 'checkout.css' );
 		wp_enqueue_script( 'typee-checkout', TYPEE_CHILD_URI . '/assets/js/checkout.js', array( 'jquery', 'typee-main' ), typee_asset_ver( 'js/checkout.js' ), true );
 	}
+	if ( function_exists( 'is_cart' ) && is_cart() ) {
+		// Dùng lại ribbon/stepper và biến màu của trang Thanh toán để hai trang đồng nhất.
+		typee_style( 'typee-checkout', 'checkout.css' );
+		typee_style( 'typee-cart', 'cart.css', array( 'typee-base', 'typee-checkout' ) );
+	}
 	if ( function_exists( 'is_account_page' ) && is_account_page() ) {
 		typee_style( 'typee-account', 'account.css', array( 'typee-base', 'typee-components' ) );
 		wp_enqueue_script( 'typee-account', TYPEE_CHILD_URI . '/assets/js/account.js', array( 'typee-main' ), typee_asset_ver( 'js/account.js' ), true );
 	}
 
 	wp_enqueue_script( 'typee-main', TYPEE_CHILD_URI . '/assets/js/main.js', array( 'jquery' ), typee_asset_ver( 'js/main.js' ), true );
+	wp_enqueue_script( 'typee-quick-add', TYPEE_CHILD_URI . '/assets/js/quick-add.js', array( 'typee-main' ), typee_asset_ver( 'js/quick-add.js' ), true );
 	wp_enqueue_script( 'typee-search', TYPEE_CHILD_URI . '/assets/js/search.js', array( 'typee-main' ), typee_asset_ver( 'js/search.js' ), true );
 	wp_localize_script(
 		'typee-main',
@@ -128,6 +139,9 @@ add_action( 'wp_enqueue_scripts', function () {
 			'singleCartNonce' => wp_create_nonce( 'typee_single_cart_nonce' ),
 			'searchNonce'     => wp_create_nonce( 'typee_search_nonce' ),
 			'trackingNonce'   => wp_create_nonce( 'typee_tracking_nonce' ),
+			'currentUserId'   => (int) get_current_user_id(),
+			'accountNonce'    => is_user_logged_in() ? wp_create_nonce( 'typee_account_ajax' ) : '',
+			'newsletterNonce' => wp_create_nonce( 'typee_newsletter_nonce' ),
 		)
 	);
 }, 20 );
@@ -175,4 +189,20 @@ add_action( 'after_setup_theme', function () {
 	);
 }, 20 );
 
-remove_filter('template_redirect', 'redirect_canonical');
+/**
+ * Fallback ảnh bài viết cẩm nang từ thư mục theme (Git) nếu chưa chép `wp-content/uploads/`.
+ */
+add_filter( 'wp_get_attachment_image_src', function ( $image, $attachment_id ) {
+	if ( ! is_array( $image ) ) {
+		return $image;
+	}
+	$file = get_attached_file( $attachment_id );
+	if ( $file && file_exists( $file ) ) {
+		return $image;
+	}
+	$rel = ltrim( (string) get_post_meta( $attachment_id, '_typee_theme_asset', true ), '/' );
+	if ( $rel && file_exists( TYPEE_CHILD_DIR . '/assets/images/' . $rel ) ) {
+		return array( TYPEE_CHILD_URI . '/assets/images/' . $rel, 1408, 792, false );
+	}
+	return $image;
+}, 10, 2 );

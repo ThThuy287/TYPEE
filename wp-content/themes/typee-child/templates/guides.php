@@ -485,7 +485,7 @@ get_header();
 					</span>
 					<h2 class="typee-guides-cta-banner__title">Bạn Cần Hướng Dẫn Chi Tiết Cho Một Cây Phím Cụ Thể?</h2>
 					<p class="typee-guides-cta-banner__desc">
-						Đội ngũ KTV TYPEE Lab luôn sẵn sàng hỗ trợ bạn qua Hotline/Zalo Kỹ thuật hoặc trực tiếp tại Lab Hà Nội &amp; TP.HCM. Hỗ trợ test switch mẫu, cân wire trực tiếp và hướng dẫn cấu hình VIA / QMK chi tiết.
+						Đội ngũ KTV TYPEE Lab luôn sẵn sàng hỗ trợ bạn qua Hotline/Zalo Kỹ thuật hoặc trực tiếp tại Lab Đồng Nai &amp; TP.HCM. Hỗ trợ test switch mẫu, cân wire trực tiếp và hướng dẫn cấu hình VIA / QMK chi tiết.
 					</p>
 				</div>
 

@@ -193,7 +193,7 @@ do_action( 'woocommerce_before_main_content' );
 		$promises = array(
 			array( 'handyman', 'Dịch Vụ Modding & Lube Studio', 'Hỗ trợ cân wire stab Holee mod, lube switch Krytox 205g0 + GPL 105, dán tape mod chuyên nghiệp tại phòng thu TYPEE.' ),
 			array( 'verified_user', 'Bảo Hành Chính Hãng 12T', 'Cam kết bảo hành 12 tháng đối với vỏ Kit CNC & mạch PCB Hotswap. Đổi mới lập tức trong 7 ngày nếu có lỗi từ nhà sản xuất.' ),
-			array( 'bolt', 'Giao Hỏa Tốc 2H Nội Thành', 'Kho hàng trực tiếp tại 42 Triều Khúc (Hà Nội) & 188 Nam Kỳ Khởi Nghĩa (TP.HCM). Đóng gói chống sốc bóng khí 3 lớp.' ),
+			array( 'bolt', 'Giao Hỏa Tốc 2H Nội Thành', 'Kho hàng trực tiếp tại 113 Nguyễn Huệ, Đồng Nai & 188 Nam Kỳ Khởi Nghĩa (TP.HCM). Đóng gói chống sốc bóng khí 3 lớp.' ),
 			array( 'tune', 'Custom Builder 3D Trực Quan', 'Tự do phối ghép Kit, Switch, Plate, Foam và Keycap theo sở thích âm thanh với công cụ giả lập thời gian thực.' ),
 		);
 		foreach ( $promises as $p ) :

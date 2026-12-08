@@ -428,7 +428,7 @@ get_header();
 								<span class="typee-warranty-hub__badge">Lab &amp; Hub Miền Bắc</span>
 							</div>
 							<dl class="typee-warranty-hub__info">
-								<div><dt>Địa chỉ tiếp nhận:</dt><dd>Tầng 4, Tòa nhà KeebSpace, 18A Lê Thánh Tông, Hoàn Kiếm, Hà Nội</dd></div>
+								<div><dt>Địa chỉ tiếp nhận:</dt><dd>113 Nguyễn Huệ, Khu phố Phú Trung, Bình Long, Đồng Nai</dd></div>
 								<div><dt>Người nhận:</dt><dd>Bộ phận Kỹ thuật e-RMA TYPEE</dd></div>
 								<div><dt>Điện thoại nội bộ:</dt><dd class="ty-mono"><strong>024 7799 8899</strong> (Ext: 102)</dd></div>
 								<div><dt>Giờ làm việc:</dt><dd>09:00 - 21:00 (Thứ 2 đến Chủ Nhật)</dd></div>

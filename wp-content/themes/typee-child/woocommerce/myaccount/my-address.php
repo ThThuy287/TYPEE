@@ -356,7 +356,7 @@ $default_tel  = (string) get_user_meta( $user_id, 'billing_phone', true );
 			<?php typee_the_icon( 'local_shipping', 18 ); ?>
 			<div>
 				<strong>Giao hỏa tốc 2H nội thành</strong>
-				<span>Hỗ trợ nội thành Hà Nội &amp; TP.HCM, đồng kiểm ngoại quan trước khi nhận.</span>
+				<span>Hỗ trợ nội thành Đồng Nai &amp; TP.HCM, đồng kiểm ngoại quan trước khi nhận.</span>
 			</div>
 		</div>
 		<div class="typee-account-addr-logistics__item">

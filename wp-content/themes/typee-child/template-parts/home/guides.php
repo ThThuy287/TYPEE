@@ -25,10 +25,10 @@ if ( ! $posts ) {
 	<div class="ty-container">
 		<div class="ty-section-head">
 			<div class="ty-section-head__main">
-				<span class="ty-eyebrow"><?php typee_the_icon( 'handyman', 14 ); ?> THƯ VIỆN KIẾN THỨC DIY</span>
-				<h2 class="ty-h2">CẨM NANG MODDING &amp; NEWBIE</h2>
-				<p class="ty-section-head__desc">Hướng dẫn chọn linh kiện, cân wire stab, lube switch, tape mod và foam – kèm combo dụng cụ mua nhanh.</p>
-			</div>
+                <span class="ty-eyebrow"><?php typee_the_icon( 'handyman', 14 ); ?> GÓC CHIA SẺ &amp; KINH NGHIỆM</span>
+                <h2 class="ty-h2">CẨM NANG CHƠI PHÍM &amp; MODDING</h2>
+                <p class="ty-section-head__desc">Hướng dẫn chọn Kit, cân wire stabilizer, lube switch, tape mod và lót foam — kèm gợi ý combo dụng cụ chuẩn thợ.</p>
+            </div>
 			<?php if ( typee_url( 'guides' ) ) : ?>
 				<a class="ty-more" href="<?php echo esc_url( typee_url( 'guides' ) ); ?>">Xem tất cả cẩm nang <?php typee_the_icon( 'arrow_forward', 12 ); ?></a>
 			<?php endif; ?>

@@ -10,13 +10,13 @@ defined( 'ABSPATH' ) || exit;
 
 // Nội dung tiếp thị mặc định theo Figma; mô tả danh mục trong WP Admin (nếu có) sẽ được ưu tiên.
 $defaults = apply_filters(
-	'typee_home_category_copy',
-	array(
-		'pre-built' => array( 'badge' => 'PRE-BUILT', 'title' => 'Bàn Phím Cơ Lắp Sẵn', 'desc' => 'Mở hộp cắm là dùng. Đã cân chỉnh stab, lót tiêu âm Poron và switch mượt mà sẵn sàng sử dụng ngay.', 'cta' => 'Khám phá %d+ mẫu', 'accent' => true ),
-		'kit'       => array( 'badge' => 'NHÔM CNC GASKET', 'title' => 'Khung Kit Barebone', 'desc' => 'Trọng lượng đầm chắc, âm gõ clack/thock tuỳ chỉnh.', 'cta' => 'Xem danh mục Barebone', 'accent' => false ),
-		'switch'    => array( 'badge' => 'ĐÃ LUBE SẴN', 'title' => 'Switch Cơ Tuyển Chọn', 'desc' => 'Linear êm mượt, Tactile nảy rõ và Silent văn phòng.', 'cta' => '', 'accent' => true ),
-		'keycap'    => array( 'badge' => 'PBT 1.6MM', 'title' => 'Keycap PBT Đỉnh Cao', 'desc' => 'Dye-sub & Double-shot không bao giờ bóng nhờn.', 'cta' => '', 'accent' => false ),
-	)
+        'typee_home_category_copy',
+        array(
+                'pre-built' => array( 'badge' => 'PRE-BUILT', 'title' => 'Bàn Phím Cơ Lắp Sẵn', 'desc' => 'Mở hộp cắm là dùng. Cân chỉnh stab sẵn, lót tiêu âm Poron cho cảm giác gõ đầm chắc ngay từ lần chạm đầu tiên.', 'cta' => 'Khám phá %d+ mẫu', 'accent' => true ),
+                'kit'       => array( 'badge' => 'NHÔM CNC GASKET', 'title' => 'Kit Bàn Phím (Barebone)', 'desc' => 'Khung nhôm CNC nguyên khối, tự do phối Switch và Keycap theo chất âm clack hoặc thock yêu thích.', 'cta' => 'Xem các mẫu Kit', 'accent' => false ),
+                'switch'    => array( 'badge' => 'PRE-LUBED', 'title' => 'Switch Cơ Học', 'desc' => 'Đầy đủ Linear êm mượt, Tactile nảy rõ và Silent yên tĩnh cho văn phòng.', 'cta' => '', 'accent' => true ),
+                'keycap'    => array( 'badge' => 'PBT CAO CẤP', 'title' => 'Keycap Set & Artisan', 'desc' => 'Nhựa PBT dày 1.6mm in Dye-sub / Double-shot sắc nét, bền màu không bóng dầu.', 'cta' => '', 'accent' => false ),
+        )
 );
 
 $cards = array();

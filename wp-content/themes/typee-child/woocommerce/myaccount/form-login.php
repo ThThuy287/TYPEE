@@ -522,7 +522,7 @@ do_action( 'woocommerce_before_customer_login_form' );
 						<span>Bảo mật hệ thống e-RMA &amp; lịch sử bảo hành theo số serial (SN)</span>
 					</div>
 					<div class="typee-auth-specs__meta">
-						<span>Showroom Hà Nội: <?php echo esc_html( typee_copy( 'address_hn' ) ); ?></span>
+						<span>Showroom Đồng Nai: <?php echo esc_html( typee_copy( 'address_hn' ) ); ?></span>
 						<a class="typee-auth-specs__hotline" href="tel:<?php echo esc_attr( preg_replace( '/\s+/', '', typee_copy( 'hotline' ) ) ); ?>">
 							HOTLINE: <?php echo esc_html( typee_copy( 'hotline' ) ); ?>
 						</a>

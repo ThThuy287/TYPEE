@@ -193,7 +193,7 @@ function typee_catalog_context( $tt = 0, $source = null ) {
 		'title'    => 'Tất cả sản phẩm',
 		'desc'     => 'Tuyển chọn các mẫu Kit phím cơ nhôm CNC 6063 nguyên khối, bàn phím cơ nguyên chiếc, switch và keycap chính hãng. Lọc trực tiếp theo thông số kỹ thuật thật từ kho hàng TYPEE.',
 		'badge'    => '',
-		'ready'    => 'Kho Hà Nội & TP.HCM sẵn sàng giao 2H',
+		'ready'    => 'Kho Đồng Nai & TP.HCM sẵn sàng giao 2H',
 		'banner'   => '',
 		'search'   => $search,
 		'crumbs'   => array(),

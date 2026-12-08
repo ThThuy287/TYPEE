@@ -2,7 +2,7 @@
  * TYPEE – Trang Về chúng tôi & Câu chuyện thương hiệu (About Us)
  * - Cuộn mượt tới khu vực Quy trình chế tác Lab (#lab-process)
  * - Tương tác chọn bước trên timeline 4 công đoạn (click / keyboard)
- * - Modal thông tin hệ thống Showroom Hà Nội & TP.HCM
+ * - Modal thông tin hệ thống Showroom Đồng Nai & TP.HCM
  */
 (function () {
 	'use strict';

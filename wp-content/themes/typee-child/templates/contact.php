@@ -115,10 +115,10 @@ $prefill_tel  = $current_user ? (string) get_user_meta( $current_user->ID, 'bill
 					</ul>
 				</article>
 
-				<!-- Showroom Hà Nội Card (#82:10193) -->
+				<!-- Showroom Đồng Nai Card (#82:10193) -->
 				<article
 					class="typee-contact-showroom typee-contact-showroom--north"
-					data-showroom-card="hn"
+					data-showroom-card="dn"
 					tabindex="0"
 					role="button"
 					aria-pressed="false"
@@ -126,10 +126,10 @@ $prefill_tel  = $current_user ? (string) get_user_meta( $current_user->ID, 'bill
 					<div class="typee-contact-showroom__head">
 						<div class="typee-contact-showroom__title-group">
 							<div class="typee-contact-showroom__badges">
-								<span class="typee-contact-badge typee-contact-badge--neutral">HUB MIỀN BẮC &amp; RMA CENTER</span>
+								<span class="typee-contact-badge typee-contact-badge--neutral">HUB ĐỒNG NAI &amp; RMA CENTER</span>
 								<span class="typee-contact-status-dot" title="Đang mở cửa" aria-hidden="true"></span>
 							</div>
-							<h2 class="typee-contact-showroom__name">Showroom Hà Nội</h2>
+							<h2 class="typee-contact-showroom__name">Showroom Đồng Nai</h2>
 						</div>
 						<div class="typee-contact-showroom__icon-box typee-contact-showroom__icon-box--neutral" aria-hidden="true">
 							<?php typee_the_icon( 'home_pin', 20 ); ?>
@@ -142,8 +142,8 @@ $prefill_tel  = $current_user ? (string) get_user_meta( $current_user->ID, 'bill
 								<?php typee_the_icon( 'location_on', 16 ); ?>
 							</span>
 							<div class="typee-contact-showroom__item-text">
-								<strong>Tầng 4, Tòa nhà KeebSpace, 18A Lê Thánh Tông, Hoàn Kiếm, Hà Nội</strong>
-								<span>Khu trung tâm Pháp cổ, có thang máy &amp; bãi đỗ xe</span>
+								<strong>113 Nguyễn Huệ, Khu phố Phú Trung, Bình Long, Đồng Nai</strong>
+								<span>Mặt tiền đường Nguyễn Huệ, có khu trải nghiệm phím &amp; bãi đỗ xe</span>
 							</div>
 						</li>
 						<li class="typee-contact-showroom__item">
@@ -151,7 +151,7 @@ $prefill_tel  = $current_user ? (string) get_user_meta( $current_user->ID, 'bill
 								<?php typee_the_icon( 'call', 15 ); ?>
 							</span>
 							<div class="typee-contact-showroom__item-text">
-								<strong><a class="typee-contact-inline-link" href="tel:19008899">1900 8899</a> <span class="typee-contact-muted-inline">(Nhánh 3: Showroom Hà Nội)</span></strong>
+								<strong><a class="typee-contact-inline-link" href="tel:19008899">1900 8899</a> <span class="typee-contact-muted-inline">(Nhánh 3: Showroom Đồng Nai)</span></strong>
 							</div>
 						</li>
 						<li class="typee-contact-showroom__item">

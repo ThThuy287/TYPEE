@@ -16,7 +16,7 @@ $custom_form = apply_filters( 'typee_newsletter_form', '' );
 			<div class="ty-news__copy">
                                 <span class="ty-news__pill"><?php typee_the_icon( 'mail', 14 ); ?> GIA NHẬP CỘNG ĐỒNG TYPEE</span>
                                 <h3 class="ty-news__title">Tặng ngay voucher giảm 10% (mã TYPEENEW10) cho đơn đầu tiên</h3>
-                                <p class="ty-news__desc">Đăng ký nhận tin sớm nhất về các đợt mở bán Kit nhôm CNC giới hạn, Switch hot về kho và lịch Offline giao lưu phím cơ tại Hà Nội &amp; TP.HCM.</p>
+                                <p class="ty-news__desc">Đăng ký nhận tin sớm nhất về các đợt mở bán Kit nhôm CNC giới hạn, Switch hot về kho và lịch Offline giao lưu phím cơ tại Đồng Nai &amp; TP.HCM.</p>
                         </div>
 			<div class="ty-news__form-wrap">
 				<?php if ( $custom_form ) : ?>

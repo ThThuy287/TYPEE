@@ -28,7 +28,7 @@ $toc_items = array(
 $faqs = array(
 	array(
 		'q' => 'Tôi làm mất hóa đơn giấy thì có được bảo hành tại TYPEE không?',
-		'a' => 'Hoàn toàn được. Toàn bộ đơn hàng tại TYPEE được kích hoạt bảo hành điện tử e-RMA theo Số Serial Number (SN) dập trên đáy case hoặc Số điện thoại đặt hàng. Bạn chỉ cần nhập SĐT hoặc mã đơn tại trang Tra cứu e-RMA để kiểm tra thời hạn bảo hành còn lại.',
+		'a' => 'Có. Bạn dùng mã đơn hàng cùng số điện thoại hoặc email đặt hàng để tra cứu thời hạn bảo hành của từng sản phẩm. Nếu đã gửi yêu cầu bảo hành, bạn cũng có thể tra cứu bằng mã e-RMA và cùng thông tin liên hệ.',
 	),
 	array(
 		'q' => 'Tôi tự thay switch, keycap hoặc lube switch trên phím hotswap có bị mất bảo hành không?',
@@ -36,7 +36,7 @@ $faqs = array(
 	),
 	array(
 		'q' => 'Chi phí vận chuyển khi gửi bảo hành e-RMA được tính như thế nào?',
-		'a' => 'Đối với sản phẩm lỗi nhà sản xuất trong 7 ngày đầu (1-đổi-1), TYPEE miễn phí 100% cước vận chuyển 2 chiều. Trong thời gian bảo hành 12 tháng, TYPEE hỗ trợ miễn phí lượt thu gom bảo hành qua bưu tá liên kết Viettel Post / GHN đối với lỗi phần cứng xác nhận từ hãng.',
+		'a' => 'Đối với sản phẩm lỗi nhà sản xuất trong 7 ngày đầu (1-đổi-1), TYPEE miễn phí 100% cước vận chuyển 2 chiều. Trong thời gian bảo hành 12 tháng, TYPEE hỗ trợ miễn phí lượt thu gom bảo hành qua đối tác vận chuyển của TYPEE đối với lỗi phần cứng xác nhận từ hãng.',
 	),
 	array(
 		'q' => 'Thời gian kiểm định và hoàn trả bàn phím sau bảo hành mất bao lâu?',
@@ -332,7 +332,7 @@ get_header();
 								<h3>Được tiếp nhận bảo hành</h3>
 							</div>
 							<ul class="typee-warranty-matrix__list">
-								<li><?php typee_the_icon( 'check', 16 ); ?><span>Sản phẩm còn trong thời hạn bảo hành căn cứ theo mã Serial Number hoặc SĐT mua hàng.</span></li>
+								<li><?php typee_the_icon( 'check', 16 ); ?><span>Sản phẩm thuộc đơn đã giao thành công và còn hạn bảo hành tại thời điểm gửi yêu cầu.</span></li>
 								<li><?php typee_the_icon( 'check', 16 ); ?><span>PCB bị lỗi mất hàng (matrix column/row), không nhận switch dù socket hotswap nguyên vẹn.</span></li>
 								<li><?php typee_the_icon( 'check', 16 ); ?><span>Lỗi mất kết nối Bluetooth, 2.4GHz chập chờn hoặc không sạc được pin trong điều kiện cắm sạc chuẩn máy tính (5V - 0.5A/1A).</span></li>
 								<li><?php typee_the_icon( 'check', 16 ); ?><span>Đèn LED RGB hỏng bóng hoặc chập màu hiển thị do lỗi nhà sản xuất trên bo mạch.</span></li>
@@ -378,7 +378,7 @@ get_header();
 							<span class="typee-warranty-step__num ty-mono" aria-hidden="true">01</span>
 							<span class="typee-warranty-step__icon" aria-hidden="true"><?php typee_the_icon( 'edit', 18 ); ?></span>
 							<h3>Tạo yêu cầu e-RMA</h3>
-							<p>Điền biểu mẫu trực tuyến: nhập SĐT, mã Serial phím và mô tả tình trạng sự cố (kèm video ngắn nếu có).</p>
+							<p>Nhập mã đơn hàng cùng số điện thoại hoặc email đặt hàng rồi xác thực đơn. Chọn sản phẩm, chọn loại lỗi, nhập mô tả ít nhất 10 ký tự và gửi yêu cầu. Lưu mã e-RMA để theo dõi tiến độ.</p>
 							<span class="typee-warranty-step__meta">Thời gian: 2 phút</span>
 						</div>
 
@@ -386,7 +386,7 @@ get_header();
 							<span class="typee-warranty-step__num ty-mono" aria-hidden="true">02</span>
 							<span class="typee-warranty-step__icon" aria-hidden="true"><?php typee_the_icon( 'local_shipping', 18 ); ?></span>
 							<h3>Thu gom tận nơi</h3>
-							<p>Bưu tá liên kết (Viettel Post / GHN) đến tận nhà lấy sản phẩm đã đóng gói hoặc bạn ghé gửi trực tiếp tại Showroom.</p>
+							<p>Sau khi TYPEE xác nhận phương thức tiếp nhận, bạn có thể giao sản phẩm đã đóng gói cho bưu tá hoặc mang trực tiếp đến showroom.</p>
 							<span class="typee-warranty-step__meta">Miễn phí lượt gửi bảo hành</span>
 						</div>
 

@@ -35,7 +35,7 @@ $cats = get_terms(
 				</a>
 				<p class="ty-footer__desc">TYPEE Studio — Không gian dành cho cộng đồng đam mê bàn phím cơ custom, kit nhôm CNC, switch tuyển chọn và nghệ thuật tối giản góc setup.</p>
 				<ul class="ty-footer__contact">
-					<li><strong>Đồng Nai:</strong> <?php echo esc_html( typee_copy( 'address_hn' ) ); ?></li>
+					<li><strong>Hà Nội:</strong> <?php echo esc_html( typee_copy( 'address_hn' ) ); ?></li>
 					<li><strong>TP.HCM:</strong> <?php echo esc_html( typee_copy( 'address_hcm' ) ); ?></li>
 					<li><strong>Hotline:</strong> <?php echo esc_html( typee_copy( 'hotline_note' ) ); ?></li>
 				</ul>

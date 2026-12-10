@@ -148,7 +148,7 @@ function typee_copy( $key ) {
 				'promo_suffix'  => ' giảm 10% tối đa 100K',
 				'hotline'       => '1900 8899',
 				'showroom'      => 'Showroom mở cửa 09:00 - 21:00',
-				'address_hn'    => '113 Nguyễn Huệ, Khu phố Phú Trung, Bình Long, Đồng Nai',
+				'address_hn'    => '42 Triều Khúc, Thanh Xuân, Hà Nội',
 				'address_hcm'   => '188 Nam Kỳ Khởi Nghĩa, Quận 3, TP.HCM',
 				'hotline_note'  => '1900 8899 (Hỗ trợ 24/7)',
 				'brand_tagline' => 'CUSTOM STUDIO',

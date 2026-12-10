@@ -188,7 +188,7 @@ get_header();
 						<h2 class="typee-warranty-section__title">Tổng quan chính sách bảo hành</h2>
 					</div>
 					<p class="typee-warranty-section__lead">
-						TYPEE áp dụng cơ chế bảo hành điện tử <strong>e-RMA (Electronic Return Merchandise Authorization)</strong> cho toàn bộ bàn phím cơ hoàn thiện, bộ Kit barebone và linh kiện phân phối chính hãng. Mọi thông tin giao dịch, ngày xuất kho và lịch sử hỗ trợ kỹ thuật được định danh trực tiếp qua Mã đơn hàng và Số điện thoại / Email mua hàng của quý khách.
+						TYPEE áp dụng cơ chế bảo hành điện tử <strong>e-RMA (Electronic Return Merchandise Authorization)</strong> cho toàn bộ bàn phím cơ hoàn thiện, bộ Kit barebone và linh kiện phân phối chính hãng. Để tra cứu đơn hàng hoặc gửi yêu cầu bảo hành, hãy nhập mã đơn hàng cùng số điện thoại hoặc email đã dùng khi đặt hàng.
 					</p>
 
 					<div class="typee-warranty-pillars">
@@ -197,7 +197,7 @@ get_header();
 								<?php typee_the_icon( 'qr_code', 18 ); ?>
 								<h3>Tra cứu thuận tiện</h3>
 							</div>
-							<p>Khách hàng có thể cung cấp mã đơn hàng hoặc thông tin mua hàng để kiểm tra điều kiện bảo hành mà không cần tìm lại toàn bộ chứng từ giấy.</p>
+							<p>Bạn có thể dùng mã đơn hàng hoặc mã e-RMA cùng thông tin liên hệ khi đặt hàng để theo dõi tiến độ xử lý.</p>
 						</div>
 						<div class="typee-warranty-pillar">
 							<div class="typee-warranty-pillar__head">
@@ -230,10 +230,10 @@ get_header();
 						<!-- Nhóm 1: Kit & Pre-built -->
 						<div class="typee-warranty-cat-card">
 							<div class="typee-warranty-cat-card__top">
-								<h3>Khung Kit Barebone &amp; Pre-built</h3>
+								<h3>Khung Kit, mạch PCB và bàn phím lắp sẵn</h3>
 								<span class="typee-warranty-dur typee-warranty-dur--strong">12 THÁNG</span>
 							</div>
-							<p class="typee-warranty-cat-card__desc">Bao gồm bàn phím cơ nguyên chiếc hoàn thiện, barebone nhôm CNC anodized, acrylic và kit nhựa cao cấp.</p>
+							<p class="typee-warranty-cat-card__desc">Áp dụng cho bàn phím cơ lắp sẵn, khung Kit và mạch PCB. Các linh kiện thuộc phạm vi bảo hành gồm:</p>
 							<ul class="typee-warranty-list">
 								<li><?php typee_the_icon( 'check_circle', 15 ); ?><span>Mạch PCB hotswap, diode, cổng sạc Type-C, Daughterboard JST.</span></li>
 								<li><?php typee_the_icon( 'check_circle', 15 ); ?><span>Module kết nối Tri-mode (Bluetooth 5.1, Wireless 2.4GHz) &amp; MCU điều khiển.</span></li>
@@ -304,7 +304,7 @@ get_header();
 							</span>
 							<div>
 								<h3>Đổi mới linh kiện hoặc sản phẩm nguyên seal</h3>
-								<p>Áp dụng khi PCB không nhận diện tín hiệu khi cắm thử (dead on arrival), hỏng cổng Type-C, hoặc switch bị mất tiếng/lỗi lá đồng.</p>
+								<p>Áp dụng khi PCB không nhận diện tín hiệu khi cắm thử (dead on arrival), hỏng cổng Type-C, hoặc switch chập chờn do lỗi lá đồng từ nhà sản xuất.</p>
 							</div>
 						</div>
 						<span class="typee-warranty-swap-box__badge">Miễn phí 100% 2 chiều ship</span>
@@ -423,14 +423,14 @@ get_header();
 							<div class="typee-warranty-hub__top">
 								<div class="typee-warranty-hub__title">
 									<?php typee_the_icon( 'location_on', 18 ); ?>
-									<h3>TYPEE Studio Bình Long</h3>
+									<h3>TYPEE Studio Hà Nội</h3>
 								</div>
-								<span class="typee-warranty-hub__badge">Lab &amp; Hub Đồng Nai</span>
+								<span class="typee-warranty-hub__badge">Lab &amp; Hub Miền Bắc</span>
 							</div>
 							<dl class="typee-warranty-hub__info">
-								<div><dt>Địa chỉ tiếp nhận:</dt><dd>113 Nguyễn Huệ, Khu phố Phú Trung, Bình Long, Đồng Nai</dd></div>
+								<div><dt>Địa chỉ tiếp nhận:</dt><dd><?php echo esc_html( typee_copy( 'address_hn' ) ); ?></dd></div>
 								<div><dt>Người nhận:</dt><dd>Bộ phận Kỹ thuật e-RMA TYPEE</dd></div>
-								<div><dt>Điện thoại nội bộ:</dt><dd class="ty-mono"><strong>0251 7799 8899</strong> (Ext: 102)</dd></div>
+								<div><dt>Điện thoại nội bộ:</dt><dd class="ty-mono"><strong>024 7799 8899</strong> (Ext: 102)</dd></div>
 								<div><dt>Giờ làm việc:</dt><dd>09:00 - 21:00 (Thứ 2 đến Chủ Nhật)</dd></div>
 							</dl>
 						</div>
@@ -444,7 +444,7 @@ get_header();
 								<span class="typee-warranty-hub__badge">Lab &amp; Hub Miền Nam</span>
 							</div>
 							<dl class="typee-warranty-hub__info">
-								<div><dt>Địa chỉ tiếp nhận:</dt><dd>188 Nam Kỳ Khởi Nghĩa, Phường Võ Thị Sáu, Quận 3, TP.HCM</dd></div>
+								<div><dt>Địa chỉ tiếp nhận:</dt><dd><?php echo esc_html( typee_copy( 'address_hcm' ) ); ?></dd></div>
 								<div><dt>Người nhận:</dt><dd>Trung tâm Dịch vụ Kỹ thuật TYPEE Lab</dd></div>
 								<div><dt>Điện thoại nội bộ:</dt><dd class="ty-mono"><strong>028 7799 8899</strong> (Ext: 201)</dd></div>
 								<div><dt>Giờ làm việc:</dt><dd>09:00 - 21:00 (Thứ 2 đến Chủ Nhật)</dd></div>

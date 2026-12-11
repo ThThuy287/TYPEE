@@ -227,7 +227,7 @@ $render_guide = function ( $post ) {
 			<div class="ty-container typee-search-filters__inner">
 				<div class="typee-search-chips" role="group" aria-label="Lọc nhanh">
 					<a class="typee-search-chip<?php echo $is_all_filters ? ' is-active' : ''; ?>" href="<?php echo esc_url( $build_url( array( 'instock' => '', 'via' => '', 'price_range' => '', 'cat' => '', 'paged' => '' ) ) ); ?>">Tất cả</a>
-					<a class="typee-search-chip<?php echo $instock ? ' is-active' : ''; ?>" href="<?php echo esc_url( $build_url( array( 'instock' => $instock ? '' : '1', 'paged' => '' ) ) ); ?>">Còn hàng tại HN/HCM</a>
+					<a class="typee-search-chip<?php echo $instock ? ' is-active' : ''; ?>" href="<?php echo esc_url( $build_url( array( 'instock' => $instock ? '' : '1', 'paged' => '' ) ) ); ?>">Còn hàng</a>
 					<a class="typee-search-chip<?php echo $via ? ' is-active' : ''; ?>" href="<?php echo esc_url( $build_url( array( 'via' => $via ? '' : '1', 'paged' => '' ) ) ); ?>">Hỗ trợ VIA/QMK</a>
 					<a class="typee-search-chip<?php echo 'under-2m5' === $price_range ? ' is-active' : ''; ?>" href="<?php echo esc_url( $build_url( array( 'price_range' => 'under-2m5' === $price_range ? '' : 'under-2m5', 'paged' => '' ) ) ); ?>">Dưới 2.500.000₫</a>
 				</div>

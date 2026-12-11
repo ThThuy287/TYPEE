@@ -64,13 +64,13 @@ get_header();
 				<button type="button" class="ty-btn ty-btn--soft ty-builder__more" data-b-more hidden>Xem thêm</button>
 			</section>
 
-			<!-- Cột 2: Studio 3D Preview tách lớp & Thông số EAV -->
+			<!-- Cột 2: XEM TRƯỚC 3D tách lớp & Thông số EAV -->
 			<section class="ty-builder__preview" aria-label="Xem trước cấu hình 3D">
 				<div class="ty-preview ty-preview--3d" data-b-preview-box data-compat-state="idle">
 					<div class="ty-preview__bar">
 						<span class="ty-preview__live">
 							<span class="ty-dot ty-dot--ok"></span>
-							<span>STUDIO 3D PREVIEW</span>
+							<span>XEM TRƯỚC 3D</span>
 						</span>
 						<div class="ty-preview__bar-right">
 							<div class="ty-preview__modes" role="tablist" aria-label="Chế độ xem trước">
@@ -170,7 +170,7 @@ get_header();
 					<div class="ty-eav__head">
 						<span class="ty-eav__ic"><?php typee_the_icon( 'memory', 18 ); ?></span>
 						<div>
-							<span class="ty-eav__kicker">EAV COMPATIBILITY ENGINE</span>
+							<span class="ty-eav__kicker">KIỂM TRA TƯƠNG THÍCH TỰ ĐỘNG</span>
 							<strong>Thông số tương thích linh kiện</strong>
 						</div>
 					</div>
@@ -202,7 +202,7 @@ get_header();
 						<small>* Ưu đãi bundle được giỏ hàng áp dụng tự động khi đủ Kit + Switch + Keycap.</small>
 					</div>
 					<button type="button" class="ty-btn ty-btn--primary ty-sumcard__next" data-b-next>Tiếp tục <?php typee_the_icon( 'arrow_forward', 16 ); ?></button>
-					<button type="button" class="ty-btn ty-btn--primary ty-sumcard__order" data-b-order hidden><?php typee_the_icon( 'shopping_cart_checkout', 18 ); ?> Đặt hàng trọn bộ combo</button>
+					<button type="button" class="ty-btn ty-btn--primary ty-sumcard__order" data-b-order hidden><?php typee_the_icon( 'shopping_cart_checkout', 18 ); ?> Thêm trọn bộ vào giỏ hàng</button>
 					<div class="ty-sumcard__secondary">
 						<button type="button" class="ty-btn ty-btn--soft" data-typee-open="#b-save-modal"><?php typee_the_icon( 'bookmark_add', 16 ); ?> Lưu cấu hình</button>
 						<button type="button" class="ty-btn ty-btn--soft" data-b-share><?php typee_the_icon( 'share', 16 ); ?> Chia sẻ link</button>

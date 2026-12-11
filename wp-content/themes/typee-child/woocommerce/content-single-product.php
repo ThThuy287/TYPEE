@@ -177,9 +177,7 @@ do_action( 'woocommerce_before_single_product' );
 				<?php if ( $product->is_featured() || $sold_count >= 10 ) : ?>
 					<span class="ty-pdp-chip ty-pdp-chip--best"><?php typee_the_icon( 'verified', 13 ); ?> BEST SELLER</span>
 				<?php endif; ?>
-				<?php if ( ! $is_out ) : ?>
-					<span class="ty-pdp-chip ty-pdp-chip--stock"><?php typee_the_icon( 'location_on', 13 ); ?> Sẵn hàng tại HCM &amp; Đồng Nai (Hỏa tốc 2h)</span>
-				<?php else : ?>
+				<?php if ( $is_out ) : ?>
 					<span class="ty-pdp-chip ty-pdp-chip--out"><?php typee_the_icon( 'warning', 13 ); ?> Tạm hết hàng</span>
 				<?php endif; ?>
 			</div>
@@ -367,9 +365,6 @@ do_action( 'woocommerce_before_single_product' );
 						<div class="ty-pdp-stockline is-<?php echo esc_attr( $stock['state'] ); ?>" data-pdp-stock>
 							<?php typee_the_icon( 'location_on', 14, 'ty-pdp-stockline__ic' ); ?>
 							<span data-pdp-stock-text data-default-stock="<?php echo esc_attr( $stock['text'] ); ?>"><?php echo esc_html( $stock['text'] ); ?></span>
-							<?php if ( ! $is_out ) : ?>
-								<span class="ty-pdp-stockline__note">· sẵn sàng giao hỏa tốc trong 2 giờ</span>
-							<?php endif; ?>
 						</div>
 					</div>
 

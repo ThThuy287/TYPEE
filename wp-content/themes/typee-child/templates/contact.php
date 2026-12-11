@@ -115,10 +115,10 @@ $prefill_tel  = $current_user ? (string) get_user_meta( $current_user->ID, 'bill
 					</ul>
 				</article>
 
-				<!-- Showroom Hà Nội Card (#82:10193) -->
+				<!-- Showroom Đồng Nai Card (#82:10193) -->
 				<article
 					class="typee-contact-showroom typee-contact-showroom--north"
-					data-showroom-card="hn"
+					data-showroom-card="dn"
 					tabindex="0"
 					role="button"
 					aria-pressed="false"
@@ -126,10 +126,10 @@ $prefill_tel  = $current_user ? (string) get_user_meta( $current_user->ID, 'bill
 					<div class="typee-contact-showroom__head">
 						<div class="typee-contact-showroom__title-group">
 							<div class="typee-contact-showroom__badges">
-								<span class="typee-contact-badge typee-contact-badge--neutral">TRUNG TÂM BẢO HÀNH MIỀN BẮC</span>
+								<span class="typee-contact-badge typee-contact-badge--neutral">TRUNG TÂM BẢO HÀNH ĐỒNG NAI</span>
 								<span class="typee-contact-status-dot" title="Đang mở cửa" aria-hidden="true"></span>
 							</div>
-							<h2 class="typee-contact-showroom__name">Showroom Hà Nội</h2>
+							<h2 class="typee-contact-showroom__name">Showroom Đồng Nai</h2>
 						</div>
 						<div class="typee-contact-showroom__icon-box typee-contact-showroom__icon-box--neutral" aria-hidden="true">
 							<?php typee_the_icon( 'home_pin', 20 ); ?>
@@ -143,7 +143,7 @@ $prefill_tel  = $current_user ? (string) get_user_meta( $current_user->ID, 'bill
 							</span>
 							<div class="typee-contact-showroom__item-text">
 								<strong><?php echo esc_html( typee_copy( 'address_hn' ) ); ?></strong>
-								<span>Điểm trải nghiệm bàn phím và tiếp nhận bảo hành tại Hà Nội</span>
+								<span>Điểm trải nghiệm bàn phím và tiếp nhận bảo hành tại Đồng Nai</span>
 							</div>
 						</li>
 						<li class="typee-contact-showroom__item">
@@ -151,7 +151,7 @@ $prefill_tel  = $current_user ? (string) get_user_meta( $current_user->ID, 'bill
 								<?php typee_the_icon( 'call', 15 ); ?>
 							</span>
 							<div class="typee-contact-showroom__item-text">
-								<strong><a class="typee-contact-inline-link" href="tel:19008899">1900 8899</a> <span class="typee-contact-muted-inline">(Nhánh 3: Showroom Hà Nội)</span></strong>
+								<strong><a class="typee-contact-inline-link" href="tel:19008899">1900 8899</a> <span class="typee-contact-muted-inline">(Nhánh 3: Showroom Đồng Nai)</span></strong>
 							</div>
 						</li>
 						<li class="typee-contact-showroom__item">

@@ -140,9 +140,9 @@ do_action( 'woocommerce_before_account_navigation' );
 			</div>
 			<div class="typee-account-support__info">
 				<h3 class="typee-account-support__name">TYPEE Modding Lab</h3>
-				<p class="typee-account-support__role">Master Modding &amp; Lube Studio</p>
+				<p class="typee-account-support__role">Xưởng Modding &amp; Lube TYPEE</p>
 				<a class="typee-account-support__phone ty-mono" href="tel:<?php echo esc_attr( preg_replace( '/\s+/', '', typee_copy( 'hotline' ) ) ); ?>">
-					<?php echo esc_html( typee_copy( 'hotline' ) ); ?> (#402)
+					<?php echo esc_html( typee_copy( 'hotline' ) ); ?>
 				</a>
 			</div>
 		</div>

@@ -41,10 +41,7 @@ do_action( 'woocommerce_before_customer_login_form' );
 					<?php typee_the_icon( 'arrow_back', 14 ); ?>
 					<span>Quay về Trang chủ</span>
 				</a>
-				<div class="typee-auth-online-pill">
-					<span class="typee-auth-online-pill__dot" aria-hidden="true"></span>
-					<span>Studio Online: 1.428 builders đang hoạt động</span>
-				</div>
+		
 			</div>
 			<div class="typee-auth-topbar__brand">
 				<span class="typee-auth-topbar__wordmark">TYPEE</span>
@@ -76,14 +73,14 @@ do_action( 'woocommerce_before_customer_login_form' );
 						<div class="typee-auth-manifesto__top">
 							<span class="typee-auth-manifesto__pill">
 								<?php typee_the_icon( 'keyboard', 13, 'typee-auth-manifesto__pill-icon' ); ?>
-								<span>BESPOKE KEEB ARCHITECTURE</span>
+								<span>BÀN PHÍM CƠ CUSTOM CAO CẤP</span>
 							</span>
 							<span class="typee-auth-manifesto__est ty-mono">EST. 2021</span>
 						</div>
 
 						<div class="typee-auth-manifesto__quote">
 							<h2 class="typee-auth-manifesto__title">Kiến tạo trải nghiệm gõ phím cơ học đỉnh cao &amp; chuẩn xác.</h2>
-							<p class="typee-auth-manifesto__desc">Nơi hội tụ các nhà thiết kế, kỹ sư CNC và những đôi bàn tay tinh tuyển từng lá switch, lube mượt mà và cân wire chuẩn từng nanomet.</p>
+							<p class="typee-auth-manifesto__desc">Nơi hội tụ các nhà thiết kế, kỹ sư CNC và những đôi bàn tay tinh tuyển từng lá switch, lube mượt mà và cân wire chính xác <span style="white-space: nowrap;">&lt; 0.02mm</span></p>
 						</div>
 
 						<div class="typee-auth-manifesto__stats">
@@ -92,8 +89,8 @@ do_action( 'woocommerce_before_customer_login_form' );
 									<?php typee_the_icon( 'keyboard', 20 ); ?>
 								</span>
 								<div>
-									<strong class="typee-auth-manifesto__stats-num">25.000+</strong>
-									<span class="typee-auth-manifesto__stats-label">Builder &amp; Người chơi toàn quốc</span>
+									<strong class="typee-auth-manifesto__stats-num">15.000+</strong>
+									<span class="typee-auth-manifesto__stats-label">Thành viên</span>
 								</div>
 							</div>
 							<?php typee_the_icon( 'verified', 22, 'typee-auth-manifesto__stats-badge' ); ?>
@@ -108,7 +105,7 @@ do_action( 'woocommerce_before_customer_login_form' );
 							<?php typee_the_icon( 'verified_user', 18, 'typee-auth-benefits__head-icon' ); ?>
 							<h3 class="typee-auth-benefits__title">QUYỀN LỢI THÀNH VIÊN TYPEE CLUB</h3>
 						</span>
-						<span class="typee-auth-benefits__tag">Free Access</span>
+						<span class="typee-auth-benefits__tag">Miễn phí</span>
 					</div>
 
 					<ul class="typee-auth-benefits__list">
@@ -117,7 +114,7 @@ do_action( 'woocommerce_before_customer_login_form' );
 								<?php typee_the_icon( 'layers', 16 ); ?>
 							</span>
 							<div class="typee-auth-benefit__body">
-								<strong class="typee-auth-benefit__heading">Lưu cấu hình Custom Builder 4 bước</strong>
+								<strong class="typee-auth-benefit__heading">Lưu cấu hình Custom Builder </strong>
 								<p class="typee-auth-benefit__desc">Tự do phối kit, switch, keycap và nạp lại cấu hình bất kỳ lúc nào để hoàn thiện hoặc chia sẻ công khai.</p>
 							</div>
 						</li>
@@ -184,7 +181,7 @@ do_action( 'woocommerce_before_customer_login_form' );
 						<?php echo 'register' === $active_tab ? 'Tạo tài khoản TYPEE Studio Club' : 'Chào mừng bạn trở lại với TYPEE Studio'; ?>
 					</h2>
 					<p class="typee-auth-greeting__desc">Khám phá thế giới bàn phím cơ tùy biến, đặt lịch modding tại workshop và quản lý kho switch cá nhân.</p>
-				</header>
+</header>
 
 				<!-- Thông báo lỗi / thành công WooCommerce -->
 				<?php if ( function_exists( 'wc_print_notices' ) ) : ?>

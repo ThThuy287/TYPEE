@@ -263,3 +263,14 @@ body.typee .typee-tracking-fcard__link:hover { text-decoration: underline; }
 	.typee-tracking-item { flex-direction: column; }
 	.typee-tracking-item__right { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; }
 }
+
+.typee-tracking-items > .typee-tracking-subhead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.typee-tracking-items > .typee-tracking-subhead > span {
+    font-weight: 400;
+    line-height: 1.5;
+}

@@ -77,7 +77,7 @@ defined( 'ABSPATH' ) || exit;
 								<?php if ( $phone ) : ?>
 									<span class="ty-ty-meta-item ty-ty-meta-item--erma">
 										<?php typee_the_icon( 'verified_user', 15 ); ?>
-										<span>Đã kích hoạt <strong>e-RMA 12 tháng</strong> theo SĐT: <?php echo esc_html( $phone ); ?></span>
+										<span>Bảo hành tính từ khi đơn hoàn thành.</span>
 									</span>
 								<?php endif; ?>
 							</div>

@@ -142,7 +142,7 @@ get_header();
 			/>
 			<h2 class="ty-empty__title">Chưa có linh kiện nào trong bảng đối chiếu</h2>
 			<p class="ty-empty__desc">
-				Chọn tối đa 4 mẫu Bàn phím cơ, Khung Kit, Switch hoặc Keycap để đặt lên bàn cân đối chiếu trực quan từng thông số EAV.
+				Chọn tối đa 4 mẫu Bàn phím cơ, Khung Kit, Switch hoặc Keycap để đặt lên bàn cân đối chiếu trực quan từng thông số kỹ thuật.
 			</p>
 			<div class="ty-empty__actions">
 				<button type="button" class="ty-btn ty-btn--primary" data-cmp-open-picker>
@@ -171,7 +171,7 @@ get_header();
 		</section>
 
 		<!-- 3. MATRIX TABLE: 4-COLUMN ENTHUSIAST COMPARISON (Figma 82:2572) -->
-		<section class="ty-cmp__matrix" data-cmp-matrix aria-label="Bảng đối chiếu thông số EAV" hidden>
+		<section class="ty-cmp__matrix" data-cmp-matrix aria-label="Bảng đối chiếu thông số kỹ thuật" hidden>
 			<div class="ty-cmp__sentinel" data-cmp-sentinel aria-hidden="true"></div>
 
 			<div class="ty-cmp__scroll">
@@ -207,11 +207,11 @@ get_header();
 			<div class="ty-cmp__advisory-actions">
 				<a class="ty-cmp__cta ty-cmp__cta--dark" href="tel:<?php echo esc_attr( $hotline ? $hotline : '19008899' ); ?>">
 					<?php typee_the_icon( 'support_agent', 18 ); ?>
-					<span>Chat tư vấn cùng Kỹ thuật viên Lab</span>
+					<span>Gọi tư vấn Kỹ thuật viên Lab</span>
 				</a>
 				<a class="ty-cmp__cta ty-cmp__cta--primary" href="<?php echo esc_url( typee_url( 'builder' ) ); ?>">
 					<?php typee_the_icon( 'build_circle', 18 ); ?>
-					<span>Mở Custom Keyboard Builder (4 bước)</span>
+					<span>Mở Custom Builder (3 bước)</span>
 				</a>
 			</div>
 		</section>

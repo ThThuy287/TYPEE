@@ -99,7 +99,7 @@ $lab_steps = array(
 		'num'    => '04',
 		'icon'   => 'local_shipping',
 		'title'  => 'Giao Hoả Tốc & Kích Hoạt e-RMA',
-		'desc'   => 'Giao tiêu chuẩn miễn phí toàn quốc. Khách nội thành Hà Nội và TP.HCM có thể liên hệ showroom để kiểm tra khả năng giao hỏa tốc trong 2 giờ. Sau khi nhận hàng, bạn có thể tra cứu bảo hành bằng mã đơn và số điện thoại hoặc email đặt hàng.',
+		'desc'   => 'Giao tiêu chuẩn miễn phí toàn quốc. Khách nội thành Đồng Nai và TP.HCM có thể liên hệ showroom để kiểm tra khả năng giao hỏa tốc trong 2 giờ. Sau khi nhận hàng, bạn có thể tra cứu bảo hành bằng mã đơn và số điện thoại hoặc email đặt hàng.',
 		'metric' => 'Tra cứu RMA 1-chạm mọi lúc',
 	),
 );
@@ -425,7 +425,7 @@ $team_members = array(
 
 			<div class="typee-about-modal__grid">
 				<div class="typee-about-showroom-card">
-					<span class="typee-about-showroom-card__city">HÀ NỘI STUDIO</span>
+					<span class="typee-about-showroom-card__city">ĐỒNG NAI STUDIO</span>
 					<strong class="typee-about-showroom-card__addr"><?php echo esc_html( typee_copy( 'address_hn' ) ); ?></strong>
 					<p class="typee-about-showroom-card__meta">
 						<?php typee_the_icon( 'schedule', 14 ); ?>

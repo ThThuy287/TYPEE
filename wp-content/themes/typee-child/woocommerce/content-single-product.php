@@ -532,7 +532,7 @@ do_action( 'woocommerce_before_single_product' );
 								</a>
 								<button type="button" class="ty-pdp-alt" data-typee-compare="<?php echo esc_attr( $prod_id ); ?>" aria-pressed="false">
 									<?php typee_the_icon( 'compare_arrows', 14 ); ?>
-									<span>So sánh kit khác</span>
+									<span>So sánh sản phẩm</span>
 								</button>
 							</div>
 						</div>
@@ -555,8 +555,8 @@ do_action( 'woocommerce_before_single_product' );
 	<section class="ty-pdp-tabs-sec" id="pdp-details">
 		<div class="ty-container">
 			<div class="ty-pdp-tablist" role="tablist" aria-label="Chi tiết sản phẩm">
-				<button type="button" class="ty-pdp-tab" role="tab" id="tab-btn-specs" aria-controls="tab-specs" aria-selected="true" tabindex="0">Thông Số Kỹ Thuật EAV</button>
-				<button type="button" class="ty-pdp-tab" role="tab" id="tab-btn-desc" aria-controls="tab-desc" aria-selected="false" tabindex="-1">Cấu Trúc Bóc Tách (Exploded View)</button>
+				<button type="button" class="ty-pdp-tab" role="tab" id="tab-btn-specs" aria-controls="tab-specs" aria-selected="true" tabindex="0">Thông số kỹ thuật</button>
+				<button type="button" class="ty-pdp-tab" role="tab" id="tab-btn-desc" aria-controls="tab-desc" aria-selected="false" tabindex="-1">Mô tả chi tiết sản phẩm</button>
 				<button type="button" class="ty-pdp-tab" role="tab" id="tab-btn-reviews" aria-controls="tab-reviews" aria-selected="false" tabindex="-1">
 					<span>Đánh Giá Từ Khách Hàng</span>
 					<span class="ty-pdp-tab__count"><?php echo (int) $stats['total']; ?></span>

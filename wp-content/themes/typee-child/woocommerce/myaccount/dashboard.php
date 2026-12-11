@@ -44,7 +44,7 @@ $remain_amount    = isset( $summary['tier_target'], $summary['total_spent'] ) ? 
 					array( 'class' => 'typee-account-dash-hero__img' )
 				);
 				?>
-				<span class="typee-account-dash-hero__vip">MEMBER</span>
+				<span class="typee-account-dash-hero__vip">THÀNH VIÊN</span>
 			</div>
 
 			<div class="typee-account-dash-hero__identity">
@@ -86,7 +86,7 @@ $remain_amount    = isset( $summary['tier_target'], $summary['total_spent'] ) ? 
 					</a>
 					<a class="typee-account-btn typee-account-btn--soft" href="<?php echo esc_url( $edit_account_url . '#security' ); ?>">
 						<?php typee_the_icon( 'lock', 14 ); ?>
-						<span>Đổi mật khẩu &amp; 2FA</span>
+						<span>Đổi mật khẩu</span>
 					</a>
 				</div>
 			</div>
@@ -234,7 +234,7 @@ $remain_amount    = isset( $summary['tier_target'], $summary['total_spent'] ) ? 
 		<span class="typee-account-shortcut__icon"><?php typee_the_icon( 'keyboard', 20 ); ?></span>
 		<div>
 			<strong>Cấu hình Custom Builder</strong>
-			<span>Xem lại hoặc tiếp tục chỉnh sửa các bản build 6 bước</span>
+			<span>Xem lại hoặc tiếp tục chỉnh sửa các bản build Custom Builder</span>
 		</div>
 	</a>
 

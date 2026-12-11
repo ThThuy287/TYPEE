@@ -1,6 +1,6 @@
 /**
  * TYPEE – Trang Liên hệ & Hệ thống Showroom (Contact Us)
- * - Chuyển đổi bản đồ tương tác giữa Showroom TP.HCM và Showroom Hà Nội
+ * - Chuyển đổi bản đồ tương tác giữa Showroom TP.HCM và Showroom Đồng Nai
  * - Điều khiển phóng to/thu nhỏ (+/-) trên vector map
  * - Kiểm tra dữ liệu inline & gửi form qua admin-ajax.php (kèm wp_nonce)
  */
@@ -26,15 +26,15 @@
 			openUrl: 'https://www.google.com/maps/search/?api=1&query=188+Nam+Ky+Khoi+Nghia,+Quan+3,+Ho+Chi+Minh',
 			dirUrl: 'https://www.google.com/maps/dir/?api=1&destination=188+Nam+Ky+Khoi+Nghia,+Quan+3,+Ho+Chi+Minh',
 		},
-		hn: {
-			title: 'Bản đồ Showroom Thanh Xuân',
-			gps: 'Thanh Xuân, Hà Nội',
-			pin: 'TYPEE Studio & Mod Lab (42 Triều Khúc)',
-			roadV: 'TRIỀU KHÚC',
+		dn: {
+			title: 'Bản đồ Showroom Bình Long',
+			gps: 'Bình Long, Đồng Nai',
+			pin: 'TYPEE Studio & Mod Lab (113 Nguyễn Huệ)',
+			roadV: 'NGUYỄN HUỆ',
 			roadH1: '',
 			roadH2: '',
-			openUrl: 'https://www.google.com/maps/search/?api=1&query=42+Trieu+Khuc,+Thanh+Xuan,+Ha+Noi',
-			dirUrl: 'https://www.google.com/maps/dir/?api=1&destination=42+Trieu+Khuc,+Thanh+Xuan,+Ha+Noi',
+			openUrl: 'https://www.google.com/maps/search/?api=1&query=113+Nguyen+Hue,+Phu+Trung,+Binh+Long,+Dong+Nai',
+			dirUrl: 'https://www.google.com/maps/dir/?api=1&destination=113+Nguyen+Hue,+Phu+Trung,+Binh+Long,+Dong+Nai',
 		},
 	};
 

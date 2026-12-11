@@ -61,6 +61,26 @@
 	var maxRange   = priceGroup ? priceGroup.querySelector('[data-price-range="max"]') : null;
 	var fillBar    = priceGroup ? priceGroup.querySelector('[data-price-fill]') : null;
 
+
+	function priceDigits(value) {
+		return String(value).replace(/[^0-9]/g, '');
+	}
+
+	function formatPriceInput(input) {
+		if (!input) { return; }
+		var caret = input.selectionStart;
+		var digitsBeforeCaret = priceDigits(input.value.slice(0, caret)).length;
+		input.value = priceDigits(input.value).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+		if (document.activeElement === input && caret !== null) {
+			var position = 0;
+			while (position < input.value.length && digitsBeforeCaret > 0) {
+				if (input.value[position] !== '.') { digitsBeforeCaret--; }
+				position++;
+			}
+			input.setSelectionRange(position, position);
+		}
+	}
+
 	function paintSlider() {
 		if (!priceGroup || !minRange || !maxRange || !fillBar) { return; }
 		var bMin = parseFloat(priceGroup.getAttribute('data-min')) || 0;
@@ -78,24 +98,33 @@
 		minRange.addEventListener('input', function () {
 			if (parseFloat(minRange.value) > parseFloat(maxRange.value)) { minRange.value = maxRange.value; }
 			minInput.value = minRange.value;
+			formatPriceInput(minInput);
 			paintSlider();
 			scheduleCount();
 		});
 		maxRange.addEventListener('input', function () {
 			if (parseFloat(maxRange.value) < parseFloat(minRange.value)) { maxRange.value = minRange.value; }
 			maxInput.value = maxRange.value;
+			formatPriceInput(maxInput);
 			paintSlider();
 			scheduleCount();
 		});
 		minInput.addEventListener('input', function () {
-			var v = parseFloat(minInput.value);
+			var v = parseFloat(priceDigits(minInput.value));
+			formatPriceInput(minInput);
 			if (!isNaN(v)) { minRange.value = v; paintSlider(); }
 			scheduleCount();
 		});
 		maxInput.addEventListener('input', function () {
-			var v = parseFloat(maxInput.value);
+			var v = parseFloat(priceDigits(maxInput.value));
+			formatPriceInput(maxInput);
 			if (!isNaN(v)) { maxRange.value = v; paintSlider(); }
 			scheduleCount();
+		});
+		formatPriceInput(minInput);
+		formatPriceInput(maxInput);
+		[minInput, maxInput].forEach(function (input) {
+			input.placeholder = priceDigits(input.placeholder).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 		});
 		paintSlider();
 	}
@@ -122,6 +151,7 @@
 		var p = new URLSearchParams();
 		if (!form) { return p; }
 		new FormData(form).forEach(function (v, k) {
+			if (k === 'min_price' || k === 'max_price') { v = priceDigits(v); }
 			if (v !== '' && v != null) { p.append(k, v); }
 		});
 		return p;
@@ -170,6 +200,8 @@
 			maxRange.value = maxInput && maxInput.value ? maxInput.value : priceGroup.getAttribute('data-max');
 			paintSlider();
 		}
+		formatPriceInput(minInput);
+		formatPriceInput(maxInput);
 		var ob = sp.get('orderby') || 'date';
 		if (sortSelect) { sortSelect.value = ob; }
 		if (orderInput) { orderInput.value = ob; }

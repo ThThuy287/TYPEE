@@ -91,10 +91,6 @@ do_action( 'woocommerce_before_main_content' );
 					</h1>
 					<p class="ty-cathero__desc"><?php echo esc_html( $desc ); ?></p>
 				</div>
-				<span class="ty-cathero__ready">
-					<span class="ty-dot" aria-hidden="true"></span>
-					<span><?php echo esc_html( $ctx['ready'] ); ?></span>
-				</span>
 			</div>
 
 			<div data-catalog-quick-wrap>

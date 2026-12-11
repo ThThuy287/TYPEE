@@ -505,3 +505,42 @@ body.typee .ty-sumrow__btn { flex: 1; min-width: 0; display: flex; flex-directio
 	.ty-builder__loaded { flex-direction: column; align-items: flex-start; }
 	.ty-eav__rows { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 767px) {
+    .ty-stage3d__showcase,
+    .ty-stage3d__labels {
+        min-width: 0;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.typee .ty-layer-tag {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .ty-layer-tag__name {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+@media (max-width: 767px) {
+    .ty-preview__dock {
+        min-width: 0;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.typee .ty-dock-slot {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .ty-dock-slot__name {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}

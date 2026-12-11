@@ -5119,6 +5119,11 @@ body.typee .typee-account-addr-add__title {
 }
 
 .typee-account-search-box__icon {
+	width: 16px;
+	height: 16px;
+	align-items: center;
+	justify-content: center;
+	line-height: 1;
 	position: absolute;
 	left: 12px;
 	top: 50%;
@@ -5128,8 +5133,9 @@ body.typee .typee-account-addr-add__title {
 	pointer-events: none;
 }
 
-.typee-account-search-box__input {
+body.typee .typee-account-search-box > input.typee-account-search-box__input {
 	width: 100%;
+	margin: 0;
 	height: 38px;
 	padding: 0 12px 0 36px;
 	border: 1px solid var(--ty-acc-line);

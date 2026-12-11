@@ -359,7 +359,10 @@ body.typee .ty-co-form .ty-co-field--icon-person .woocommerce-input-wrapper::bef
 body.typee .ty-co-form .ty-co-field--icon-phone .woocommerce-input-wrapper::before { -webkit-mask-image: url('../icons/call.svg'); mask-image: url('../icons/call.svg'); }
 body.typee .ty-co-form .ty-co-field--icon-mail .woocommerce-input-wrapper::before { -webkit-mask-image: url('../icons/mail.svg'); mask-image: url('../icons/mail.svg'); }
 body.typee .ty-co-form .ty-co-field--icon-pin .woocommerce-input-wrapper::before { -webkit-mask-image: url('../icons/location_on.svg'); mask-image: url('../icons/location_on.svg'); }
-body.typee .ty-co-form .ty-co-field--icon-map .woocommerce-input-wrapper::before { -webkit-mask-image: url('../icons/home_pin.svg'); mask-image: url('../icons/home_pin.svg'); }
+body.typee .ty-co-form .ty-co-field--icon-map .woocommerce-input-wrapper::before {
+    -webkit-mask-image: url('../icons/location_on.svg');
+    mask-image: url('../icons/location_on.svg');
+}
 body.typee .ty-co-form .ty-co-field--icon-home .woocommerce-input-wrapper::before { -webkit-mask-image: url('../icons/location_on.svg'); mask-image: url('../icons/location_on.svg'); }
 
 body.typee .ty-co-form .ty-co-field--icon-person input.input-text,
@@ -1792,4 +1795,31 @@ body.typee .ty-ty-copy-btn:hover {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+}
+
+body.typee .ty-co-form .ty-co-field--icon-pin input.input-text,
+body.typee .ty-co-form .ty-co-field--icon-map input.input-text,
+body.typee .ty-co-form .ty-co-field--icon-pin select,
+body.typee .ty-co-form .ty-co-field--icon-map select,
+body.typee .ty-co-form .ty-co-field--icon-pin .select2-container .select2-selection--single,
+body.typee .ty-co-form .ty-co-field--icon-map .select2-container .select2-selection--single {
+    padding-left: 40px;
+}
+
+body.typee .ty-co-form #billing_city_field {
+    position: relative;
+}
+
+body.typee .ty-co-form #billing_city_field::before {
+    content: '';
+    position: absolute;
+    left: 14px;
+    top: 36px;
+    width: 16px;
+    height: 16px;
+    background-color: #5f5e63;
+    -webkit-mask: url('../icons/location_on.svg') center / contain no-repeat;
+    mask: url('../icons/location_on.svg') center / contain no-repeat;
+    pointer-events: none;
+    z-index: 3;
 }

@@ -191,7 +191,7 @@ do_action( 'woocommerce_before_main_content' );
 	<section class="ty-container ty-promises" aria-label="Cam kết dịch vụ TYPEE">
 		<?php
 		$promises = array(
-			array( 'handyman', 'Dịch Vụ Modding & Lube Studio', 'Hỗ trợ cân wire stab Holee mod, lube switch Krytox 205g0 + GPL 105, dán tape mod chuyên nghiệp tại phòng thu TYPEE.' ),
+			array( 'handyman', 'Dịch Vụ Modding & Lube Studio', 'Hỗ trợ cân wire stab Holee mod, lube switch Krytox 205g0 + GPL 105, dán tape mod chuyên nghiệp tại TYPEE Studio.' ),
 			array( 'verified_user', 'Bảo Hành Chính Hãng 12T', 'Cam kết bảo hành 12 tháng đối với vỏ Kit CNC & mạch PCB Hotswap. Đổi mới lập tức trong 7 ngày nếu có lỗi từ nhà sản xuất.' ),
 			array( 'bolt', 'Giao Hỏa Tốc 2H Nội Thành', 'Kho hàng trực tiếp tại 113 Nguyễn Huệ, Đồng Nai & 188 Nam Kỳ Khởi Nghĩa (TP.HCM). Đóng gói chống sốc bóng khí 3 lớp.' ),
 			array( 'tune', 'Custom Builder 3D Trực Quan', 'Tự do phối ghép Kit, Switch, Plate, Foam và Keycap theo sở thích âm thanh với công cụ giả lập thời gian thực.' ),
@@ -220,7 +220,7 @@ do_action( 'woocommerce_before_main_content' );
 					<span class="ty-filter__head-ic" aria-hidden="true"><?php typee_the_icon( 'tune', 18 ); ?></span>
 					<div>
 						<h2 class="ty-drawer__title" id="ty-filter-title">Bộ Lọc Chuyên Sâu</h2>
-						<span class="ty-filter__sub">TYPEE EAV Filter Engine</span>
+						<span class="ty-filter__sub">Lọc theo thông số kỹ thuật</span>
 					</div>
 				</div>
 				<div class="ty-filter__head-actions">
@@ -251,11 +251,11 @@ do_action( 'woocommerce_before_main_content' );
 					<div class="ty-fprice">
 						<label class="ty-fprice__box">
 							<span>Tối thiểu</span>
-							<input class="ty-input" type="number" inputmode="numeric" min="0" step="50000" name="min_price" value="<?php echo esc_attr( $min_p ); ?>" placeholder="<?php echo esc_attr( $b_min ); ?>" data-price-input="min" />
+							<input class="ty-input" type="text" inputmode="numeric" autocomplete="off" name="min_price" value="<?php echo esc_attr( $min_p ); ?>" placeholder="<?php echo esc_attr( $b_min ); ?>" data-price-input="min" />
 						</label>
 						<label class="ty-fprice__box">
 							<span>Tối đa</span>
-							<input class="ty-input" type="number" inputmode="numeric" min="0" step="50000" name="max_price" value="<?php echo esc_attr( $max_p ); ?>" placeholder="<?php echo esc_attr( $b_max ); ?>" data-price-input="max" />
+							<input class="ty-input" type="text" inputmode="numeric" autocomplete="off" name="max_price" value="<?php echo esc_attr( $max_p ); ?>" placeholder="<?php echo esc_attr( $b_max ); ?>" data-price-input="max" />
 						</label>
 					</div>
 					<div class="ty-fslider" data-price-slider>

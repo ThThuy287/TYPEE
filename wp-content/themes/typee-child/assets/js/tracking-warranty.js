@@ -168,7 +168,7 @@
 							'</div>' +
 						'</div>' +
 						'<div class="typee-tracking-items">' +
-							'<div class="typee-tracking-subhead"><h4>Sản phẩm &amp; Thời hạn bảo hành (' + esc(d.itemCount) + ' món)</h4><span>Tự động theo ngày đặt</span></div>' +
+							'<div class="typee-tracking-subhead"><h4>Sản phẩm &amp; Thời hạn bảo hành (' + esc(d.itemCount) + ' món)</h4><span>Tính từ khi đơn hoàn thành</span></div>' +
 							'<div class="typee-tracking-itemlist">' + itemsHtml + '</div>' +
 							'<div class="typee-tracking-summary">' +
 								'<div class="typee-tracking-summary__row"><span>Tạm tính</span><strong>' + esc(d.subtotal) + '</strong></div>' +

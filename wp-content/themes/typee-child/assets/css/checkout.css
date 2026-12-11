@@ -1781,3 +1781,15 @@ body.typee .ty-ty-copy-btn:hover {
 		align-items: flex-start;
 	}
 }
+
+.ty-co-summary__count {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Căn giữa icon tư vấn */
+.ty-co-support__left > .ty-co-support__ic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}

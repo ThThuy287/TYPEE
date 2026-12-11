@@ -88,7 +88,7 @@ function typee_category_profiles() {
 				),
 				'pre-built' => array(
 					'badge' => 'Pre-built',
-					'desc'  => 'Bàn phím cơ lắp sẵn nguyên chiếc: lọc theo layout, kiểu kết nối và keycap đi kèm.',
+					'desc'  => 'Bàn phím cơ lắp sẵn: lọc theo layout, kiểu kết nối và keycap đi kèm.',
 				),
 			)
 		);
@@ -191,7 +191,7 @@ function typee_catalog_context( $tt = 0, $source = null ) {
 		'tt'       => $term ? (int) $term->term_taxonomy_id : 0,
 		'kind'     => 'shop',
 		'title'    => 'Tất cả sản phẩm',
-		'desc'     => 'Tuyển chọn các mẫu Kit phím cơ nhôm CNC 6063 nguyên khối, bàn phím cơ nguyên chiếc, switch và keycap chính hãng. Lọc trực tiếp theo thông số kỹ thuật thật từ kho hàng TYPEE.',
+		'desc'     => 'Tuyển chọn các mẫu Kit phím cơ nhôm CNC 6063 nguyên khối, bàn phím cơ lắp sẵn, switch và keycap chính hãng. Lọc trực tiếp theo thông số kỹ thuật thật từ kho hàng TYPEE.',
 		'badge'    => '',
 		'ready'    => 'Kho Đồng Nai & TP.HCM sẵn sàng giao 2H',
 		'banner'   => '',

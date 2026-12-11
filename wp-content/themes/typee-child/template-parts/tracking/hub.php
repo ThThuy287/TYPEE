@@ -274,8 +274,8 @@ if ( is_user_logged_in() && function_exists( 'wc_get_orders' ) ) {
 
 			<article class="typee-tracking-fcard">
 				<span class="typee-tracking-fcard__ic"><?php typee_the_icon( 'history', 22 ); ?></span>
-				<h3>Số hóa lịch sử bảo hành 12T</h3>
-				<p>Mọi sản phẩm bán ra tại TYPEE đều tự động kích hoạt e-Warranty theo Mã đơn hàng &amp; SĐT, không cần giữ phiếu giấy.</p>
+				<h3>Theo dõi thời hạn bảo hành</h3>
+				<p>Khi đơn hàng hoàn thành, bạn có thể tra cứu thời hạn bảo hành của từng sản phẩm bằng mã đơn và số điện thoại hoặc email đặt hàng.</p>
 				<button type="button" class="typee-tracking-fcard__link" data-switch-to-lookup>
 					<span>Kiểm tra hạn bảo hành</span>
 					<?php typee_the_icon( 'arrow_forward', 14 ); ?>

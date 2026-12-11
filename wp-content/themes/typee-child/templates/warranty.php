@@ -28,7 +28,7 @@ $toc_items = array(
 $faqs = array(
 	array(
 		'q' => 'Tôi làm mất hóa đơn giấy thì có được bảo hành tại TYPEE không?',
-		'a' => 'Hoàn toàn được. Toàn bộ đơn hàng tại TYPEE được kích hoạt bảo hành điện tử e-RMA theo Số Serial Number (SN) dập trên đáy case hoặc Số điện thoại đặt hàng. Bạn chỉ cần nhập SĐT hoặc mã đơn tại trang Tra cứu e-RMA để kiểm tra thời hạn bảo hành còn lại.',
+		'a' => 'Có. Bạn dùng mã đơn hàng cùng số điện thoại hoặc email đặt hàng để tra cứu thời hạn bảo hành của từng sản phẩm. Nếu đã gửi yêu cầu bảo hành, bạn cũng có thể tra cứu bằng mã e-RMA và cùng thông tin liên hệ.',
 	),
 	array(
 		'q' => 'Tôi tự thay switch, keycap hoặc lube switch trên phím hotswap có bị mất bảo hành không?',
@@ -36,7 +36,7 @@ $faqs = array(
 	),
 	array(
 		'q' => 'Chi phí vận chuyển khi gửi bảo hành e-RMA được tính như thế nào?',
-		'a' => 'Đối với sản phẩm lỗi nhà sản xuất trong 7 ngày đầu (1-đổi-1), TYPEE miễn phí 100% cước vận chuyển 2 chiều. Trong thời gian bảo hành 12 tháng, TYPEE hỗ trợ miễn phí lượt thu gom bảo hành qua bưu tá liên kết Viettel Post / GHN đối với lỗi phần cứng xác nhận từ hãng.',
+		'a' => 'Đối với sản phẩm lỗi nhà sản xuất trong 7 ngày đầu (1-đổi-1), TYPEE miễn phí 100% cước vận chuyển 2 chiều. Trong thời gian bảo hành 12 tháng, TYPEE hỗ trợ miễn phí lượt thu gom bảo hành qua đối tác vận chuyển của TYPEE đối với lỗi phần cứng xác nhận từ hãng.',
 	),
 	array(
 		'q' => 'Thời gian kiểm định và hoàn trả bàn phím sau bảo hành mất bao lâu?',
@@ -188,7 +188,7 @@ get_header();
 						<h2 class="typee-warranty-section__title">Tổng quan chính sách bảo hành</h2>
 					</div>
 					<p class="typee-warranty-section__lead">
-						TYPEE áp dụng cơ chế bảo hành điện tử <strong>e-RMA (Electronic Return Merchandise Authorization)</strong> cho toàn bộ bàn phím cơ hoàn thiện, bộ Kit barebone và linh kiện phân phối chính hãng. Mọi thông tin giao dịch, ngày xuất kho và lịch sử hỗ trợ kỹ thuật được định danh trực tiếp qua Mã đơn hàng và Số điện thoại / Email mua hàng của quý khách.
+						TYPEE áp dụng cơ chế bảo hành điện tử <strong>e-RMA (Electronic Return Merchandise Authorization)</strong> cho toàn bộ bàn phím cơ hoàn thiện, bộ Kit barebone và linh kiện phân phối chính hãng. Để tra cứu đơn hàng hoặc gửi yêu cầu bảo hành, hãy nhập mã đơn hàng cùng số điện thoại hoặc email đã dùng khi đặt hàng.
 					</p>
 
 					<div class="typee-warranty-pillars">
@@ -197,7 +197,7 @@ get_header();
 								<?php typee_the_icon( 'qr_code', 18 ); ?>
 								<h3>Tra cứu thuận tiện</h3>
 							</div>
-							<p>Khách hàng có thể cung cấp mã đơn hàng hoặc thông tin mua hàng để kiểm tra điều kiện bảo hành mà không cần tìm lại toàn bộ chứng từ giấy.</p>
+							<p>Bạn có thể dùng mã đơn hàng hoặc mã e-RMA cùng thông tin liên hệ khi đặt hàng để theo dõi tiến độ xử lý.</p>
 						</div>
 						<div class="typee-warranty-pillar">
 							<div class="typee-warranty-pillar__head">
@@ -230,10 +230,10 @@ get_header();
 						<!-- Nhóm 1: Kit & Pre-built -->
 						<div class="typee-warranty-cat-card">
 							<div class="typee-warranty-cat-card__top">
-								<h3>Khung Kit Barebone &amp; Pre-built</h3>
+								<h3>Khung Kit, mạch PCB và bàn phím lắp sẵn</h3>
 								<span class="typee-warranty-dur typee-warranty-dur--strong">12 THÁNG</span>
 							</div>
-							<p class="typee-warranty-cat-card__desc">Bao gồm bàn phím cơ nguyên chiếc hoàn thiện, barebone nhôm CNC anodized, acrylic và kit nhựa cao cấp.</p>
+							<p class="typee-warranty-cat-card__desc">Áp dụng cho bàn phím cơ lắp sẵn, khung Kit và mạch PCB. Các linh kiện thuộc phạm vi bảo hành gồm:</p>
 							<ul class="typee-warranty-list">
 								<li><?php typee_the_icon( 'check_circle', 15 ); ?><span>Mạch PCB hotswap, diode, cổng sạc Type-C, Daughterboard JST.</span></li>
 								<li><?php typee_the_icon( 'check_circle', 15 ); ?><span>Module kết nối Tri-mode (Bluetooth 5.1, Wireless 2.4GHz) &amp; MCU điều khiển.</span></li>
@@ -304,7 +304,7 @@ get_header();
 							</span>
 							<div>
 								<h3>Đổi mới linh kiện hoặc sản phẩm nguyên seal</h3>
-								<p>Áp dụng khi PCB không nhận diện tín hiệu khi cắm thử (dead on arrival), hỏng cổng Type-C, hoặc switch bị mất tiếng/lỗi lá đồng.</p>
+								<p>Áp dụng khi PCB không nhận diện tín hiệu khi cắm thử (dead on arrival), hỏng cổng Type-C, hoặc switch chập chờn do lỗi lá đồng từ nhà sản xuất.</p>
 							</div>
 						</div>
 						<span class="typee-warranty-swap-box__badge">Miễn phí 100% 2 chiều ship</span>
@@ -332,7 +332,7 @@ get_header();
 								<h3>Được tiếp nhận bảo hành</h3>
 							</div>
 							<ul class="typee-warranty-matrix__list">
-								<li><?php typee_the_icon( 'check', 16 ); ?><span>Sản phẩm còn trong thời hạn bảo hành căn cứ theo mã Serial Number hoặc SĐT mua hàng.</span></li>
+								<li><?php typee_the_icon( 'check', 16 ); ?><span>Sản phẩm thuộc đơn đã giao thành công và còn hạn bảo hành tại thời điểm gửi yêu cầu.</span></li>
 								<li><?php typee_the_icon( 'check', 16 ); ?><span>PCB bị lỗi mất hàng (matrix column/row), không nhận switch dù socket hotswap nguyên vẹn.</span></li>
 								<li><?php typee_the_icon( 'check', 16 ); ?><span>Lỗi mất kết nối Bluetooth, 2.4GHz chập chờn hoặc không sạc được pin trong điều kiện cắm sạc chuẩn máy tính (5V - 0.5A/1A).</span></li>
 								<li><?php typee_the_icon( 'check', 16 ); ?><span>Đèn LED RGB hỏng bóng hoặc chập màu hiển thị do lỗi nhà sản xuất trên bo mạch.</span></li>
@@ -378,7 +378,7 @@ get_header();
 							<span class="typee-warranty-step__num ty-mono" aria-hidden="true">01</span>
 							<span class="typee-warranty-step__icon" aria-hidden="true"><?php typee_the_icon( 'edit', 18 ); ?></span>
 							<h3>Tạo yêu cầu e-RMA</h3>
-							<p>Điền biểu mẫu trực tuyến: nhập SĐT, mã Serial phím và mô tả tình trạng sự cố (kèm video ngắn nếu có).</p>
+							<p>Nhập mã đơn hàng cùng số điện thoại hoặc email đặt hàng rồi xác thực đơn. Chọn sản phẩm, chọn loại lỗi, nhập mô tả ít nhất 10 ký tự và gửi yêu cầu. Lưu mã e-RMA để theo dõi tiến độ.</p>
 							<span class="typee-warranty-step__meta">Thời gian: 2 phút</span>
 						</div>
 
@@ -386,7 +386,7 @@ get_header();
 							<span class="typee-warranty-step__num ty-mono" aria-hidden="true">02</span>
 							<span class="typee-warranty-step__icon" aria-hidden="true"><?php typee_the_icon( 'local_shipping', 18 ); ?></span>
 							<h3>Thu gom tận nơi</h3>
-							<p>Bưu tá liên kết (Viettel Post / GHN) đến tận nhà lấy sản phẩm đã đóng gói hoặc bạn ghé gửi trực tiếp tại Showroom.</p>
+							<p>Sau khi TYPEE xác nhận phương thức tiếp nhận, bạn có thể giao sản phẩm đã đóng gói cho bưu tá hoặc mang trực tiếp đến showroom.</p>
 							<span class="typee-warranty-step__meta">Miễn phí lượt gửi bảo hành</span>
 						</div>
 
@@ -423,12 +423,12 @@ get_header();
 							<div class="typee-warranty-hub__top">
 								<div class="typee-warranty-hub__title">
 									<?php typee_the_icon( 'location_on', 18 ); ?>
-									<h3>TYPEE Studio Bình Long</h3>
+									<h3>TYPEE Studio Đồng Nai</h3>
 								</div>
 								<span class="typee-warranty-hub__badge">Lab &amp; Hub Đồng Nai</span>
 							</div>
 							<dl class="typee-warranty-hub__info">
-								<div><dt>Địa chỉ tiếp nhận:</dt><dd>113 Nguyễn Huệ, Khu phố Phú Trung, Bình Long, Đồng Nai</dd></div>
+								<div><dt>Địa chỉ tiếp nhận:</dt><dd><?php echo esc_html( typee_copy( 'address_hn' ) ); ?></dd></div>
 								<div><dt>Người nhận:</dt><dd>Bộ phận Kỹ thuật e-RMA TYPEE</dd></div>
 								<div><dt>Điện thoại nội bộ:</dt><dd class="ty-mono"><strong>0251 7799 8899</strong> (Ext: 102)</dd></div>
 								<div><dt>Giờ làm việc:</dt><dd>09:00 - 21:00 (Thứ 2 đến Chủ Nhật)</dd></div>
@@ -444,7 +444,7 @@ get_header();
 								<span class="typee-warranty-hub__badge">Lab &amp; Hub Miền Nam</span>
 							</div>
 							<dl class="typee-warranty-hub__info">
-								<div><dt>Địa chỉ tiếp nhận:</dt><dd>188 Nam Kỳ Khởi Nghĩa, Phường Võ Thị Sáu, Quận 3, TP.HCM</dd></div>
+								<div><dt>Địa chỉ tiếp nhận:</dt><dd><?php echo esc_html( typee_copy( 'address_hcm' ) ); ?></dd></div>
 								<div><dt>Người nhận:</dt><dd>Trung tâm Dịch vụ Kỹ thuật TYPEE Lab</dd></div>
 								<div><dt>Điện thoại nội bộ:</dt><dd class="ty-mono"><strong>028 7799 8899</strong> (Ext: 201)</dd></div>
 								<div><dt>Giờ làm việc:</dt><dd>09:00 - 21:00 (Thứ 2 đến Chủ Nhật)</dd></div>

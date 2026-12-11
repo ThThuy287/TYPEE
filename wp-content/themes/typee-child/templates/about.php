@@ -59,7 +59,7 @@ $core_values = array(
 		'icon'      => 'build_circle',
 		'eyebrow'   => 'GIẢI PHÁP ĐỘC QUYỀN',
 		'title'     => 'Custom Builder Độc Quyền',
-		'desc'      => 'Trải nghiệm dựng cấu hình phím trực quan 4 bước đầu tiên tại Việt Nam: kiểm tra tương thích chân pin switch 3-pin/5-pin, mô phỏng kết cấu mounting gasket/tray-mount và tự động tính tải trọng hoàn chỉnh.',
+		'desc'      => 'Tự ráp bàn phím qua 3 bước: chọn khung Kit, chọn Switch và chọn Keycap. Sau đó, xem lại cấu hình và kết quả kiểm tra tương thích trước khi thêm cả bộ vào giỏ hàng.',
 		'foot_icon' => 'bolt',
 		'foot_text' => 'Báo giá minh bạch, đồng bộ giỏ hàng',
 	),
@@ -99,7 +99,7 @@ $lab_steps = array(
 		'num'    => '04',
 		'icon'   => 'local_shipping',
 		'title'  => 'Giao Hoả Tốc & Kích Hoạt e-RMA',
-		'desc'   => 'Bàn giao chuyển phát hỏa tốc 2H nội thành hoặc đóng gỗ toàn quốc. Kích hoạt bảo hành điện tử tức thì qua SMS và hệ thống Web Portal.',
+		'desc'   => 'Giao tiêu chuẩn miễn phí toàn quốc. Khách nội thành Đồng Nai và TP.HCM có thể liên hệ showroom để kiểm tra khả năng giao hỏa tốc trong 2 giờ. Sau khi nhận hàng, bạn có thể tra cứu bảo hành bằng mã đơn và số điện thoại hoặc email đặt hàng.',
 		'metric' => 'Tra cứu RMA 1-chạm mọi lúc',
 	),
 );

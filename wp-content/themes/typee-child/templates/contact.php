@@ -78,7 +78,7 @@ $prefill_tel  = $current_user ? (string) get_user_meta( $current_user->ID, 'bill
 								<?php typee_the_icon( 'location_on', 16 ); ?>
 							</span>
 							<div class="typee-contact-showroom__item-text">
-								<strong>188 Nam Kỳ Khởi Nghĩa, Phường Võ Thị Sáu, Quận 3, TP. Hồ Chí Minh</strong>
+								<strong><?php echo esc_html( typee_copy( 'address_hcm' ) ); ?></strong>
 								<span>Tòa nhà Heritage, Ngã 4 Điện Biên Phủ &amp; NKKN</span>
 							</div>
 						</li>
@@ -126,7 +126,7 @@ $prefill_tel  = $current_user ? (string) get_user_meta( $current_user->ID, 'bill
 					<div class="typee-contact-showroom__head">
 						<div class="typee-contact-showroom__title-group">
 							<div class="typee-contact-showroom__badges">
-								<span class="typee-contact-badge typee-contact-badge--neutral">HUB ĐỒNG NAI &amp; RMA CENTER</span>
+								<span class="typee-contact-badge typee-contact-badge--neutral">TRUNG TÂM BẢO HÀNH ĐỒNG NAI</span>
 								<span class="typee-contact-status-dot" title="Đang mở cửa" aria-hidden="true"></span>
 							</div>
 							<h2 class="typee-contact-showroom__name">Showroom Đồng Nai</h2>
@@ -142,8 +142,8 @@ $prefill_tel  = $current_user ? (string) get_user_meta( $current_user->ID, 'bill
 								<?php typee_the_icon( 'location_on', 16 ); ?>
 							</span>
 							<div class="typee-contact-showroom__item-text">
-								<strong>113 Nguyễn Huệ, Khu phố Phú Trung, Bình Long, Đồng Nai</strong>
-								<span>Mặt tiền đường Nguyễn Huệ, có khu trải nghiệm phím &amp; bãi đỗ xe</span>
+								<strong><?php echo esc_html( typee_copy( 'address_hn' ) ); ?></strong>
+								<span>Điểm trải nghiệm bàn phím và tiếp nhận bảo hành tại Đồng Nai</span>
 							</div>
 						</li>
 						<li class="typee-contact-showroom__item">
@@ -477,7 +477,7 @@ $prefill_tel  = $current_user ? (string) get_user_meta( $current_user->ID, 'bill
 							<span class="typee-contact-tag typee-contact-tag--auto">TỰ ĐỘNG</span>
 						</div>
 						<p class="typee-contact-channel-card__desc">
-							Kiểm tra thời hạn bảo hành qua Số Điện Thoại hoặc Serial Number PCB.
+							Nhập mã đơn hàng hoặc mã e-RMA cùng số điện thoại hoặc email đặt hàng để tra cứu.
 						</p>
 						<span class="typee-contact-channel-card__cta">
 							<span>Tra cứu tiến độ sửa chữa</span>

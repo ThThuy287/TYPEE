@@ -75,20 +75,20 @@ function typee_category_profiles() {
 			array(
 				'kit'       => array(
 					'badge' => 'Kit CNC',
-					'desc'  => 'Kit bàn phím cơ nhôm CNC: lọc theo layout, kiểu mount và chuẩn mạch PCB hotswap.',
+					'desc'  => '',
 					'ready' => 'Kho máy CNC & Anodizing Studio sẵn sàng giao 2H',
 				),
 				'switch'    => array(
 					'badge' => 'Switch',
-					'desc'  => 'Switch rời theo gói 10/35/70/90 cái: lọc theo loại switch (Linear, Tactile, Silent, Clicky) và số chân.',
+					'desc'  => '',
 				),
 				'keycap'    => array(
 					'badge' => 'Keycap',
-					'desc'  => 'Bộ keycap chính hãng: lọc theo profile và chất liệu.',
+					'desc'  => '',
 				),
 				'pre-built' => array(
 					'badge' => 'Pre-built',
-					'desc'  => 'Bàn phím cơ lắp sẵn: lọc theo layout, kiểu kết nối và keycap đi kèm.',
+					'desc'  => '',
 				),
 			)
 		);

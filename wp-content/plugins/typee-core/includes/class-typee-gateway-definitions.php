@@ -34,10 +34,10 @@ if ( ! class_exists( 'TYPEE_Gateway_VietQR' ) ) {
 			$this->enabled      = $this->get_option( 'enabled', 'yes' );
 			$this->title        = $this->get_option( 'title', 'Chuyển khoản QR ngân hàng (VietQR / Napas247)' );
 			$this->description  = $this->get_option( 'description', 'Tự sinh mã QR đúng số tiền & nội dung chuyển khoản. Mọi ngân hàng nội địa quét là nhận tiền, không lo nhập sai STK.' );
-			$this->bank_id      = $this->get_option( 'bank_id', 'MB' );
-			$this->bank_name    = $this->get_option( 'bank_name', 'MB Bank (Ngân hàng Quân Đội)' );
-			$this->account_no   = $this->get_option( 'account_no', '0918248899' );
-			$this->account_name = $this->get_option( 'account_name', 'TYPEE CUSTOM STUDIO' );
+			$this->bank_id      = $this->get_option( 'bank_id', 'VCB' );
+			$this->bank_name    = $this->get_option( 'bank_name', 'Vietcombank (Ngân hàng TMCP Ngoại thương Việt Nam)' );
+			$this->account_no   = $this->get_option( 'account_no', '1033458069' );
+			$this->account_name = $this->get_option( 'account_name', 'THACH THANH THUY' );
 			$this->prefix       = $this->get_option( 'prefix', 'TYPEE' );
 
 			add_action( 'woocommerce_update_options_payment_gateways_' . $this->id, array( $this, 'process_admin_options' ) );
@@ -65,7 +65,7 @@ if ( ! class_exists( 'TYPEE_Gateway_VietQR' ) ) {
 				'bank_id'      => array(
 					'title'   => 'Ngân hàng thụ hưởng (VietQR ID)',
 					'type'    => 'select',
-					'default' => 'MB',
+					'default' => 'VCB',
 					'options' => array(
 						'MB'   => 'MB Bank (970422)',
 						'VCB'  => 'Vietcombank (970436)',
@@ -80,17 +80,17 @@ if ( ! class_exists( 'TYPEE_Gateway_VietQR' ) ) {
 				'bank_name'    => array(
 					'title'   => 'Tên ngân hàng hiển thị',
 					'type'    => 'text',
-					'default' => 'MB Bank (Ngân hàng Quân Đội)',
+					'default' => 'Vietcombank (Ngân hàng TMCP Ngoại thương Việt Nam)',
 				),
 				'account_no'   => array(
 					'title'   => 'Số tài khoản nhận tiền',
 					'type'    => 'text',
-					'default' => '0918248899',
+					'default' => '1033458069',
 				),
 				'account_name' => array(
 					'title'   => 'Tên chủ tài khoản (Không dấu)',
 					'type'    => 'text',
-					'default' => 'TYPEE CUSTOM STUDIO',
+					'default' => 'THACH THANH THUY',
 				),
 				'prefix'       => array(
 					'title'   => 'Tiền tố nội dung CK',
@@ -187,6 +187,9 @@ if ( ! class_exists( 'TYPEE_Gateway_MoMo' ) ) {
 	class TYPEE_Gateway_MoMo extends WC_Payment_Gateway {
 
 		public $mode;
+		public $personal_phone;
+		public $personal_name;
+		public $personal_qr_url;
 		public $endpoint;
 		public $partner_code;
 		public $access_key;
@@ -195,21 +198,24 @@ if ( ! class_exists( 'TYPEE_Gateway_MoMo' ) ) {
 		public function __construct() {
 			$this->id                 = 'typee_momo';
 			$this->has_fields         = false;
-			$this->method_title       = 'TYPEE – Ví điện tử MoMo (Sandbox / QR)';
-			$this->method_description = 'Tích hợp Ví MoMo miễn phí: chạy sẵn chế độ Sandbox Simulator để kiểm thử đặt hàng ngay, hoặc nhập bộ khóa MoMo Test/Production API.';
+			$this->method_title       = 'TYPEE – Ví điện tử MoMo (Cá nhân / Sandbox / API)';
+			$this->method_description = 'Hỗ trợ chuyển khoản trực tiếp vào ví MoMo cá nhân (SĐT / QR), chạy Sandbox Simulator hoặc kết nối MoMo Business API.';
 			$this->supports           = array( 'products' );
 
 			$this->init_form_fields();
 			$this->init_settings();
 
-			$this->enabled      = $this->get_option( 'enabled', 'yes' );
-			$this->title        = $this->get_option( 'title', 'Ví điện tử MoMo' );
-			$this->description  = $this->get_option( 'description', 'Thanh toán một chạm qua ứng dụng MoMo hoặc quét mã QR MoMo liên kết trực tiếp ví.' );
-			$this->mode         = $this->get_option( 'mode', 'simulator' );
-			$this->endpoint     = $this->get_option( 'endpoint', 'https://test-payment.momo.vn/v2/gateway/api/create' );
-			$this->partner_code = trim( (string) $this->get_option( 'partner_code', '' ) );
-			$this->access_key   = trim( (string) $this->get_option( 'access_key', '' ) );
-			$this->secret_key   = trim( (string) $this->get_option( 'secret_key', '' ) );
+			$this->enabled         = $this->get_option( 'enabled', 'yes' );
+			$this->title           = $this->get_option( 'title', 'Ví điện tử MoMo' );
+			$this->description     = $this->get_option( 'description', 'Chuyển khoản trực tiếp qua ứng dụng MoMo bằng SĐT hoặc quét mã QR ví nhận tiền.' );
+			$this->mode            = $this->get_option( 'mode', 'personal' );
+			$this->personal_phone  = trim( (string) $this->get_option( 'personal_phone', '0387696037' ) );
+			$this->personal_name   = trim( (string) $this->get_option( 'personal_name', 'THACH THANH THUY' ) );
+			$this->personal_qr_url = trim( (string) $this->get_option( 'personal_qr_url', '' ) );
+			$this->endpoint        = $this->get_option( 'endpoint', 'https://test-payment.momo.vn/v2/gateway/api/create' );
+			$this->partner_code    = trim( (string) $this->get_option( 'partner_code', '' ) );
+			$this->access_key      = trim( (string) $this->get_option( 'access_key', '' ) );
+			$this->secret_key      = trim( (string) $this->get_option( 'secret_key', '' ) );
 
 			add_action( 'woocommerce_update_options_payment_gateways_' . $this->id, array( $this, 'process_admin_options' ) );
 			add_action( 'woocommerce_api_typee_momo_gateway', array( $this, 'handle_simulator_screen' ) );
@@ -237,12 +243,29 @@ if ( ! class_exists( 'TYPEE_Gateway_MoMo' ) ) {
 				'mode'         => array(
 					'title'       => 'Chế độ vận hành',
 					'type'        => 'select',
-					'default'     => 'simulator',
-					'description' => 'Chọn "Sandbox Simulator tích hợp sẵn" để test đặt hàng thành công ngay không cần tài khoản doanh nghiệp, hoặc "MoMo API" khi đã có PartnerCode/AccessKey/SecretKey.',
+					'default'     => 'personal',
+					'description' => 'Chọn "Ví MoMo cá nhân" để nhận tiền thật qua SĐT/QR, "Sandbox Simulator" để giả lập, hoặc "MoMo API" cho tài khoản doanh nghiệp.',
 					'options'     => array(
-						'simulator' => 'Sandbox Simulator tích hợp sẵn (Khuyên dùng cho Demo/Đồ án)',
-						'api'       => 'Kết nối MoMo Payment API (Test / Production)',
+						'personal'  => 'Ví MoMo cá nhân (Chuyển khoản thật qua SĐT / QR)',
+						'simulator' => 'Sandbox Simulator tích hợp sẵn (Giả lập)',
+						'api'       => 'Kết nối MoMo Payment API (Doanh nghiệp)',
 					),
+				),
+				'personal_phone' => array(
+					'title'   => 'SĐT ví MoMo cá nhân',
+					'type'    => 'text',
+					'default' => '0387696037',
+				),
+				'personal_name' => array(
+					'title'   => 'Tên chủ ví MoMo (Không dấu)',
+					'type'    => 'text',
+					'default' => 'THACH THANH THUY',
+				),
+				'personal_qr_url' => array(
+					'title'       => 'Link ảnh QR MoMo hoặc link me.momo.vn (Tùy chọn)',
+					'type'        => 'text',
+					'description' => 'Dán link ảnh mã QR nhận tiền từ app MoMo hoặc link me.momo.vn/... (để trống nếu chỉ hiện SĐT & nội dung chuyển khoản).',
+					'default'     => '',
 				),
 				'endpoint'     => array(
 					'title'   => 'MoMo API Endpoint',
@@ -267,11 +290,57 @@ if ( ! class_exists( 'TYPEE_Gateway_MoMo' ) ) {
 			);
 		}
 
+		/**
+		 * Thông tin chuyển khoản ví MoMo cá nhân cho đơn hàng.
+		 *
+		 * @param WC_Order $order Đơn hàng.
+		 * @return array
+		 */
+		public function get_personal_details( WC_Order $order ) {
+			$amount = (int) round( (float) $order->get_total() );
+			$memo   = 'TYPEE ' . $order->get_order_number();
+			$qr_url = '';
+			if ( $this->personal_qr_url ) {
+				if ( preg_match( '/\.(png|jpe?g|webp|gif)(\?.*)?$/i', $this->personal_qr_url ) ) {
+					$qr_url = $this->personal_qr_url;
+				} else {
+					$qr_url = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' . rawurlencode( $this->personal_qr_url );
+				}
+			}
+			return array(
+				'phone'        => $this->personal_phone,
+				'account_name' => $this->personal_name,
+				'amount'       => $amount,
+				'memo'         => $memo,
+				'qr_url'       => $qr_url,
+			);
+		}
+
 		public function process_payment( $order_id ) {
 			$order = wc_get_order( $order_id );
 			if ( ! $order ) {
 				wc_add_notice( 'Không tìm thấy đơn hàng.', 'error' );
 				return array( 'result' => 'failure' );
+			}
+
+			// Chế độ ví MoMo cá nhân: tạo đơn tạm giữ & hiển thị thông tin chuyển khoản thật trên trang Đặt hàng thành công.
+			if ( 'personal' === $this->mode ) {
+				$info = $this->get_personal_details( $order );
+				$order->update_meta_data( '_typee_momo_memo', $info['memo'] );
+				if ( ! $order->get_meta( '_typee_hold_expires_at' ) ) {
+					$order->update_meta_data( '_typee_hold_expires_at', time() + 900 );
+				}
+				$order->update_status( 'on-hold', sprintf( 'Chờ khách chuyển khoản ví MoMo cá nhân (%s - %s - Lời nhắn: %s).', $info['phone'], $info['account_name'], $info['memo'] ) );
+				wc_reduce_stock_levels( $order_id );
+				if ( WC()->cart ) {
+					WC()->cart->empty_cart();
+				}
+				$order->save();
+
+				return array(
+					'result'   => 'success',
+					'redirect' => $this->get_return_url( $order ),
+				);
 			}
 
 			// Nếu chọn chế độ kết nối MoMo API thật và đã nhập đủ thông tin khóa.

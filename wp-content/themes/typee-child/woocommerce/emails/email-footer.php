@@ -41,11 +41,12 @@ $warranty_url = function_exists( 'typee_url' ) ? typee_url( 'warranty' ) : home_
 													<span class="ty-footer-sep">&bull;</span>
 													<a href="<?php echo esc_url( $warranty_url ); ?>" target="_blank">Bảo hành &amp; e-RMA</a>
 													<span class="ty-footer-sep">&bull;</span>
-													<a href="tel:<?php echo esc_attr( preg_replace( '/\s+/', '', $hotline ) ); ?>">Hotline: <?php echo esc_html( $hotline ); ?></a>
+													<a class="ty-footer-hotline" href="tel:<?php echo esc_attr( preg_replace( '/\s+/', '', $hotline ) ); ?>">Hotline: <?php echo esc_html( $hotline ); ?></a>
 												</p>
 												<p class="ty-footer-address">
 													ĐN: <?php echo esc_html( $addr_hn ); ?> &nbsp;|&nbsp; HCM: <?php echo esc_html( $addr_hcm ); ?>
 												</p>
+												<p class="ty-footer-copy">&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> TYPEE Studio. Kinetic Precision Custom Mechanical Keyboards.</p>
 												<?php
 												$email_footer_text = get_option( 'woocommerce_email_footer_text' );
 												if ( apply_filters( 'woocommerce_is_email_preview', false ) ) {

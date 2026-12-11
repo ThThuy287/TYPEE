@@ -11,9 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$store_name   = $store_name ?? get_bloginfo( 'name', 'display' );
-$brand_url    = apply_filters( 'woocommerce_email_header_image_url', home_url( '/' ) );
-$brand_tag    = function_exists( 'typee_copy' ) ? typee_copy( 'brand_tagline' ) : 'CUSTOM STUDIO';
+$store_name    = $store_name ?? get_bloginfo( 'name', 'display' );
+$brand_url     = apply_filters( 'woocommerce_email_header_image_url', home_url( '/' ) );
+$logo_url      = defined( 'TYPEE_CHILD_URI' ) ? TYPEE_CHILD_URI . '/assets/images/logo-horizontal-light.png' : '';
 $email_heading = $email_heading ?? '';
 ?>
 <!DOCTYPE html>
@@ -42,14 +42,13 @@ $email_heading = $email_heading ?? '';
 															<table border="0" cellpadding="0" cellspacing="0" width="100%" role="presentation" class="ty-email-brand-row">
 																<tr>
 																	<td align="left" valign="middle" style="padding:0;">
-																		<?php if ( $brand_url ) : ?>
-																			<a href="<?php echo esc_url( $brand_url ); ?>" class="ty-email-wordmark" target="_blank">TYPEE<span class="ty-email-dot">.</span></a>
+																		<?php if ( $logo_url ) : ?>
+																			<a href="<?php echo esc_url( $brand_url ?: home_url( '/' ) ); ?>" target="_blank" style="display:inline-block;text-decoration:none;">
+																				<img src="<?php echo esc_url( $logo_url ); ?>" alt="TYPEE Studio" width="132" height="45" style="display:block;border:0;height:auto;max-width:132px;" />
+																			</a>
 																		<?php else : ?>
 																			<span class="ty-email-wordmark">TYPEE<span class="ty-email-dot">.</span></span>
 																		<?php endif; ?>
-																	</td>
-																	<td align="right" valign="middle" style="padding:0;">
-																		<span class="ty-email-badge"><?php echo esc_html( $brand_tag ? $brand_tag : 'CUSTOM STUDIO' ); ?></span>
 																	</td>
 																</tr>
 															</table>

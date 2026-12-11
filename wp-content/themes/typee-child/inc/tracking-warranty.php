@@ -163,14 +163,24 @@ add_action( 'save_post_typee_warranty', function ( $post_id ) {
 	if ( ! current_user_can( 'edit_post', $post_id ) ) {
 		return;
 	}
+	$old_status = (string) get_post_meta( $post_id, '_rma_status', true );
+	$old_note   = (string) get_post_meta( $post_id, '_rma_admin_note', true );
+	$new_status = $old_status;
+	$new_note   = $old_note;
+
 	if ( isset( $_POST['typee_rma_status'] ) ) {
 		$st = sanitize_key( wp_unslash( $_POST['typee_rma_status'] ) );
 		if ( isset( typee_warranty_statuses()[ $st ] ) ) {
 			update_post_meta( $post_id, '_rma_status', $st );
+			$new_status = $st;
 		}
 	}
 	if ( isset( $_POST['typee_rma_admin_note'] ) ) {
-		update_post_meta( $post_id, '_rma_admin_note', sanitize_textarea_field( wp_unslash( $_POST['typee_rma_admin_note'] ) ) );
+		$new_note = sanitize_textarea_field( wp_unslash( $_POST['typee_rma_admin_note'] ) );
+		update_post_meta( $post_id, '_rma_admin_note', $new_note );
+	}
+	if ( ( $new_status !== $old_status || ( '' !== $new_note && $new_note !== $old_note ) ) && class_exists( 'TYPEE_Order_Emails' ) ) {
+		TYPEE_Order_Emails::send_rma_email( $post_id, $new_status ?: 'pending', $new_note );
 	}
 } );
 
@@ -503,6 +513,10 @@ function typee_ajax_submit_warranty() {
 	update_post_meta( $post_id, '_rma_contact', $contact_info );
 	update_post_meta( $post_id, '_rma_issue_type', $issue_type ?: 'Lỗi kỹ thuật chung' );
 	update_post_meta( $post_id, '_rma_status', 'pending' );
+
+	if ( class_exists( 'TYPEE_Order_Emails' ) ) {
+		TYPEE_Order_Emails::send_rma_email( $post_id, 'pending', '' );
+	}
 
 	wp_send_json_success(
 		array(

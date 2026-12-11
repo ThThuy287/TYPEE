@@ -63,3 +63,11 @@ if ( file_exists( $checkout_service_file ) ) {
         TYPEE_Checkout_Service::init();
     }
 }
+
+$order_emails_file = plugin_dir_path( __FILE__ ) . 'includes/class-typee-order-emails.php';
+if ( file_exists( $order_emails_file ) ) {
+    require_once $order_emails_file;
+    if ( class_exists( 'TYPEE_Order_Emails' ) ) {
+        TYPEE_Order_Emails::init();
+    }
+}

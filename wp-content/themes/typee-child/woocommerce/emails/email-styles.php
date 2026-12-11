@@ -14,18 +14,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$bg          = '#fbf8ff';
+$bg          = '#f4f4f5';
 $body        = '#ffffff';
-$carbon      = '#0f1117';
+$carbon      = '#18181b';
 $accent      = '#ff5722';
-$accent_text = '#b02f00';
-$accent_soft = '#fff3e0';
-$surface     = '#f8fafc';
-$border      = '#e2e4e9';
-$ink         = '#1e1e24';
-$muted       = '#4a4a55';
-$on_dark     = '#f2eff8';
-$peach       = '#ffdbd1';
+$accent_text = '#ea580c';
+$accent_soft = '#fff7ed';
+$surface     = '#fafafa';
+$border      = '#e4e4e7';
+$ink         = '#18181b';
+$muted       = '#52525b';
+$on_dark     = '#ffffff';
+$peach       = '#fed7aa';
 
 $font_sans = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 $font_mono = "'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
@@ -94,16 +94,21 @@ body {
 
 .ty-email-badge {
 	display: inline-block;
-	background-color: #1a202c;
-	border: 1px solid rgba(255, 87, 34, 0.45);
-	border-radius: 6px;
-	color: <?php echo esc_attr( $peach ); ?>;
+	background-color: #27272a;
+	border: 1px solid #3f3f46;
+	border-radius: 999px;
+	color: #e4e4e7;
 	font-family: <?php echo $font_mono; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>;
-	font-size: 10px;
-	font-weight: 700;
-	letter-spacing: 0.08em;
-	padding: 4px 10px;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	padding: 5px 12px;
 	text-transform: uppercase;
+}
+
+.ty-email-badge-dot {
+	color: <?php echo esc_attr( $accent ); ?>;
+	margin-right: 4px;
 }
 
 #template_header h1,
@@ -336,12 +341,16 @@ a.email-button {
 	text-align: center;
 }
 
+#template_footer {
+	background-color: <?php echo esc_attr( $carbon ); ?>;
+}
+
 #template_footer #credit {
-	color: <?php echo esc_attr( $muted ); ?>;
+	color: #a1a1aa;
 	font-family: <?php echo $font_sans; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>;
 	font-size: 12px;
-	line-height: 160%;
-	padding: 20px 16px 8px;
+	line-height: 165%;
+	padding: 22px 28px;
 	text-align: center;
 }
 
@@ -350,19 +359,29 @@ a.email-button {
 }
 
 .ty-footer-links a {
-	color: <?php echo esc_attr( $ink ); ?>;
+	color: #ffffff !important;
 	font-weight: 600;
 	text-decoration: none;
 }
 
+.ty-footer-links a.ty-footer-hotline {
+	color: <?php echo esc_attr( $accent ); ?> !important;
+}
+
 .ty-footer-sep {
-	color: <?php echo esc_attr( $muted ); ?>;
-	margin: 0 6px;
+	color: #52525b;
+	margin: 0 8px;
 }
 
 .ty-footer-address {
-	color: <?php echo esc_attr( $muted ); ?>;
+	color: #a1a1aa;
 	font-size: 11px;
+}
+
+.ty-footer-copy {
+	color: #71717a;
+	font-size: 11px;
+	margin-top: 4px !important;
 }
 
 @media only screen and (max-width: 600px) {

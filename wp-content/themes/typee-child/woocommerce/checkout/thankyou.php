@@ -41,12 +41,15 @@ defined( 'ABSPATH' ) || exit;
 			$eta_ts       = $created_dt ? ( $created_dt->getTimestamp() + 2 * DAY_IN_SECONDS ) : ( time() + 2 * DAY_IN_SECONDS );
 			$phone        = $order->get_billing_phone();
 
-			// Lấy cấu hình VietQR nếu đơn chọn chuyển khoản VietQR.
-			$vietqr_data = null;
-			if ( 'typee_vietqr' === $pay_method && WC()->payment_gateways() ) {
+			// Lấy cấu hình VietQR hoặc MoMo cá nhân nếu đơn chọn chuyển khoản trực tiếp.
+			$vietqr_data   = null;
+			$momo_personal = null;
+			if ( WC()->payment_gateways() ) {
 				$gateways = WC()->payment_gateways()->payment_gateways();
-				if ( isset( $gateways['typee_vietqr'] ) && method_exists( $gateways['typee_vietqr'], 'get_qr_details' ) ) {
+				if ( 'typee_vietqr' === $pay_method && isset( $gateways['typee_vietqr'] ) && method_exists( $gateways['typee_vietqr'], 'get_qr_details' ) ) {
 					$vietqr_data = $gateways['typee_vietqr']->get_qr_details( $order );
+				} elseif ( 'typee_momo' === $pay_method && isset( $gateways['typee_momo'] ) && 'personal' === $gateways['typee_momo']->mode && method_exists( $gateways['typee_momo'], 'get_personal_details' ) ) {
+					$momo_personal = $gateways['typee_momo']->get_personal_details( $order );
 				}
 			}
 			?>
@@ -158,6 +161,58 @@ defined( 'ABSPATH' ) || exit;
 										<div class="ty-ty-bank-copy">
 											<strong class="ty-mono is-accent"><?php echo esc_html( $vietqr_data['memo'] ); ?></strong>
 											<button type="button" class="ty-ty-copy-btn" data-ty-copy="<?php echo esc_attr( $vietqr_data['memo'] ); ?>">Sao chép</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</section>
+					<?php elseif ( $momo_personal && ! $is_paid ) : ?>
+						<section class="ty-co-card ty-ty-vietqr" aria-labelledby="ty-momo-heading">
+							<header class="ty-co-card__head">
+								<div class="ty-co-card__head-left">
+									<span class="ty-co-num"><?php typee_the_icon( 'account_balance_wallet', 18 ); ?></span>
+									<div>
+										<h2 class="ty-co-card__title" id="ty-momo-heading">Chuyển khoản ví MoMo để hoàn tất thanh toán</h2>
+										<p class="ty-co-card__sub">Mở ứng dụng MoMo và chuyển đúng số tiền kèm lời nhắn để shop xác nhận đơn</p>
+									</div>
+								</div>
+								<span class="ty-co-free-pill">Ví MoMo 24/7</span>
+							</header>
+
+							<div class="ty-ty-vietqr__body">
+								<?php if ( ! empty( $momo_personal['qr_url'] ) ) : ?>
+									<div class="ty-ty-vietqr__qr">
+										<img src="<?php echo esc_url( $momo_personal['qr_url'] ); ?>" alt="Mã QR chuyển khoản ví MoMo" width="220" height="220" />
+									</div>
+								<?php endif; ?>
+								<div class="ty-ty-vietqr__info">
+									<div class="ty-ty-bank-row">
+										<span>Ví điện tử nhận</span>
+										<strong>Ví MoMo</strong>
+									</div>
+									<div class="ty-ty-bank-row">
+										<span>Chủ tài khoản</span>
+										<strong><?php echo esc_html( $momo_personal['account_name'] ); ?></strong>
+									</div>
+									<div class="ty-ty-bank-row">
+										<span>Số điện thoại MoMo</span>
+										<div class="ty-ty-bank-copy">
+											<strong class="ty-mono"><?php echo esc_html( $momo_personal['phone'] ); ?></strong>
+											<button type="button" class="ty-ty-copy-btn" data-ty-copy="<?php echo esc_attr( $momo_personal['phone'] ); ?>">Sao chép</button>
+										</div>
+									</div>
+									<div class="ty-ty-bank-row">
+										<span>Số tiền cần chuyển</span>
+										<div class="ty-ty-bank-copy">
+											<strong class="is-accent"><?php echo wp_kses_post( $order->get_formatted_order_total() ); ?></strong>
+											<button type="button" class="ty-ty-copy-btn" data-ty-copy="<?php echo esc_attr( (string) $momo_personal['amount'] ); ?>">Sao chép</button>
+										</div>
+									</div>
+									<div class="ty-ty-bank-row">
+										<span>Lời nhắn chuyển tiền</span>
+										<div class="ty-ty-bank-copy">
+											<strong class="ty-mono is-accent"><?php echo esc_html( $momo_personal['memo'] ); ?></strong>
+											<button type="button" class="ty-ty-copy-btn" data-ty-copy="<?php echo esc_attr( $momo_personal['memo'] ); ?>">Sao chép</button>
 										</div>
 									</div>
 								</div>

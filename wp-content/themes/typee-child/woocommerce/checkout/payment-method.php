@@ -12,6 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $gid = $gateway->id;
+$gateway_title = ( 'typee_vnpay' === $gid ) ? 'VNPay-QR / ATM noi dia' : $gateway->get_title();
+$gateway_description = ( 'typee_vnpay' === $gid ) ? 'Thanh toan qua VNPay-QR hoac the ATM noi dia.' : $gateway->get_description();
 
 // Ánh xạ icon, màu sắc & nhãn badge cho từng phương thức thanh toán theo Figma.
 $visual = array(
@@ -50,7 +52,7 @@ if ( 'typee_vietqr' === $gid || 'bacs' === $gid ) {
 	$visual = array(
 		'icon'       => 'credit_card',
 		'icon_tone'  => 'vnpay',
-		'badge'      => 'VNPay-QR • Visa / Master / ATM',
+		'badge'      => 'VNPay-QR / ATM',
 		'badge_tone' => 'neutral',
 		'banks'      => array(),
 	);
@@ -73,15 +75,15 @@ if ( 'typee_vietqr' === $gid || 'bacs' === $gid ) {
 
 		<span class="ty-co-pay-content">
 			<span class="ty-co-pay-title-row">
-				<strong class="ty-co-pay-title"><?php echo wp_kses_post( $gateway->get_title() ); ?></strong>
+				<strong class="ty-co-pay-title"><?php echo wp_kses_post( $gateway_title ); ?></strong>
 				<?php if ( $visual['badge'] ) : ?>
 					<span class="ty-co-pay-badge is-<?php echo esc_attr( $visual['badge_tone'] ); ?>">
 						<?php echo esc_html( $visual['badge'] ); ?>
 					</span>
 				<?php endif; ?>
 			</span>
-			<?php if ( $gateway->get_description() ) : ?>
-				<span class="ty-co-pay-desc"><?php echo wp_kses_post( wp_strip_all_tags( $gateway->get_description() ) ); ?></span>
+			<?php if ( $gateway_description ) : ?>
+				<span class="ty-co-pay-desc"><?php echo wp_kses_post( wp_strip_all_tags( $gateway_description ) ); ?></span>
 			<?php endif; ?>
 		</span>
 

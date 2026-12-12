@@ -304,7 +304,7 @@ if ( ! class_exists( 'TYPEE_Gateway_MoMo' ) ) {
 				if ( preg_match( '/\.(png|jpe?g|webp|gif)(\?.*)?$/i', $this->personal_qr_url ) ) {
 					$qr_url = $this->personal_qr_url;
 				} else {
-					$qr_url = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' . rawurlencode( $this->personal_qr_url );
+					$qr_url = 'https://api.qrserver.com/v1/create-qr-code/?size=440x440&format=png&ecc=H&margin=12&data=' . rawurlencode( $this->personal_qr_url );
 				}
 			}
 			return array(

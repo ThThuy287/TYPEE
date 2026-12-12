@@ -182,8 +182,10 @@ defined( 'ABSPATH' ) || exit;
 							<div class="ty-ty-vietqr__body">
 								<?php if ( ! empty( $momo_personal['qr_url'] ) ) : ?>
 									<div class="ty-ty-vietqr__qr">
-										<img src="<?php echo esc_url( $momo_personal['qr_url'] ); ?>" alt="Mã QR chuyển khoản ví MoMo" width="220" height="220" />
+										<img src="<?php echo esc_url( $momo_personal['qr_url'] ); ?>" alt="Mã QR chuyển khoản ví MoMo" width="320" height="320" decoding="async" />
 									</div>
+								<?php else : ?>
+									<p class="ty-co-card__sub">Ch&#432;a c&#7845;u h&#236;nh m&#227; QR nh&#7853;n ti&#7873;n MoMo. Vui l&#242;ng chuy&#7875;n kho&#7843;n theo s&#7889; &#273;i&#7879;n tho&#7841;i v&#224; th&#244;ng tin b&#234;n c&#7841;nh.</p>
 								<?php endif; ?>
 								<div class="ty-ty-vietqr__info">
 									<div class="ty-ty-bank-row">

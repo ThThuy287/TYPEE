@@ -82,9 +82,7 @@ class TYPEE_Payment_Gateways {
 	public static function default_gateway_order() {
 		return array(
 			'typee_vietqr' => 0,
-			'typee_momo'   => 1,
-			'cod'          => 2,
-			'typee_vnpay'  => 3,
+			'cod'          => 1,
 		);
 	}
 
@@ -95,14 +93,14 @@ class TYPEE_Payment_Gateways {
 	 * @return array
 	 */
 	public static function add_gateways( $methods ) {
+		$methods = array_values( array_intersect( $methods, array( 'WC_Gateway_COD', 'TYPEE_Gateway_VietQR' ) ) );
+		if ( class_exists( 'WC_Gateway_COD' ) && ! in_array( 'WC_Gateway_COD', $methods, true ) ) {
+			$methods[] = 'WC_Gateway_COD';
+		}
 		if ( class_exists( 'TYPEE_Gateway_VietQR' ) ) {
-			$methods[] = 'TYPEE_Gateway_VietQR';
-		}
-		if ( class_exists( 'TYPEE_Gateway_MoMo' ) ) {
-			$methods[] = 'TYPEE_Gateway_MoMo';
-		}
-		if ( class_exists( 'TYPEE_Gateway_VNPay' ) ) {
-			$methods[] = 'TYPEE_Gateway_VNPay';
+			if ( ! in_array( 'TYPEE_Gateway_VietQR', $methods, true ) ) {
+				$methods[] = 'TYPEE_Gateway_VietQR';
+			}
 		}
 		return $methods;
 	}

@@ -50,7 +50,7 @@ get_template_part(
 				'title'      => 'Ưu đãi & mã giảm giá',
 				'paragraphs' => array(
 					'Ưu đãi Custom Bundle (-5%) chỉ áp dụng cho cấu hình Kit + Switch + Keycap hợp lệ được thêm từ công cụ Custom Builder; linh kiện mua lẻ ngoài Builder không được giảm.',
-					'Mã TYPEENEW10 giảm 10% (tối đa 100.000₫) cho đơn hàng mới. Mã TYPEENUMBERONE giảm 5% cho đơn trên 1.000.000₫ và không áp dụng cho đơn Bundle.',
+					'Mã TYPEENEW10 giảm 10% (tối đa 100.000₫), chỉ áp dụng cho đơn hàng đầu tiên của mỗi tài khoản. Mã TYPEENUMBERONE giảm 5% cho đơn hàng trên 5.000.000₫ và không áp dụng cho đơn Bundle.',
 				),
 			),
 			array(

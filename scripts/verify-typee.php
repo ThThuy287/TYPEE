@@ -144,6 +144,89 @@ if ( $bk && $bs && $bc ) {
 	$ok( false, 'không đủ dữ liệu để test bundle' );
 }
 
+// --- Mã giảm giá TYPEENEW10 & TYPEENUMBERONE ---
+TYPEE_Checkout_Service::sync_promo_coupons();
+$cid1 = wc_get_coupon_id_by_code( 'typeenew10' );
+$cid2 = wc_get_coupon_id_by_code( 'typeenumberone' );
+$c1   = $cid1 ? new WC_Coupon( $cid1 ) : null;
+$c2   = $cid2 ? new WC_Coupon( $cid2 ) : null;
+$ok( $cid1 > 0 && $c1 && 1 === (int) $c1->get_usage_limit_per_user(), 'DB lưu TYPEENEW10 với usage_limit_per_user = 1' );
+$ok( $cid2 > 0 && $c2 && 5000001 === (int) $c2->get_minimum_amount(), 'DB lưu TYPEENUMBERONE với minimum_amount = 5.000.001' );
+
+$simples = wc_get_products( array( 'status' => 'publish', 'type' => 'simple', 'limit' => 30, 'stock_status' => 'instock' ) );
+$non_bundles = array();
+foreach ( $simples as $sp ) {
+	$slugs = wp_get_post_terms( $sp->get_id(), 'product_cat', array( 'fields' => 'slugs' ) );
+	if ( ! is_wp_error( $slugs ) && ! in_array( 'bundle', $slugs, true ) && (float) $sp->get_price() > 0 && (float) $sp->get_price() <= 5000000.0 ) {
+		$non_bundles[] = $sp;
+	}
+}
+if ( $c1 && $c2 && count( $non_bundles ) >= 2 ) {
+	wc_load_cart();
+	WC()->cart->empty_cart();
+	WC()->cart->add_to_cart( $non_bundles[0]->get_id(), 1 );
+	WC()->cart->calculate_totals();
+
+	wp_set_current_user( 0 );
+	$ok( is_wp_error( ( new WC_Discounts( WC()->cart ) )->is_coupon_valid( $c1 ) ), 'TYPEENEW10: chặn khách chưa đăng nhập' );
+	wp_set_current_user( 1 );
+	$ok( is_wp_error( ( new WC_Discounts( WC()->cart ) )->is_coupon_valid( $c1 ) ), 'TYPEENEW10: chặn tài khoản đã từng dùng/đặt đơn (ID=1)' );
+
+	$tmp_uid = wp_create_user( 'typee_test_' . wp_generate_password( 6, false, false ), wp_generate_password( 12 ), 'typee_test_' . wp_generate_password( 6, false, false ) . '@example.com' );
+	$tmp_oid = 0;
+	if ( ! is_wp_error( $tmp_uid ) && $tmp_uid > 0 ) {
+		try {
+			wp_set_current_user( $tmp_uid );
+			$ok( true === ( new WC_Discounts( WC()->cart ) )->is_coupon_valid( $c1 ), 'TYPEENEW10: hợp lệ cho đơn đầu tiên của tài khoản mới' );
+			$tmp_o = wc_create_order( array( 'customer_id' => $tmp_uid, 'status' => 'processing' ) );
+			if ( ! is_wp_error( $tmp_o ) && $tmp_o ) {
+				$tmp_oid = $tmp_o->get_id();
+				$ok( is_wp_error( ( new WC_Discounts( WC()->cart ) )->is_coupon_valid( $c1 ) ), 'TYPEENEW10: chặn từ đơn thứ 2 trở đi của tài khoản' );
+			}
+		} finally {
+			wp_set_current_user( 0 );
+			if ( $tmp_oid ) {
+				$del_o = wc_get_order( $tmp_oid );
+				if ( $del_o ) {
+					$del_o->delete( true );
+				}
+			}
+			require_once ABSPATH . 'wp-admin/includes/user.php';
+			wp_delete_user( $tmp_uid );
+		}
+	} else {
+		$ok( false, 'không tạo được tài khoản test TYPEENEW10' );
+	}
+
+	$ok( is_wp_error( ( new WC_Discounts( WC()->cart ) )->is_coupon_valid( $c2 ) ), 'TYPEENUMBERONE: chặn đơn <= 5.000.000₫' );
+	for ( $i = 1; $i < count( $non_bundles ) && (float) WC()->cart->get_subtotal() <= 5000000.0; $i++ ) {
+		WC()->cart->add_to_cart( $non_bundles[ $i ]->get_id(), 1 );
+	}
+	WC()->cart->calculate_totals();
+	if ( (float) WC()->cart->get_subtotal() > 5000000.0 ) {
+		$ok( true === ( new WC_Discounts( WC()->cart ) )->is_coupon_valid( $c2 ), 'TYPEENUMBERONE: hợp lệ cho đơn > 5.000.000₫ không phải bundle' );
+	} else {
+		$ok( false, 'không đủ sản phẩm lẻ để test tổng > 5.000.000₫' );
+	}
+
+	if ( $bk && $bs && $bc ) {
+		WC()->cart->empty_cart();
+		$bdata = array( 'is_typee_builder' => 1, 'typee_bundle_id' => 'BND-TEST-5M', 'kit_id' => $bk->get_id(), 'switch_id' => $bs[0], 'keycap_id' => $bc->get_id(), 'switch_pack_qty' => 10, 'switch_variation_id' => $bs[1], 'switches_per_pack' => 35 );
+		$sid   = $bs[1] ? $bs[1] : $bs[0];
+		WC()->cart->add_to_cart( $bk->get_id(), 1, 0, array(), $bdata );
+		WC()->cart->add_to_cart( $bs[0], 10, $bs[1], $bs[1] ? wc_get_product( $bs[1] )->get_variation_attributes() : array(), $bdata );
+		WC()->cart->add_to_cart( $bc->get_id(), 1, 0, array(), $bdata );
+		for ( $i = 0; $i < count( $non_bundles ) && (float) WC()->cart->get_subtotal() <= 5000000.0; $i++ ) {
+			WC()->cart->add_to_cart( $non_bundles[ $i ]->get_id(), 1 );
+		}
+		WC()->cart->calculate_totals();
+		$ok( (float) WC()->cart->get_subtotal() > 5000000.0 && is_wp_error( ( new WC_Discounts( WC()->cart ) )->is_coupon_valid( $c2 ) ), 'TYPEENUMBERONE: chặn đơn > 5.000.000₫ có Bundle' );
+	}
+	WC()->cart->empty_cart();
+} else {
+	$ok( false, 'không đủ dữ liệu để test coupon' );
+}
+
 // --- Hold Inventory ---
 if ( $kits ) {
 	$h = TYPEE_Addon_DB::create_or_refresh_hold( array( $kits[0]->get_id() => 1 ), 0, 'verify-test' );

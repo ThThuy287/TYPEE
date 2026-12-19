@@ -190,11 +190,27 @@ add_action( 'after_setup_theme', function () {
 }, 20 );
 
 /**
- * Fallback ảnh bài viết cẩm nang từ thư mục theme (Git) nếu chưa chép `wp-content/uploads/`.
+ * Trả về tên file ảnh HD trong theme nếu attachment gốc là bản thumbnail 160x160 bị crawl nhầm.
+ */
+function typee_hd_override_file( $attachment_id ) {
+	$attached = (string) get_post_meta( $attachment_id, '_wp_attached_file', true );
+	if ( '' === $attached || false === strpos( $attached, '160x160' ) ) {
+		return '';
+	}
+	$base = wp_basename( $attached );
+	return ( $base && file_exists( TYPEE_CHILD_DIR . '/assets/images/products-hd/' . $base ) ) ? $base : '';
+}
+
+/**
+ * Ưu tiên ảnh sản phẩm HD từ theme và fallback ảnh cẩm nang nếu chưa chép `wp-content/uploads/`.
  */
 add_filter( 'wp_get_attachment_image_src', function ( $image, $attachment_id ) {
 	if ( ! is_array( $image ) ) {
 		return $image;
+	}
+	$hd = typee_hd_override_file( $attachment_id );
+	if ( '' !== $hd ) {
+		return array( TYPEE_CHILD_URI . '/assets/images/products-hd/' . rawurlencode( $hd ), 1200, 1200, false );
 	}
 	$file = get_attached_file( $attachment_id );
 	if ( $file && file_exists( $file ) ) {
@@ -206,3 +222,7 @@ add_filter( 'wp_get_attachment_image_src', function ( $image, $attachment_id ) {
 	}
 	return $image;
 }, 10, 2 );
+
+add_filter( 'wp_calculate_image_srcset', function ( $sources, $size_array, $image_src, $image_meta, $attachment_id ) {
+	return '' !== typee_hd_override_file( $attachment_id ) ? false : $sources;
+}, 10, 5 );

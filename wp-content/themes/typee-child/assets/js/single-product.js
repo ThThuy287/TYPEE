@@ -68,18 +68,21 @@
 	var mainImg = root.querySelector('[data-pdp-main-img]');
 	var thumbs = Array.prototype.slice.call(root.querySelectorAll('[data-pdp-thumb]'));
 	var currentIndex = 0;
+	var swapSeq = 0;
 
 	function setMainImage(src, full, alt) {
 		if (!mainImg || !src) { return; }
+		mainImg.setAttribute('data-full', full || src);
+		if (alt) { mainImg.alt = alt; }
 		if (mainImg.getAttribute('src') === src) { return; }
+		var seq = ++swapSeq;
 		mainImg.classList.add('is-swapping');
 		var pre = new Image();
 		var done = function () {
+			if (seq !== swapSeq) { return; }
 			mainImg.src = src;
 			mainImg.removeAttribute('srcset');
 			mainImg.removeAttribute('sizes');
-			mainImg.setAttribute('data-full', full || src);
-			if (alt) { mainImg.alt = alt; }
 			mainImg.classList.remove('is-swapping');
 		};
 		pre.onload = done;

@@ -1972,6 +1972,7 @@ a.ty-pdp-pager__btn:hover {
 }
 
 .ty-pdp-lb__figure img {
+	min-width: min(560px, 80vw, calc(100vh - 150px));
 	max-width: 100%;
 	max-height: calc(100vh - 150px);
 	object-fit: contain;

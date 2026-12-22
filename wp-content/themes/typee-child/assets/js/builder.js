@@ -38,6 +38,7 @@
 	function kitLayout() { var k = kitItem(); return k ? (k.specs.layout || '') : ''; }
 	function minSwitches() { var l = kitLayout(); return l ? (CFG.minSwitches[l] || CFG.minSwitches._default) : 0; }
 	function packSize() { var v = varOf(swItem(), state.swVar); return v && v.pack ? v.pack : 35; }
+	function minPacks() { var need = minSwitches(); return need ? Math.max(1, Math.ceil(need / packSize())) : 1; }
 	function has(str, needle) { return String(str || '').toLowerCase().indexOf(needle) > -1; }
 	function matchAny(str, words) { var s = String(str || '').toLowerCase(); for (var i = 0; i < words.length; i++) { if (s.indexOf(words[i]) > -1) { return true; } } return false; }
 	function newId() { return 'TYP-' + Date.now().toString(36).toUpperCase().slice(-5) + Math.random().toString(36).slice(2, 4).toUpperCase(); }
@@ -268,7 +269,7 @@
 				}).join('') + '</select></label>';
 		}
 		if (selected && stepKey === 'switch') {
-			extra += '<div class="ty-bitem__packs"><span>Số gói</span><div class="ty-qty"><button type="button" class="ty-qty__btn" data-pack="-1" aria-label="Bớt 1 gói">−</button><output>' + state.packs + '</output><button type="button" class="ty-qty__btn" data-pack="1" aria-label="Thêm 1 gói">+</button></div>' +
+			extra += '<div class="ty-bitem__packs"><span>Số gói</span><div class="ty-qty"><button type="button" class="ty-qty__btn" data-pack="-1" aria-label="Bớt 1 gói"' + (state.packs <= minPacks() ? ' disabled' : '') + '>−</button><output>' + state.packs + '</output><button type="button" class="ty-qty__btn" data-pack="1" aria-label="Thêm 1 gói">+</button></div>' +
 				'<span class="ty-help">' + (state.packs * packSize()) + ' switch' + (minSwitches() ? ' / cần ≥ ' + minSwitches() : '') + '</span></div>';
 		}
 		return '<article class="ty-bitem' + (selected ? ' is-selected' : '') + (blocked ? ' is-blocked' : '') + '" data-id="' + it.id + '">' +
@@ -602,10 +603,7 @@
 
 	/* ---------- Chọn linh kiện ---------- */
 	function defaultVar(it, isSw) { if (!it || !it.vars.length) { return null; } for (var i = 0; i < it.vars.length; i++) { if (it.vars[i].stock && !(isSw && pinBlocked(varPin(it, it.vars[i])))) { return it.vars[i].id; } } return it.vars[0].id; }
-	function autoPacks() {
-		var need = minSwitches(), size = packSize();
-		state.packs = need ? Math.max(1, Math.ceil(need / size)) : 1;
-	}
+	function autoPacks() { state.packs = minPacks(); }
 	function pick(stepKey, id) {
 		var picked = null;
 		if (stepKey === 'kit') {
@@ -680,6 +678,7 @@
 		['kit', 'kitVar', 'sw', 'swVar', 'packs', 'keycap', 'keycapVar'].forEach(function (k) { if (s[k] != null) { state[k] = s[k]; } });
 		if (state.kit && !kitItem()) { state.kit = state.kitVar = null; }
 		if (state.sw && !swItem()) { state.sw = state.swVar = null; state.packs = 0; }
+		else if (state.sw) { state.packs = Math.max(minPacks(), state.packs || 0); }
 		if (state.keycap && !kcItem()) { state.keycap = state.keycapVar = null; }
 	}
 	function saveDraft() { try { localStorage.setItem('typee_builder_draft', JSON.stringify({ s: snapshot(), step: state.step, id: state.buildId })); } catch (e) {} }
@@ -756,7 +755,7 @@
 		}
 		else if (t.hasAttribute('data-f')) { var k = STEPS[state.step - 1].key; ui.filter[k] = ui.filter[k] || {}; ui.filter[k][t.getAttribute('data-f')] = t.getAttribute('data-v'); ui.shown = PAGE; renderFilters(k); renderList(); }
 		else if (t.hasAttribute('data-clear')) { ui.filter[STEPS[state.step - 1].key] = {}; ui.search = ''; $q('[data-b-search]').value = ''; render(); }
-		else if (t.hasAttribute('data-pack')) { state.packs = Math.max(1, state.packs + +t.getAttribute('data-pack')); render(); validate(); }
+		else if (t.hasAttribute('data-pack')) { state.packs = Math.max(minPacks(), state.packs + +t.getAttribute('data-pack')); render(); validate(); }
 		else if (t.hasAttribute('data-b-next')) { go(state.step + 1); }
 		else if (t.hasAttribute('data-b-more')) { ui.shown += PAGE; renderList(); }
 		else if (t.hasAttribute('data-b-order')) { order(); }
